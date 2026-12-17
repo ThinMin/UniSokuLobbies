@@ -860,6 +860,67 @@ InLobbyMenu::InLobbyMenu(LobbyMenu *menu, SokuLib::MenuConnect *parent, std::sha
 		}
 		machine.mutex.unlock();
 	};
+	this->_connection->onRelayAllocate = [this](const std::string &relayIp, unsigned short relayUdpPort, uint32_t sessionToken, uint8_t peerRole, bool isHost){
+		printf("onRelayAllocate %s %u %u %u %s\n", relayIp.c_str(), relayUdpPort, sessionToken, peerRole, isHost ? "true" : "false");
+
+		auto *me = this->_connection->getMe();
+
+		if (!me)
+			return;
+
+		auto abortRelay = [&](const std::string &errMsg){
+			me->battleStatus = Lobbies::BATTLE_STATUS_IDLE;
+			Lobbies::PacketBattleStatusUpdate statusPkt{0, Lobbies::BATTLE_STATUS_IDLE};
+			Lobbies::PacketArcadeLeave leavePkt{0};
+
+			this->_connection->send(&statusPkt, sizeof(statusPkt));
+			this->_connection->send(&leavePkt, sizeof(leavePkt));
+			this->_currentMachine = nullptr;
+			this->_addMessageToList(0xFF0000, 0, errMsg);
+		};
+
+		if (!checkIp(relayIp) || relayUdpPort == 0 || sessionToken == 0) {
+			abortRelay(chineseLanguage ?
+				"中继连接失败：服务器返回了无效的中继地址。" :
+				"Relay failed: The server returned an invalid relay endpoint.");
+			return;
+		}
+		if (!this->_relayBridge.start(relayIp, relayUdpPort, sessionToken, peerRole, isHost, isHost ? hostPort : 0)) {
+			abortRelay(chineseLanguage ?
+				"中继连接失败：无法建立本地 UDP 中继。" :
+				"Relay failed: Could not start the local UDP relay bridge.");
+			return;
+		}
+
+		playSound(57);
+		if (isHost) {
+			this->_addMessageToList(0x00FF00, 0, chineseLanguage ?
+				"通过自定义 UDP 中继建主。" :
+				"Hosting via custom UDP relay (local port " + std::to_string(hostPort) + ").");
+			me->battleStatus = Lobbies::BATTLE_STATUS_PLAYING;
+			Lobbies::PacketBattleStatusUpdate packet{0, me->battleStatus};
+			this->_connection->send(&packet, sizeof(packet));
+			{
+				std::lock_guard<std::mutex> lock(this->_pendingRelayMutex);
+				this->_pendingRelayAction = PendingRelayAction{PendingRelayAction::Type::Host, hostPort, false};
+			}
+		} else {
+			bool spectate = peerRole >= 2;
+			unsigned short localPort = this->_relayBridge.localPort();
+
+			this->_addMessageToList(0x00FF00, 0, spectate ?
+				(chineseLanguage ? "通过自定义 UDP 中继观战。" : "Spectating via custom UDP relay.") :
+				(chineseLanguage ? "通过自定义 UDP 中继加入对战。" : "Connecting via custom UDP relay."));
+			me->battleStatus = spectate ? Lobbies::BATTLE_STATUS_SPECTATING : Lobbies::BATTLE_STATUS_PLAYING;
+			Lobbies::PacketBattleStatusUpdate packet{0, me->battleStatus};
+			this->_connection->send(&packet, sizeof(packet));
+			{
+				std::lock_guard<std::mutex> lock(this->_pendingRelayMutex);
+				this->_pendingRelayAction = PendingRelayAction{PendingRelayAction::Type::Join, localPort, spectate};
+			}
+		}
+	};
+
 	this->_connection->onArcadeLeave = [this](const Player &p, uint32_t id){
 		if (p.id == this->_connection->getMe()->id) {
 			Lobbies::PacketBattleStatusUpdate packet{0, Lobbies::BATTLE_STATUS_IDLE};
@@ -1346,6 +1407,42 @@ int InLobbyMenu::onProcess()
 
 				this->_connection->send(&m, sizeof(m));
 			}
+			if (this->_relayBridge.isActive()) {
+				std::optional<PendingRelayAction> relayAction;
+
+				{
+					std::lock_guard<std::mutex> lock(this->_pendingRelayMutex);
+					relayAction.swap(this->_pendingRelayAction);
+				}
+				if (relayAction) {
+					switch (relayAction->type) {
+					case PendingRelayAction::Type::Host:
+						this->_parent->choice = 0;
+						this->_parent->subchoice = 0;
+						this->_parent->setupHost(relayAction->port, true);
+						break;
+
+					case PendingRelayAction::Type::Join:
+						this->_cancelActiveHostState();
+						if (this->_relayBridge.isActive() && relayAction->port != 0)
+							this->_parent->joinHost("127.0.0.1", relayAction->port, relayAction->spectate);
+						break;
+					}
+				}
+				if (SokuLib::sceneId != SokuLib::SCENE_TITLE || this->_parent->choice != 0)
+					this->_relayEnteredGameOrMenu = true;
+				else if (this->_relayEnteredGameOrMenu) {
+					this->_relayBridge.stop();
+					this->_relayEnteredGameOrMenu = false;
+					Lobbies::PacketArcadeLeave leave{0};
+					Lobbies::PacketBattleStatusUpdate packet{0, Lobbies::BATTLE_STATUS_IDLE};
+
+					this->_connection->send(&leave, sizeof(leave));
+					this->_connection->send(&packet, sizeof(packet));
+					if (!this->_hostlist)
+						this->_currentMachine = nullptr;
+				}
+			}
 			if (
 				SokuLib::inputMgrs.input.b == 1 &&
 				!this->_editingText &&
@@ -1360,16 +1457,13 @@ int InLobbyMenu::onProcess()
 				this->_connection->send(&l, sizeof(l));
 				me->battleStatus = Lobbies::BATTLE_STATUS_IDLE;
 				this->_currentMachine = nullptr;
-				if (this->_parent->choice == SokuLib::MenuConnect::CHOICE_HOST) {
-					memset(&SokuLib::inputMgrs.input, 0, sizeof(SokuLib::inputMgrs.input));
-					SokuLib::inputMgrs.input.b = 1;
-					reinterpret_cast<void (__thiscall *)(SokuLib::MenuConnect *)>(0x449160)(this->_parent);
-					SokuLib::inputMgrs.input = inputs;
-				} else
-					playSound(0x29);
-				this->_parent->choice = 0;
-				this->_parent->subchoice = 0;
-				messageBox->active = false;
+				this->_relayBridge.stop();
+				this->_relayEnteredGameOrMenu = false;
+				{
+					std::lock_guard<std::mutex> lock(this->_pendingRelayMutex);
+					this->_pendingRelayAction.reset();
+				}
+				this->_cancelActiveHostState();
 			}
 		}
 		for (auto &machine : this->_machines) {
@@ -1999,6 +2093,21 @@ int InLobbyMenu::onRender()
 		);
 	}
 	return 0;
+}
+
+void InLobbyMenu::_cancelActiveHostState()
+{
+	auto savedInputs = SokuLib::inputMgrs.input;
+
+	if (this->_parent->choice == SokuLib::MenuConnect::CHOICE_HOST) {
+		memset(&SokuLib::inputMgrs.input, 0, sizeof(SokuLib::inputMgrs.input));
+		SokuLib::inputMgrs.input.b = 1;
+		reinterpret_cast<void (__thiscall *)(SokuLib::MenuConnect *)>(0x449160)(this->_parent);
+		SokuLib::inputMgrs.input = savedInputs;
+	}
+	this->_parent->choice = 0;
+	this->_parent->subchoice = 0;
+	messageBox->active = false;
 }
 
 void InLobbyMenu::_unhook()

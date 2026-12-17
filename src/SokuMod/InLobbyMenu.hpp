@@ -15,11 +15,13 @@
 #include <unordered_set>
 #include <chrono>
 #include <atomic>
+#include <optional>
 #include <Socket.hpp>
 #include <SokuLib.hpp>
 #include "Connection.hpp"
 #include "LobbyData.hpp"
 #include "LobbyMenu.hpp"
+#include "RelayBridge.hpp"
 
 class InLobbyMenu : public SokuLib::IMenu {
 private:
@@ -103,6 +105,21 @@ private:
 	std::function<void (const Lobbies::PacketOlleh &)> onConnect;
 	std::function<void (const Player &, uint32_t id)> onArcadeEngage;
 	std::function<void (const Player &, uint32_t id)> onArcadeLeave;
+	struct PendingRelayAction {
+		enum class Type {
+			Host,
+			Join
+		};
+		Type type = Type::Host;
+		unsigned short port = 0;
+		bool spectate = false;
+	};
+	RelayBridge _relayBridge;
+	std::mutex _pendingRelayMutex;
+	std::optional<PendingRelayAction> _pendingRelayAction;
+	bool _relayEnteredGameOrMenu = false;
+
+	void _cancelActiveHostState();
 	SokuLib::Vector2i _translate{0, 0};
 	SokuLib::Vector2i _translateStep{0, 0};
 	SokuLib::Vector2i _translateTarget{0, 0};

@@ -281,6 +281,33 @@ namespace Lobbies
 		return "Packet BATTLE_STATUS_UPDATE: playerId " + std::to_string(this->playerId) + " newStatus " + std::to_string(this->newStatus);
 	}
 
+	PacketRelayAllocate::PacketRelayAllocate(
+		const std::string &relayIp,
+		uint16_t relayUdpPort,
+		uint32_t sessionToken,
+		uint8_t peerRole,
+		bool isHost
+	) :
+		opcode(OPCODE_RELAY_ALLOCATE),
+		relayUdpPort(relayUdpPort),
+		sessionToken(sessionToken),
+		peerRole(peerRole),
+		isHost(isHost)
+	{
+		memset(this->relayIp, 0, sizeof(this->relayIp));
+		strncpy(this->relayIp, relayIp.c_str(), sizeof(this->relayIp) - 1);
+	}
+
+	std::string PacketRelayAllocate::toString() const
+	{
+		return "Packet RELAY_ALLOCATE: " +
+			std::string(this->relayIp, strnlen(this->relayIp, sizeof(this->relayIp))) +
+			":" + std::to_string(this->relayUdpPort) +
+			" token=" + std::to_string(this->sessionToken) +
+			" role=" + std::to_string(this->peerRole) +
+			" isHost=" + (this->isHost ? "true" : "false");
+	}
+
 	std::string Packet::toString() const
 	{
 		switch (this->opcode) {
@@ -318,6 +345,8 @@ namespace Lobbies
 			return this->importantMsg.toString();
 		case OPCODE_BATTLE_STATUS_UPDATE:
 			return this->battleStatusUpdate.toString();
+		case OPCODE_RELAY_ALLOCATE:
+			return this->relayAllocate.toString();
 		default:
 			return "Packet INVALID_OPCODE " + std::to_string(this->opcode);
 		}

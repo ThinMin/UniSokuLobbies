@@ -33,6 +33,7 @@ namespace Lobbies
 		OPCODE_ARCADE_LEAVE,
 		OPCODE_IMPORTANT_MESSAGE,
 		OPCODE_BATTLE_STATUS_UPDATE,
+		OPCODE_RELAY_ALLOCATE,
 		OPCODE_INVALID
 	};
 
@@ -51,6 +52,7 @@ namespace Lobbies
 		/*  4h */ HOSTPREF_ACCEPT_RELAY,
 		/*  8h */ HOSTPREF_ACCEPT_HOSTLIST = 8,
 		/* 10h */ HOSTPREF_PREFER_RANKED = 0x10,
+		/* 20h */ HOSTPREF_CUSTOM_UDP_RELAY = 0x20,
 	};
 
 	struct PlayerCustomization {
@@ -292,6 +294,27 @@ namespace Lobbies
 		std::string toString() const;
 	};
 
+	struct PacketRelayAllocate {
+	private:
+		Opcode opcode;
+
+	public:
+		char relayIp[16];
+		uint16_t relayUdpPort;
+		uint32_t sessionToken;
+		uint8_t peerRole;
+		bool isHost;
+
+		PacketRelayAllocate(
+			const std::string &relayIp,
+			uint16_t relayUdpPort,
+			uint32_t sessionToken,
+			uint8_t peerRole,
+			bool isHost
+		);
+		std::string toString() const;
+	};
+
 	union Packet {
 		Opcode opcode;
 		PacketHello hello;
@@ -311,6 +334,7 @@ namespace Lobbies
 		PacketArcadeLeave arcadeLeave;
 		PacketImportantMessage importantMsg;
 		PacketBattleStatusUpdate battleStatusUpdate;
+		PacketRelayAllocate relayAllocate;
 
 		Packet();
 		std::string toString() const;

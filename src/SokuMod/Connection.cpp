@@ -153,6 +153,22 @@ void Connection::send(const void *packet, size_t size)
 	std::cout << "] " << size << " bytes: " << reinterpret_cast<const Lobbies::Packet *>(packet)->toString() << std::endl;
 	logMutex.unlock();
 #endif
+	if (size >= sizeof(Lobbies::PacketSettingsUpdate) &&
+		reinterpret_cast<const Lobbies::Packet *>(packet)->opcode == Lobbies::OPCODE_SETTINGS_UPDATE) {
+		Lobbies::PacketSettingsUpdate wirePacket = *reinterpret_cast<const Lobbies::PacketSettingsUpdate *>(packet);
+
+		wirePacket.settings.hostPref = static_cast<Lobbies::HostPreference>(wirePacket.settings.hostPref | Lobbies::HOSTPREF_CUSTOM_UDP_RELAY);
+		try {
+			this->_socket.send(&wirePacket, sizeof(wirePacket));
+		} catch (std::exception &e) {
+		#ifndef _LOBBYNOLOG
+			logMutex.lock();
+			std::cerr << e.what() << std::endl;
+			logMutex.unlock();
+		#endif
+		}
+		return;
+	}
 	try {
 		this->_socket.send(packet, size);
 	} catch (std::exception &e) {
@@ -225,6 +241,8 @@ bool Connection::_handlePacket(const Lobbies::Packet &packet, size_t &size)
 		return this->_handlePacket(packet.importantMsg, size);
 	case Lobbies::OPCODE_BATTLE_STATUS_UPDATE:
 		return this->_handlePacket(packet.battleStatusUpdate, size);
+	case Lobbies::OPCODE_RELAY_ALLOCATE:
+		return this->_handlePacket(packet.relayAllocate, size);
 	default:
 		return this->error("Protocol error: Invalid opcode " + std::to_string(packet.opcode)), false;
 	}
@@ -538,6 +556,22 @@ bool Connection::_handlePacket(const Lobbies::PacketBattleStatusUpdate &packet, 
 	return true;
 }
 
+bool Connection::_handlePacket(const Lobbies::PacketRelayAllocate &packet, size_t &size)
+{
+	if (!this->_init)
+		return this->error("Protocol error: Invalid handshake"), false;
+	if (size < sizeof(packet)) {
+		print("Lobbies::PacketRelayAllocate: size < sizeof(packet): %zu < %zu\n", size, sizeof(packet));
+		return false;
+	}
+	size -= sizeof(packet);
+
+	std::string relayIp(packet.relayIp, strnlen(packet.relayIp, sizeof(packet.relayIp)));
+	if (this->onRelayAllocate)
+		this->onRelayAllocate(relayIp, packet.relayUdpPort, packet.sessionToken, packet.peerRole, packet.isHost);
+	return true;
+}
+
 void Connection::connect()
 {
 	if (this->_init)
@@ -566,12 +600,15 @@ void Connection::connect()
 	)
 		version[0] = *(unsigned char *)0x858B80;
 
+	Lobbies::LobbySettings wireSettings = this->_initParams.settings;
+
+	wireSettings.hostPref = static_cast<Lobbies::HostPreference>(wireSettings.hostPref | Lobbies::HOSTPREF_CUSTOM_UDP_RELAY);
 	if (this->_pwd) {
-		Lobbies::PacketHello hello{soku2Info, version, this->_initParams.name, this->_initParams.player, this->_initParams.settings, *this->_pwd};
+		Lobbies::PacketHello hello{soku2Info, version, this->_initParams.name, this->_initParams.player, wireSettings, *this->_pwd};
 
 		this->send(&hello, sizeof(hello));
 	} else {
-		Lobbies::PacketHello hello{soku2Info, version, this->_initParams.name, this->_initParams.player, this->_initParams.settings};
+		Lobbies::PacketHello hello{soku2Info, version, this->_initParams.name, this->_initParams.player, wireSettings};
 
 		this->send(&hello, sizeof(hello));
 	}
@@ -698,14 +735,16 @@ void Connection::updatePlayers(const std::vector<LobbyData::Avatar> &avatars)
 
 void Connection::_posLoop()
 {
-	while (this->_init) {
-		if (this->_init) {
-			this->meMutex.lock();
-			Lobbies::PacketPosition position{0, this->_me->pos.x, this->_me->pos.y, this->_me->dir, this->_me->battleStatus};
-			this->meMutex.unlock();
+	for (;;) {
+		// disconnect() can clear _me while this worker waits for meMutex.
+		std::unique_lock<std::mutex> lock(this->meMutex);
+		if (!this->_init || !this->_me)
+			return;
 
-			this->send(&position, sizeof(position));
-		}
+		Lobbies::PacketPosition position{0, this->_me->pos.x, this->_me->pos.y, this->_me->dir, this->_me->battleStatus};
+		lock.unlock();
+
+		this->send(&position, sizeof(position));
 		for (int i = 0; i < 10 && this->_init; i++)
 			std::this_thread::sleep_for(std::chrono::milliseconds(100));
 	}

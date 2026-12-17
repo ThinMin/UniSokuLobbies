@@ -2,6 +2,24 @@ cmake_minimum_required(VERSION 3.15)
 project(SokuLobbies)
 
 set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Vendored mbedtls/curl submodules declare ancient cmake_minimum_required
+# versions; CMake 4 refuses them without this shim. Harmless on CMake 3.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING
+	"Minimum policy version to assume for vendored subprojects")
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/pkgs")
+
+# POSIX only. On Windows, C++ threads need no extra library, and FindThreads'
+# probes are unreliable behind CMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
+# (check_library_exists skips linking and spuriously "finds" pthreads).
+if (NOT WIN32)
+	find_package(Threads REQUIRED)
+endif()
+
+# Default listing-server host baked into the server binary
+set(MAIN_SERVER_HOST "pinkysmile.fr" CACHE STRING "Default main lobby directory host")
 
 if (CMAKE_BUILD_TYPE STREQUAL Debug)
 	if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
@@ -42,7 +60,10 @@ if (WIN32)
 	target_link_libraries(SokuLobbiesMainServer ws2_32)
 endif()
 
-find_package(SFML 3 QUIET COMPONENTS Network)
+# Probe SFML 3 in CONFIG mode only. pkgs/FindSFML.cmake is a 2.x-era module and
+# ignores the requested version; letting it answer the "SFML 3" probe would set
+# SFML_MAJOR=3 and compile the SFML3 path against 2.6.2 headers.
+find_package(SFML 3 QUIET CONFIG COMPONENTS Network System)
 
 if (SFML_FOUND)
     set(SFML_MAJOR 3)
@@ -59,10 +80,31 @@ include(CMakePrintHelpers)
 
 cmake_print_variables(SFML_VERSION)
 cmake_print_variables(SFML_FOUND)
+cmake_print_variables(SFML_MAJOR)
+
+# Resolve SFML link libraries from the detection above. Config mode (SFML 2.6.2
+# package) exposes lowercase imported targets; SFML 3 exposes SFML::*; module
+# mode exposes plain variables. Cover all three, then derive the API define
+# from SFML_MAJOR so it always matches the headers actually found.
+if (NOT SFML_MAJOR)
+	message(FATAL_ERROR "SFML not found: install libsfml-dev, or set SFML_DIR to an extracted prebuilt package")
+endif()
+if (TARGET sfml-network)
+	set(SOKU_SFML_LIBS sfml-network sfml-system)
+elseif (TARGET SFML::Network)
+	set(SOKU_SFML_LIBS SFML::Network SFML::System)
+elseif (SFML_NETWORK_LIBRARY)
+	set(SOKU_SFML_LIBS ${SFML_NETWORK_LIBRARY} ${SFML_SYSTEM_LIBRARY})
+elseif (SFML_LIBRARIES)
+	set(SOKU_SFML_LIBS ${SFML_LIBRARIES})
+else()
+	message(FATAL_ERROR "SFML ${SFML_MAJOR} was found but exposes no linkable targets or variables; check the SFML package layout")
+endif()
+set(SOKU_SFML_API_DEFINE SFML${SFML_MAJOR})
+cmake_print_variables(SOKU_SFML_LIBS)
 
 
-if (SFML_FOUND)
-	add_executable(
+add_executable(
 		SokuLobbiesServer
 		src/Server/main.cpp
 		src/Common/Packet.hpp
@@ -82,20 +124,24 @@ if (SFML_FOUND)
 		src/Common/shiftJISConvTable.inl
 		src/Common/shiftJISReverseConvTable.inl
 	)
-	if (MAIN_SERVER_HOST)
-		target_compile_definitions(SokuLobbiesServer PRIVATE MAIN_SERVER_HOST="${MAIN_SERVER_HOST}")
-	endif ()
+target_compile_definitions(SokuLobbiesServer PRIVATE MAIN_SERVER_HOST="${MAIN_SERVER_HOST}" ${SOKU_SFML_API_DEFINE})
+if (SFML_INCLUDE_DIRS)
 	target_include_directories(SokuLobbiesServer PRIVATE ${SFML_INCLUDE_DIRS})
-	if (WIN32)
-		target_link_libraries(SokuLobbiesServer ${SFML_NETWORK_LIBRARY} ${SFML_SYSTEM_LIBRARY} ws2_32)
-	else()
-		target_link_libraries(SokuLobbiesServer sfml-network sfml-system)
+elseif (SFML_INCLUDE_DIR)
+	target_include_directories(SokuLobbiesServer PRIVATE ${SFML_INCLUDE_DIR})
+endif()
+target_link_libraries(SokuLobbiesServer PRIVATE ${SOKU_SFML_LIBS})
+if (NOT WIN32)
+	target_link_libraries(SokuLobbiesServer PRIVATE Threads::Threads)
+endif()
+if (WIN32)
+	target_link_libraries(SokuLobbiesServer PRIVATE ws2_32 shlwapi)
+	if (MSVC)
+		target_compile_options(SokuLobbiesServer PRIVATE /utf-8)
+		target_compile_definitions(SokuLobbiesServer PRIVATE _CRT_SECURE_NO_WARNINGS)
 	endif()
-	if (SFML_MAJOR EQUAL 3)
-		target_compile_definitions(SokuLobbiesServer PRIVATE SFML3)
-	else()
-		target_compile_definitions(SokuLobbiesServer PRIVATE SFML2)
-	endif()
+else()
+	target_compile_options(SokuLobbiesServer PRIVATE -Wall -Wextra)
 endif()
 
 if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
@@ -107,33 +153,36 @@ if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
 	endif()
 	add_subdirectory(src/SokuMod/SokuLib)
 
+	# The vendored SokuLib submodule defines its test targets unconditionally,
+	# and its tests have drifted out of sync with the library headers (they
+	# reference members that no longer exist). The mod only needs the SokuLib
+	# static library, so exclude the test binaries from the default build.
+	# Explicit `cmake --build build --target SokuLibTests` still works.
+	foreach(_soku_test_target IN ITEMS SokuLibTests SokuLibDllTests)
+		if (TARGET ${_soku_test_target})
+			set_property(TARGET ${_soku_test_target} PROPERTY EXCLUDE_FROM_ALL ON)
+		endif()
+	endforeach()
+
 	# mbedTLS
 	option(ENABLE_PROGRAMS "" OFF)
+	option(ENABLE_TESTING "" OFF)
 	option(INSTALL_MBEDTLS_HEADERS "" OFF)
 	option(MBEDTLS_FATAL_WARNINGS "" OFF)
 	add_subdirectory(src/SokuMod/mbedtls EXCLUDE_FROM_ALL)
 
 	add_library(mbedtls_shim INTERFACE)
+	target_include_directories(mbedtls_shim INTERFACE src/SokuMod/mbedtls/include src/SokuMod/mbedtls/library)
 	target_link_libraries(mbedtls_shim INTERFACE mbedtls mbedx509 mbedcrypto)
 
-	# workaround for curl: link against our local mbedtls rather than search for it
-	function(find_package)
-		if(ARGV0 STREQUAL "MbedTLS")
-			set(MBEDTLS_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/src/SokuMod/mbedtls/include" CACHE STRING "")
-			set(MBEDTLS_LIBRARIES "" CACHE STRING "")
-			mark_as_advanced(MBEDTLS_INCLUDE_DIRS MBEDTLS_LIBRARIES)
-		else()
-			_find_package(${ARGV})
-		endif()
-	endfunction()
+	set(MBEDTLS_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/src/SokuMod/mbedtls/include" CACHE PATH "" FORCE)
+	set(MBEDTLS_LIBRARY mbedtls CACHE STRING "" FORCE)
+	set(MBEDX509_LIBRARY mbedx509 CACHE STRING "" FORCE)
+	set(MBEDCRYPTO_LIBRARY mbedcrypto CACHE STRING "" FORCE)
 
-	# workaround for curl: don't try installing any export files
-	function(install)
-		if(ARGV0 STREQUAL "EXPORT")
-		else()
-			_install(${ARGV})
-		endif()
-	endfunction()
+	# Do not let curl pick up host (Linux) ZLIB/PSL in cross builds
+	set(CMAKE_DISABLE_FIND_PACKAGE_ZLIB   TRUE)
+	set(CMAKE_DISABLE_FIND_PACKAGE_LibPSL TRUE)
 
 
 	# cURL
@@ -153,6 +202,19 @@ if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
 	option(CURL_CA_BUNDLE           "" none)
 	option(CURL_CA_PATH             "" none)
 	option(CURL_WINDOWS_SSPI        "" OFF)
+	option(CURL_ENABLE_EXPORT_TARGET "" OFF)
+
+	# curl's USE_LIBIDN2 probe is check_library_exists("idn2", ...), which
+	# spuriously succeeds when try-compiles do not link and injects a
+	# nonexistent idn2.lib into libcurl's link interface (fatal LNK1104).
+	# IDN is not needed; disabling the option makes curl set HAVE_LIBIDN2 OFF.
+	set(USE_LIBIDN2 OFF CACHE BOOL "" FORCE)
+
+	# workaround for curl 7.85: lib/CMakeLists.txt calls export(TARGETS) unguarded
+	# and the mbedtls targets are in no export set -> neutralize export() entirely
+	function(export)
+	endfunction()
+
 	add_subdirectory(src/SokuMod/curl EXCLUDE_FROM_ALL)
 
 	set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /Brepro")
@@ -172,6 +234,8 @@ if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
 		src/SokuMod/LobbyMenu.hpp
 		src/SokuMod/Connection.cpp
 		src/SokuMod/Connection.hpp
+		src/SokuMod/RelayBridge.cpp
+		src/SokuMod/RelayBridge.hpp
 		src/SokuMod/Blocklist.cpp
 		src/SokuMod/Blocklist.hpp
 		src/SokuMod/InputBox.cpp

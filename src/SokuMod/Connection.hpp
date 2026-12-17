@@ -40,7 +40,7 @@ private:
 	unsigned short _port;
 	bool _hasConnected = false;
 	bool _connected = true;
-	bool _init = false;
+	std::atomic_bool _init{false};
 	std::atomic_bool _spectatingArcade{false};
 	std::atomic_bool _spectatingScene{false};
 	std::atomic_llong _lastSpectatingAtMs{0};
@@ -77,12 +77,14 @@ private:
 	bool _handlePacket(const Lobbies::PacketMessage &packet, size_t &size);
 	bool _handlePacket(const Lobbies::PacketImportantMessage &packet, size_t &size);
 	bool _handlePacket(const Lobbies::PacketBattleStatusUpdate &packet, size_t &size);
+	bool _handlePacket(const Lobbies::PacketRelayAllocate &packet, size_t &size);
 
 public:
 	std::function<void (const std::string &ip, unsigned short port, bool spectate)> onConnectRequest;
 	std::function<void (int32_t channel, int32_t player, const std::string &msg)> onMsg;
 	std::function<void (const Player &, uint32_t id)> onArcadeEngage;
 	std::function<void (const Player &, uint32_t id)> onArcadeLeave;
+	std::function<void (const std::string &relayIp, unsigned short relayUdpPort, uint32_t sessionToken, uint8_t peerRole, bool isHost)> onRelayAllocate;
 	std::function<void (const Lobbies::PacketOlleh &)> onConnect;
 	std::function<void (const std::string &msg)> onImpMsg;
 	std::function<void (const std::string &msg)> onError;
