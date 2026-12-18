@@ -470,6 +470,9 @@ ok:
 
 void countGame()
 {
+	// Local cabinet matches never award network stats, even in debug builds.
+	if (activeMenu && activeMenu->cpuArcadeAway())
+		return;
 	puts("End game");
 	if (!lobbyData)
 		return;
@@ -816,7 +819,11 @@ int __fastcall TitleOnProcess(SokuLib::Title *This)
 	static LARGE_INTEGER startCtr;
 	static bool placed = false;
 	static bool needReset = true;
+	if (activeMenu)
+		activeMenu->resumeCpuArcade();
 	auto ret = (This->*og_TitleOnProcess)();
+	if (activeMenu)
+		ret = activeMenu->dispatchCpuArcade(ret);
 
 	if (!placed) {
 		QueryPerformanceFrequency(&timer_frequency);
@@ -934,6 +941,8 @@ void rollbackEvents()
 int __fastcall CBattleManager_OnProcess(SokuLib::BattleManager *mgr)
 {
 	int result = (mgr->*og_BattleMgrOnProcess)();
+	if (activeMenu)
+		activeMenu->sampleArcadeP2(*mgr, currentFrame);
 
 	if (!init) {
 		auto &chr = SokuLib::mainMode == SokuLib::BATTLE_MODE_VSSERVER ? mgr->rightCharacterManager : mgr->leftCharacterManager;
@@ -958,6 +967,8 @@ int __fastcall BattleOnProcess(SokuLib::Battle *This)
 	auto ret = (This->*og_BattleOnProcess)();
 
 	if (ret != SokuLib::SCENE_BATTLE) {
+		if (activeMenu)
+			activeMenu->suspendArcadeP2();
 		counted = false;
 		init = false;
 	}
@@ -1304,6 +1315,11 @@ static void __fastcall KeymapManagerSetInputs(SokuLib::KeymapManager *This)
 		wasBlocking = true;
 	} else
 		wasBlocking = false;
+
+	// Keep one input hook. Never replace P1, native menu input, or
+	// the lobby's suppression while chat is closing.
+	if (activeMenu)
+		activeMenu->applyArcadeP2(*This, wasBlocking);
 }
 
 int __stdcall Hooked_EndScene(IDirect3DDevice9* pDevice)
