@@ -1097,19 +1097,21 @@ void InLobbyMenu::applyArcadeP2(SokuLib::KeymapManager &map, bool suppressed)
 
 // Keep one complete report next to the mod. A failed write or replacement
 // leaves the previous report available to copy.
-static bool saveLocalAIReport(const std::array<std::string, 4> &lines) noexcept
+static bool saveLocalAIReport(const std::array<std::string, 4> &lines, const ArcadeTrace *trace = nullptr) noexcept
 {
 	try {
 		const auto folder = std::filesystem::path(profileFolderPath);
 		if (folder.empty())
 			return false;
-		const auto latest = folder / "LocalAI-latest.txt";
-		const auto temp = folder / ("LocalAI-latest." + std::to_string(GetCurrentProcessId()) + ".tmp");
+		const std::string name = trace ? "LocalAI-events" : "LocalAI-latest";
+		const auto latest = folder / (name + ".txt");
+		const auto temp = folder / (name + "." + std::to_string(GetCurrentProcessId()) + ".tmp");
 		std::ofstream out(temp, std::ios::binary | std::ios::trunc);
 		if (!out)
 			return false;
 		for (const auto &line : lines)
 			out << line << '\n';
+		if (trace) trace->write(out);
 		out.close();
 		std::error_code error;
 		if (out) {
@@ -1131,7 +1133,7 @@ void InLobbyMenu::resumeCpuArcade()
 	if (!this->_cpuArcade.resume())
 		return;
 	const auto report = this->_arcadeP2.report();
-	this->_arcadeP2.clear();
+	this->_arcadeP2.leaveBattle();
 
 	// Match the lobby's normal menu resume code, but do not leave a network
 	// cabinet: no GAME_REQUEST or ARCADE_ENGAGE occurred for this match.
@@ -1173,13 +1175,17 @@ void InLobbyMenu::resumeCpuArcade()
 		};
 		// Do not overwrite the last fight on a cancelled or unbound visit.
 		const bool saveFailed = report.bound && !saveLocalAIReport(lines);
+		const bool traceFailed = report.bound && !saveLocalAIReport(lines, &this->_arcadeP2.trace());
 		if (!this->_disconnected) {
 			for (const auto &line : lines)
 				this->_addMessageToList(0x62DAFF, 0, line);
 			if (saveFailed)
 				this->_addMessageToList(0xFF8888, 0, "Local AI | Could not save LocalAI-latest.txt in the mod folder.");
+			if (traceFailed)
+				this->_addMessageToList(0xFF8888, 0, "Local AI | Could not save LocalAI-events.txt. Check the mod folder.");
 		}
 	}
+	this->_arcadeP2.clear();
 }
 
 void InLobbyMenu::_initCpuArcade()

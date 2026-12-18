@@ -387,7 +387,7 @@ public:
 	bool cpuArcadeAway() const { return this->_cpuArcade.away(); }
 	void sampleArcadeP2(const SokuLib::BattleManager &battle, unsigned frame);
 	void applyArcadeP2(SokuLib::KeymapManager &map, bool suppressed);
-	void suspendArcadeP2() { this->_arcadeP2.suspend(); }
+	void suspendArcadeP2() { this->_arcadeP2.leaveBattle(); }
 	void _() override;
 	int onProcess() override;
 	int onRender() override;
