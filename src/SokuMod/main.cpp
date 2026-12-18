@@ -824,6 +824,8 @@ int __fastcall TitleOnProcess(SokuLib::Title *This)
 	auto ret = (This->*og_TitleOnProcess)();
 	if (activeMenu)
 		ret = activeMenu->dispatchCpuArcade(ret);
+	if (!menu)
+		LobbyDirectory::expire(ret != SokuLib::SCENE_TITLE);
 
 	if (!placed) {
 		QueryPerformanceFrequency(&timer_frequency);

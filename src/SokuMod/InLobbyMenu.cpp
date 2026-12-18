@@ -603,6 +603,10 @@ InLobbyMenu::InLobbyMenu(LobbyMenu *menu, SokuLib::MenuConnect *parent, std::sha
 	this->onConnect = this->_connection->onConnect;
 	this->onPlayerJoin = this->_connection->onPlayerJoin;
 	this->onPlayerLeave = this->_connection->onPlayerLeave;
+	this->onArcadeEngage = this->_connection->onArcadeEngage;
+	this->onArcadeLeave = this->_connection->onArcadeLeave;
+	this->onRelayAllocate = this->_connection->onRelayAllocate;
+	this->onDisconnect = this->_connection->onDisconnect;
 	this->_connection->onDisconnect = [this]{
 		this->_disconnected = true;
 	};
@@ -951,7 +955,7 @@ InLobbyMenu::InLobbyMenu(LobbyMenu *menu, SokuLib::MenuConnect *parent, std::sha
 		machine.mutex.unlock();
 	};
 	this->_connectThread = std::thread{[this](){
-		for (int i = 0; i < lobbyJoinTries; i++) {
+		for (unsigned i = 0; i < lobbyJoinTries; i++) {
 			if (this->_disconnected)
 				return;
 			if (!this->_connection->isConnected())
@@ -959,8 +963,15 @@ InLobbyMenu::InLobbyMenu(LobbyMenu *menu, SokuLib::MenuConnect *parent, std::sha
 			if (this->_connection->isInit())
 				return;
 			this->_connection->connect();
-			std::this_thread::sleep_for(std::chrono::seconds(lobbyJoinInterval));
+			const auto retryAt = std::chrono::steady_clock::now() + std::chrono::seconds(lobbyJoinInterval);
+			while (std::chrono::steady_clock::now() < retryAt) {
+				if (this->_disconnected || !this->_connection->isConnected() || this->_connection->isInit())
+					return;
+				std::this_thread::sleep_for(std::chrono::milliseconds(50));
+			}
 		}
+		if (this->_disconnected || !this->_connection->isConnected() || this->_connection->isInit())
+			return;
 		playSound(38);
 		this->_wasConnected = true;
 		MessageBoxW(SokuLib::window, L"Failed to join lobby: Connection timed out.", L"Timed out", MB_ICONERROR);
@@ -1018,10 +1029,7 @@ InLobbyMenu::~InLobbyMenu()
 	if (this->immCtx)
 		ImmReleaseContext(SokuLib::window, this->immCtx);
 	this->_unhook();
-	if (!this->_disconnected) {
-		this->_connection->onDisconnect = nullptr;
-		this->_connection->disconnect();
-	}
+	this->_connection->disconnect();
 	this->_menu->setActive();
 	if (!this->_music.empty())
 		SokuLib::playBGM("data/bgm/op2.ogg");
@@ -1087,6 +1095,35 @@ void InLobbyMenu::applyArcadeP2(SokuLib::KeymapManager &map, bool suppressed)
 		this->_arcadeP2.apply(map, !suppressed && this->_allowArcadeP2());
 }
 
+// Keep one complete report next to the mod. A failed write or replacement
+// leaves the previous report available to copy.
+static bool saveLocalAIReport(const std::array<std::string, 4> &lines) noexcept
+{
+	try {
+		const auto folder = std::filesystem::path(profileFolderPath);
+		if (folder.empty())
+			return false;
+		const auto latest = folder / "LocalAI-latest.txt";
+		const auto temp = folder / ("LocalAI-latest." + std::to_string(GetCurrentProcessId()) + ".tmp");
+		std::ofstream out(temp, std::ios::binary | std::ios::trunc);
+		if (!out)
+			return false;
+		for (const auto &line : lines)
+			out << line << '\n';
+		out.close();
+		std::error_code error;
+		if (out) {
+			std::filesystem::rename(temp, latest, error);
+			if (!error)
+				return true;
+		}
+		std::filesystem::remove(temp, error);
+	} catch (...) {
+		// File system errors must never interrupt the return to the lobby.
+	}
+	return false;
+}
+
 void InLobbyMenu::resumeCpuArcade()
 {
 	const bool wasP2 = this->_cpuArcade.localP2();
@@ -1106,34 +1143,42 @@ void InLobbyMenu::resumeCpuArcade()
 	if (!this->_disconnected && this->_connection->isInit() && this->_connection->isConnected())
 		SokuLib::playBGM(this->_music.c_str());
 	// Local diagnostics on return. Do no I/O in the input callback.
-	if (wasP2 && !this->_disconnected && report.samples) {
-		this->_addMessageToList(0x62DAFF, 0,
+	if (wasP2 && report.samples) {
+		const auto pending = report.bound - report.applied - report.replaced - report.suspended;
+		const std::array<std::string, 4> lines = {
 			"Local AI | samples " + std::to_string(report.samples) +
 			" | live " + std::to_string(report.playable) +
 			" | maps " + std::to_string(report.bound) +
 			" | inputs " + std::to_string(report.applied) +
 			" | attack " + std::to_string(report.attackFrames) +
 			" | guard " + std::to_string(report.guardFrames) +
-			" | state mask " + std::to_string(report.states));
-		this->_addMessageToList(0x62DAFF, 0,
+			" | state mask " + std::to_string(report.states),
 			std::string("Combat | P2 ") + ArcadeCombat::name(report.fighter) +
 			" | P1 HP lost " + std::to_string(report.p1Loss) +
 			" | P2 HP lost " + std::to_string(report.p2Loss) +
 			" | best combo " + std::to_string(report.bestCombo) +
 			" | skills " + std::to_string(report.specials) +
-			" | spells " + std::to_string(report.spells));
-		this->_addMessageToList(0x62DAFF, 0,
+			" | spells " + std::to_string(report.spells),
 			"Defense | hurt starts " + std::to_string(report.hurtStarts) +
 			" | from attack " + std::to_string(report.afterAttack) +
 			" | from dash " + std::to_string(report.afterDash) +
-			" | from block " + std::to_string(report.afterBlock));
-		const auto pending = report.bound - report.applied - report.replaced - report.suspended;
-		this->_addMessageToList(0x62DAFF, 0,
+			" | from block " + std::to_string(report.afterBlock),
 			std::string("AI 3E | ") + (lunatic ? "Lunatic" : "Hard") +
 			" | rising inputs " + std::to_string(report.risingInputs) +
 			" | replaced " + std::to_string(report.replaced) +
 			" | suspended " + std::to_string(report.suspended) +
-			" | pending " + std::to_string(pending));
+			" | pending " + std::to_string(pending) +
+			" | P1 " + ArcadeCombat::name(report.opponent) +
+			(report.mixedMatchups ? " | mixed matchups (last pair shown)" : "")
+		};
+		// Do not overwrite the last fight on a cancelled or unbound visit.
+		const bool saveFailed = report.bound && !saveLocalAIReport(lines);
+		if (!this->_disconnected) {
+			for (const auto &line : lines)
+				this->_addMessageToList(0x62DAFF, 0, line);
+			if (saveFailed)
+				this->_addMessageToList(0xFF8888, 0, "Local AI | Could not save LocalAI-latest.txt in the mod folder.");
+		}
 	}
 }
 
@@ -2375,7 +2420,12 @@ void InLobbyMenu::_cancelActiveHostState()
 
 void InLobbyMenu::_unhook()
 {
+	// The browser can outlive this room menu. Detach every callback
+	// capturing it, even when Escape has already sent PLAYER_LEAVE.
+	this->_disconnected = true;
 	std::lock_guard<std::mutex> functionMutexGuard(this->_connection->functionMutex);
+	this->_connection->onDisconnect = this->onDisconnect;
+	this->_connection->onRelayAllocate = this->onRelayAllocate;
 	this->_connection->onConnectRequest = this->onConnectRequest;
 	this->_connection->onError = this->onError;
 	this->_connection->onImpMsg = this->onImpMsg;

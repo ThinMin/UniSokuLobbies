@@ -107,6 +107,8 @@ private:
 	std::function<void (const Lobbies::PacketOlleh &)> onConnect;
 	std::function<void (const Player &, uint32_t id)> onArcadeEngage;
 	std::function<void (const Player &, uint32_t id)> onArcadeLeave;
+	decltype(Connection::onRelayAllocate) onRelayAllocate;
+	decltype(Connection::onDisconnect) onDisconnect;
 	struct PendingRelayAction {
 		enum class Type {
 			Host,

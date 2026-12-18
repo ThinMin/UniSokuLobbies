@@ -231,7 +231,6 @@ LobbyMenu::~LobbyMenu()
 	this->_open = false;
 	if (this->_netThread.joinable())
 		this->_netThread.join();
-	this->_mainServer.disconnect();
 	if (this->_masterThread.joinable())
 		this->_masterThread.join();
 	if (this->_connectThread.joinable())
@@ -797,73 +796,22 @@ void LobbyMenu::onLanguageChanged()
 
 void LobbyMenu::_masterServerLoop()
 {
+	bool listed = false;
 	while (this->_open) {
-		bool _locked = false;
-
-		if (this->_mainServer.isDisconnected())
-			try {
-					auto fct = [this]{
-						setLobbyText(
-							this->_loadingText,
-							chineseLanguage ? L"\u6B63\u5728\u8FDE\u63A5\u4E3B\u670D\u52A1\u5668..." : L"Connecting to server...",
-							16,
-							{600, 74}
-						);
-						setLobbyText(this->_loadingHint, chineseLanguage ? L"\u6309 S \u5207\u6362\u5230\u666E\u901A\u6A21\u5F0F" : L"Press S to switch to normal mode", 14, {600, 32});
-				};
-				runOnUI(fct);
-				this->_lastError.clear();
-				this->_mainServer.connect(servHost, servPort);
-				puts("Connected!");
-			} catch (std::exception &e) {
-				auto error = lobbyTextFromUtf8(e.what());
-				auto fct = [this, error]{
-					setLobbyText(
-						this->_loadingText,
-						(chineseLanguage ? L"\u8FDE\u63A5\u5931\u8D25\uFF0C\u5DF2\u5207\u6362\u5230\u666E\u901A\u6A21\u5F0F\uFF1A" : L"Connection failed; switched to normal mode: ") + error,
-						16,
-						{600, 74}
-					);
-					this->_loadingHint.texture.destroy();
-					this->_loadingHint.setSize({0, 0});
-				};
-				runOnUI(fct);
-				this->_lastError = e.what();
-				playSound(0x28);
-				activated = !activated;
-				this->_open = false;
-				
-				goto fail;
-				
-			}
-
 		try {
-			char packet[6] = {0};
-			std::vector<std::pair<unsigned short, std::string>> elems;
-
-			packet[0] = 1;
-			this->_mainServer.send(packet, 3);
-			this->_mainServer.read(packet, 6);
-			while (packet[0] || packet[1]) {
-				struct in_addr addr;
-
-				addr.S_un.S_un_b.s_b1 = packet[2];
-				addr.S_un.S_un_b.s_b2 = packet[3];
-				addr.S_un.S_un_b.s_b3 = packet[4];
-				addr.S_un.S_un_b.s_b4 = packet[5];
-				elems.emplace_back((unsigned short) packet[0] | ((unsigned short) packet[1]) << 8, inet_ntoa(addr));
-				this->_mainServer.read(packet, 6);
-			}
-			_locked = true;
-			this->_connectionsMutex.lock();
+			auto elems = this->_mainServer.refresh(servHost, servPort, this->_open);
+			listed = true;
+			if (!this->_open)
+				return;
+			std::unique_lock<std::mutex> guard(this->_connectionsMutex);
 			this->_connections.erase(std::remove_if(this->_connections.begin(), this->_connections.end(), [&elems](const std::shared_ptr<Entry> &e){
 				return (!e->c || !e->c->isConnected()) && std::find_if(elems.begin(), elems.end(), [&e](const std::pair<unsigned short, std::string> &e1){
 					return e->port == e1.first && e->ip == e1.second;
 				}) == elems.end();
 			}), this->_connections.end());
-			this->_connectionsMutex.unlock();
+			guard.unlock();
 			for (auto &elem : elems) {
-				this->_connectionsMutex.lock();
+				guard.lock();
 				if (std::find_if(this->_connections.begin(), this->_connections.end(), [&elem](const std::shared_ptr<Entry> &e){
 					return e->ip == elem.second && e->port == elem.first;
 				}) == this->_connections.end()) {
@@ -871,35 +819,45 @@ void LobbyMenu::_masterServerLoop()
 
 					auto c = this->_connections.back();
 
-					this->_connectionsMutex.unlock();
+					guard.unlock();
 					auto fct = [c]{
 						setLobbyText(c->name, chineseLanguage ? L"\u5927\u5385\u8FDE\u63A5\u6B63\u5728\u6392\u961F..." : L"Connection to the lobby in queue...", 16, {300, 74});
 						c->name.tint = SokuLib::Color{0xA0, 0xA0, 0xA0, 0xFF};
 					};
 					runOnUI(fct);
 				} else
-					this->_connectionsMutex.unlock();
+					guard.unlock();
 			}
-		} catch (std::exception &e) {
-			if (dynamic_cast<EOFException *>(&e))
-				this->_mainServer.disconnect();
+		} catch (const std::exception &e) {
+			if (!this->_open)
+				return;
+			// A failed background refresh must not switch an existing
+			// lobby or match to the vanilla network menu.
+			if (listed) {
+				for (int i = 0; i < 20 && this->_open; ++i)
+					std::this_thread::sleep_for(std::chrono::milliseconds(100));
+				continue;
+			}
 			auto error = lobbyTextFromUtf8(e.what());
-			auto fct = [this, error]{
+			auto fct = [this, error, reason = std::string(e.what())]{
+				if (!this->_open)
+					return;
+				this->_lastError = reason;
 				setLobbyText(
 					this->_loadingText,
-					(chineseLanguage ? L"\u4E0E\u4E3B\u670D\u52A1\u5668\u901A\u4FE1\u65F6\u51FA\u9519\uFF1A" : L"Error communicating with master server: ") + error,
+					(chineseLanguage ? L"\u8FDE\u63A5\u5931\u8D25\uFF0C\u5DF2\u5207\u6362\u5230\u666E\u901A\u6A21\u5F0F\uFF1A" : L"Connection failed; switched to normal mode: ") + error,
 					16,
 					{600, 74}
 				);
 				this->_loadingHint.texture.destroy();
 				this->_loadingHint.setSize({0, 0});
+				playSound(0x28);
+				activated = false;
+				this->_open = false;
 			};
 			runOnUI(fct);
-			this->_lastError = e.what();
-			if (_locked)
-				this->_connectionsMutex.unlock();
+			return;
 		}
-	fail:
 		for (int i = 0; i < 100 && this->_open; i++)
 			std::this_thread::sleep_for(std::chrono::milliseconds(100));
 	}
