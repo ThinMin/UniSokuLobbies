@@ -3,7 +3,7 @@
 #include <SokuLib.hpp>
 #include <cmath>
 
-// Stage 3G.1. Local Lunatic only. Tenshi threat recognition is shared.
+// Stage 3G.2. New decisions apply only to local Lunatic Sakuya.
 // No file loads, allocations, keyboard polling, scripting engine or worker thread.
 // Routes were selected from the supplied Shinaus character scripts and shortened
 // for this controller. Distances, resource thresholds and timing are tunable.
@@ -66,7 +66,7 @@ private:
 	float _lastRange = -1, _lastHeight = 0;
 	bool _landed = false;
 	// Local Lunatic Sakuya. Counters advance on fresh simulation samples only.
-	unsigned _knifeLock = 0, _shotCover = 0;
+	unsigned _knifeLock = 0, _shotCover = 0, _recentShotBlock = 0;
 	float _launchRange = 0;
 	bool _launchConfirmed = false, _juggle = false, _engaged = false;
 	// Rising intercepts share the closing-sample and one-per-flight checks.
@@ -197,7 +197,7 @@ private:
 
 	static bool keepSpell(int id)
 	{
-		return id == 200 || id == 202 || id == 205 || id == 207 || id == 208;
+		return id == 200 || id == 201 || id == 202 || id == 205 || id == 207 || id == 208;
 	}
 
 	const char *follow(const Fighter &human, const Fighter &bot, const Style &s, float range, bool pilot)
@@ -255,6 +255,9 @@ private:
 			}
 			return spirit ? s.afterAAA : "5A";
 		case 322: case 323:
+			// The fourth A already launches. Both 236B buttons during
+			// 322 hitstop timed out. Reassess after returning to neutral.
+			if (pilot) return nullptr;
 			return spirit && !_skill && hit ? s.end : nullptr;
 		case 302: case 304:
 			// Sakuya leaves the ground during 3A. Check the landing separately.
@@ -302,6 +305,7 @@ public:
 		_approachTicks = 0;
 		_graze = _dash = 0;
 		_lastRange = -1;
+		_recentShotBlock = 0;
 		_launchConfirmed = false;
 	}
 	void decide(const Fighter &p1, const Fighter &p2, SokuLib::KeyInput &keys, bool lunatic)
@@ -393,7 +397,21 @@ public:
 			_punish = false;
 			return respond(keys,4,0,"neutral-tech");
 		}
+		// Tenshi's rising spell advances through the freeze. The generic
+		// startup timer ran out before the observed hit at 602@52. Keep
+		// holding back while the visible spell is in reach, even on a
+		// phase reset. Do not speculate before the spell actually starts.
+		const bool tenshiPilot = pilot && p1.characterIndex == tenshi;
+		const bool risingSpell = tenshiPilot && a.action == 602 && range <= 285 + lead &&
+			height > -160 && height <= 230 && p2.effectiveWeather != SokuLib::WEATHER_TYPHOON;
+		if (risingSpell && !(b.action >= 50 && b.action < 150)) {
+			cancelMotion();
+			_launchConfirmed = _punish = _low = false;
+			_guard = _tap = _cover = _dash = _graze = 0;
+			return respond(keys,4,0,"spell-guard");
+		}
 		if ((b.action >= 50 && b.action < 150) || p1.timeStop) {
+			_recentShotBlock = 0;
 			_launchConfirmed = false;
 			cancelMotion();
 			_cover = _guard = _graze = _tap = _dash = 0;
@@ -405,6 +423,7 @@ public:
 		if (pilot) {
 			tick(_knifeLock);
 			tick(_shotCover);
+			tick(_recentShotBlock);
 			// A forward+B/C poll during dash can turn into 66B/C. Wait for
 			// a stable neutral pose after dash, landing, tech or blockstun.
 			if (!ground || b.action >= 6) _knifeLock = 9;
@@ -430,7 +449,11 @@ public:
 
 		// Once in blockstun both levels may defend an ongoing string.
 		const bool enemyAttack = (recognized || onGuard) && a.action >= 300 && a.action < 690;
-		const bool shot = enemyAttack && a.action >= 400 &&
+		// 408 looks like a bullet by number but Tenshi's dash B is a
+		// three-hit low melee. Never try to graze it.
+		const bool sweep = tenshiPilot && a.action == 408;
+		const bool dive = tenshiPilot && a.action == 308;
+		const bool shot = enemyAttack && !sweep && a.action >= 400 &&
 			(a.action < 500 || (a.frameData && a.frameData->attackFlags.grazable));
 		const bool startup = !_seenActive && a.frameCount < (a.action >= 500 ? 36u : 23u);
 		const bool nearHeight = height > -160 && height < 235;
@@ -448,7 +471,25 @@ public:
 		const bool quake = tenshiAttack && a.action == 505 && ground && a.frameCount <= 31;
 		const bool sword = tenshiAttack && a.action == 565 && nearHeight &&
 			range <= 310 + lead && a.frameCount <= 24;
-		const bool dangerous = !typhoon && (quake || sword || closeThreat || jumpIn ||
+		// React to a new bullet only after blocking previous pressure.
+		// Jump from an actionable grounded pose, never from blockstun,
+		// against a melee stagger, or through an existing nearby hitbox.
+		if (tenshiPilot && onGuard && b.frameCount == 0 && a.action >= 400 && a.action <= 406 && a.frameCount >= 6)
+			_recentShotBlock = 96;
+		if (tenshiPilot && _recentShotBlock && p2.currentSpirit <= 400 && !_jump && !typhoon &&
+		    ground && (b.action == 0 || b.action == 4 || b.action == 5) && !b.hitstop &&
+		    (a.action == 402 || a.action == 406) && a.frameCount <= 3 && !active &&
+		    !nearby && range >= 90 && range <= 220 && height >= -5 && height <= 165) {
+			cancelMotion();
+			_recentShotBlock = _guard = _cover = _dash = _graze = 0;
+			_launchConfirmed = _punish = false;
+			_jump = 90;
+			_grazed = true;
+			return play(keys,"8D","escape");
+		}
+		const bool phaseThreat = (sweep && range <= 245 + lead && nearHeight) ||
+			(dive && range <= 145 + lead && height >= -35 && height <= 180);
+		const bool dangerous = !typhoon && (phaseThreat || quake || sword || closeThreat || jumpIn ||
 			(shotWindup && (range < 240 + lead || (!ground && range < 405))));
 		// Evaluate defense even during our own attack recovery. Holding back
 		// queues a legal guard as soon as the game permits it. It never
@@ -465,7 +506,14 @@ public:
 				const bool overhead = tenshiAttack && a.action == 304;
 				// The second A was first reporting low on the impact sample.
 				const bool knownLow = tenshiAttack && (a.action == 320 || a.action == 505);
-				_low = knownLow || (!overhead && a.position.y <= 1 &&
+				// Classify the move, not the flags on each inactive frame.
+				// 308 descends overhead and can hit low on landing. Re-evaluate
+				// every action change so a real high/low cancel stays effective.
+				if (sweep) _low = true;
+				else if (dive) _low = range <= 130 && (a.position.y <= 1 ||
+					(descending && a.position.y <= 30));
+				else if (tenshiPilot && a.action == 565) _low = false;
+				else _low = knownLow || (!overhead && a.position.y <= 1 &&
 					(low || (!mid && (a.action == 303 || a.action == 304 || a.action == 311))));
 			}
 			_guard = (onGuard || a.action >= 500 || shotWindup) ? 6 : 4;
@@ -483,16 +531,37 @@ public:
 			_dash = 0;
 			if (!ground || b.action >= 300 || typhoon) return respond(keys,4,0,"shot-cover");
 		}
+		// Track directional recovery through the side switch. Keep the
+		// original 199 neutral-tech timing separate. Let defense take priority.
+		if (pilot && (a.action == 197 || a.action == 198)) {
+			cancelMotion();
+			_launchConfirmed = _punish = false;
+			_tap = _dash = _graze = 0;
+			return respond(keys,ground && range > 105 ? 6 : 5,0,"track-roll");
+		}
+		if (pilot && b.action == 201) {
+			cancelMotion();
+			return press(keys,4);
+		}
 		if (!spirit) cancelMotion();
 		// 200 (Killing Doll) has delayed coverage. Use the time bought
 		// by a distant launch or knockdown, never a point-blank finisher.
 		if (pilot && ground && !_card && !_motion && !_shotCover && !_graze && !typhoon &&
-		    !b.hitstop && range >= 420 && closing >= -24 && closing <= 4 && readyCard(p2) == 200) {
+		    !b.hitstop && range >= 420 && closing >= -40 && closing <= 4) {
+			const int id = readyCard(p2);
 			const bool launched = a.action >= 70 && a.action <= 78 && a.frameCount <= 12;
 			const bool down = a.action == 97 && a.frameCount <= 8;
 			const bool cancelShot = b.action == 411 && !_followed && launched &&
 				b.frameCount >= 22 && b.frameCount <= 44 && b.frameData && b.frameData->frameFlags.cancellable;
-			if (cancelShot || (b.action <= 5 && (down || (launched && range >= 500)))) {
+			const bool freePose = b.action <= 5;
+			const bool doll = id == 200 && closing >= -24 &&
+				(cancelShot || (freePose && (down || (launched && range >= 500))));
+			// Use the post-launch gap for Private Square. Ricochet gets
+			// a narrower window after a wall launch from the fourth A.
+			const bool square = id == 201 && freePose && range >= 500 && (down || launched);
+			const bool ricochet = id == 208 && freePose && _previousAction == 322 &&
+				launched && range <= 650 && height <= 170;
+			if (doll || square || ricochet) {
 				_followed = cancelShot;
 				_card = 100;
 				_dash = 0;

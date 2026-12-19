@@ -179,7 +179,7 @@ public:
 		// bindings and replay/network data. Never write through a cached pointer.
 		map.input = _keys;
 		_delivered = _keys;
-		_trace.delivered();
+		_trace.delivered(_keys);
 		if (_combat.risingButton()) ++_report.risingInputs;
 		_pending = false;
 		++_report.applied;

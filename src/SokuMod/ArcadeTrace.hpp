@@ -8,7 +8,7 @@
 class ArcadeTrace {
 	using Fighter = SokuLib::CharacterManager;
 	using Cue = ArcadeCombat::Cue;
-	static constexpr unsigned eventCap = 1536, matchCap = 32, skillCap = 64;
+	static constexpr unsigned eventCap = 3072, matchCap = 32, skillCap = 64;
 	struct Match {
 		unsigned id, p1, p2, stage, deck1, deck2, seed, s1, s2, lastRound;
 		unsigned sent, anti, started, hurt, openings, damage, wrong, gaps;
@@ -16,6 +16,8 @@ class ArcadeTrace {
 		unsigned highShots, lowTargets, flatShots, highStarts, flatStarts, dashStarts;
 		unsigned visibleSpells, affordableSpells, castButtons, castStarts, juggles;
 		unsigned dollReady, dollInputs, dollStarts, jumpInputs, jumpStarts, jumpWindows;
+		unsigned squareReady, squareInputs, squareStarts, ricochetReady, ricochetInputs, ricochetStarts;
+		unsigned crushes, escapeInputs, escapeStarts;
 		const char *result;
 	};
 	struct Skills {
@@ -27,12 +29,14 @@ class ArcadeTrace {
 		int dx, y1, y2;
 		bool active, jumpWindow;
 		int selected;
-		unsigned cost, cards;
+		unsigned cost, cards, spirit, previousDir;
+		int cancel;
 	};
 	struct Command {
 		unsigned id, tick;
 		const char *move, *purpose;
 		bool anti;
+		int card;
 	};
 	struct Event {
 		Frame f;
@@ -49,7 +53,7 @@ class ArcadeTrace {
 	Frame _f{};
 	Cue _cue{};
 	Command _motion{}, _waiting{}, _action{}, _recent{};
-	unsigned _ended = 0;
+	unsigned _ended = 0, _previousDir = 0;
 	unsigned _active = 0, _lastActive = 0;
 	const char *_response = nullptr, *_lastResponse = nullptr, *_contact = nullptr;
 
@@ -78,6 +82,7 @@ class ArcadeTrace {
 	void forget()
 	{
 		_valid = _queued = false;
+		_previousDir = 0;
 		_motion = _waiting = _action = _recent = {};
 		_cue = {};
 		_response = _lastResponse = _contact = nullptr;
@@ -205,14 +210,19 @@ public:
 			m.visibleSpells |= flag;
 			if (cost <= p2.cardCount) m.affordableSpells |= flag;
 		}
-		if (selected == 200 && cost <= p2.cardCount && a.hp > 0 && b.hp > 0) ++m.dollReady;
+		if (cost <= p2.cardCount && a.hp > 0 && b.hp > 0) {
+			if (selected == 200) ++m.dollReady;
+			if (selected == 201) ++m.squareReady;
+			if (selected == 208) ++m.ricochetReady;
+		}
 		const bool jumpWindow = m.p2 == 2 && b.action == 402 && b.frameData &&
 			b.frameData->frameFlags.highJumpCancellable && !b.hitstop;
 		const Frame now{_games, tick, round, static_cast<unsigned>(a.action), static_cast<unsigned>(b.action),
 			a.frameCount, b.frameCount, static_cast<unsigned>(a.hp > 0 ? a.hp : 0),
 			static_cast<unsigned>(b.hp > 0 ? b.hp : 0), static_cast<unsigned>(p1.effectiveWeather),
 			static_cast<unsigned>(p2.effectiveWeather), coord(a.position.x - b.position.x),
-			coord(a.position.y), coord(b.position.y), b.hitBoxCount != 0, jumpWindow, selected, cost, p2.cardCount};
+			coord(a.position.y), coord(b.position.y), b.hitBoxCount != 0, jumpWindow, selected, cost, p2.cardCount,
+			p2.currentSpirit, _previousDir, b.frameData ? int(b.frameData->frameFlags.cancellable) : -1};
 		// Sakuya's 3A and rising special reset the animation clock several
 		// times within one action. Preserve the link across those phases only.
 		const bool phase = _valid && m.p2 == 2 && prev.b == now.b && now.bf < prev.bf &&
@@ -256,17 +266,22 @@ public:
 		    compatible(_waiting.move, now.b)) {
 			++m.started;
 			++m.jumpStarts;
+			if (same(_waiting.purpose, "escape")) ++m.escapeStarts;
 			emit("JUMP_START", _waiting, "candidate");
 			_waiting = {};
 		}
 		if (change && attack(now.b)) {
 			if (_waiting.id && compatible(_waiting.move, now.b) &&
-			    (!same(_waiting.purpose, "setup") || now.b == 600)) {
+			    (!same(_waiting.purpose, "setup") || int(now.b) == 400 + _waiting.card)) {
 				_action = _waiting;
 				_waiting = {};
 				++m.started;
-				if (same(_action.move, "5S")) ++m.castStarts;
-				if (same(_action.purpose, "setup")) ++m.dollStarts;
+				if (same(_action.move, "5S")) {
+					++m.castStarts;
+					if (_action.card == 200 && now.b == 600) ++m.dollStarts;
+					if (_action.card == 201 && now.b == 601) ++m.squareStarts;
+					if (_action.card == 208 && now.b == 608) ++m.ricochetStarts;
+				}
 				if (m.p2 == 2 && same(_action.purpose, "shot")) {
 					if (now.b == 401) ++m.highStarts;
 					if (now.b == 411) ++m.flatStarts;
@@ -305,6 +320,10 @@ public:
 			emit(hitStart ? "P1_HURT" : "P1_GUARD", linked ? _action : Command{},
 				linked ? _contact : "unknown", prev.hp1 > now.hp1 ? prev.hp1 - now.hp1 : 0);
 		}
+		if (_valid && (now.b == 143 || now.b == 145) && prev.b != 143 && prev.b != 145) {
+			++m.crushes;
+			emit("GUARD_CRUSH", {}, "p2", 0, &prev);
+		}
 		if (change && guard(now.b)) {
 			if (now.b >= 159) ++m.wrong;
 			emit("P2_GUARD", {}, now.b >= 159 ? "wrong-block" : "guard");
@@ -325,14 +344,18 @@ public:
 			_motion = {};
 		}
 		if (_cue.first) {
-			_motion = {++_serial, _f.tick, _cue.move, _cue.purpose, same(_cue.purpose, "anti-air")};
+			_motion = {++_serial, _f.tick, _cue.move, _cue.purpose, same(_cue.purpose, "anti-air"), _f.selected};
 			emit("INTENT", _motion);
 		}
 	}
 
-	void delivered()
+	void delivered(const SokuLib::KeyInput &keys)
 	{
 		if (!_queued) return;
+		// Store only the bot's last delivered world-space direction.
+		const int x = (keys.horizontalAxis > 0) - (keys.horizontalAxis < 0);
+		const int y = (keys.verticalAxis > 0) - (keys.verticalAxis < 0);
+		_previousDir = 5 + x - 3 * y;
 		_queued = false;
 		if (_response && !same(_lastResponse, _response)) emit("RESPONSE", {}, _response);
 		_lastResponse = _response;
@@ -342,8 +365,13 @@ public:
 		emit("INPUT", _motion);
 		++game().sent;
 		if (_motion.anti) ++game().anti;
-		if (same(_motion.move, "5S")) ++game().castButtons;
-		if (same(_motion.purpose, "setup")) ++game().dollInputs;
+		if (same(_motion.move, "5S")) {
+			++game().castButtons;
+			if (_motion.card == 200) ++game().dollInputs;
+			if (_motion.card == 201) ++game().squareInputs;
+			if (_motion.card == 208) ++game().ricochetInputs;
+		}
+		if (same(_motion.purpose, "escape")) ++game().escapeInputs;
 		if (same(_motion.move, "8D") || same(_motion.move, "9D")) ++game().jumpInputs;
 		if (same(_motion.move, "623B") && same(_motion.purpose, "combo")) ++game().juggles;
 		if (game().p2 == 2 && same(_motion.purpose, "shot")) {
@@ -363,7 +391,7 @@ public:
 		out << "Trace 3F | matches " << _games << " | events " << _count
 		    << " | omitted matches " << (_games > matchCap ? _games - matchCap : 0)
 		    << " | omitted events " << (_count > eventCap ? _count - eventCap : 0)
-		    << " | omitted loadouts " << (_loads > skillCap ? _loads - skillCap : 0) << " | build 3G.1\n";
+		    << " | omitted loadouts " << (_loads > skillCap ? _loads - skillCap : 0) << " | build 3G.2\n";
 		for (unsigned i = _games > matchCap ? _games - matchCap : 0; i < _games; ++i) {
 			const auto &m = _matches[i % matchCap];
 			out << "Match " << m.id << " | P1 " << ArcadeCombat::name(m.p1) << " (" << m.p1
@@ -389,9 +417,13 @@ public:
 				for (unsigned j = 0; j < 32; ++j)
 					if (m.affordableSpells & (1u << j)) out << ' ' << (200 + j);
 				out << " | 200 ready samples " << m.dollReady << " | 200 inputs " << m.dollInputs
-				    << " | 200 starts " << m.dollStarts << " | 2B jump windows " << m.jumpWindows;
+				    << " | 200 starts " << m.dollStarts << " | 2B jump windows " << m.jumpWindows
+				    << " | 201 ready samples " << m.squareReady << " | 201 inputs " << m.squareInputs
+				    << " | 201 starts " << m.squareStarts << " | 208 ready samples " << m.ricochetReady
+				    << " | 208 inputs " << m.ricochetInputs << " | 208 starts " << m.ricochetStarts
+				    << " | escape inputs " << m.escapeInputs << " | escape starts " << m.escapeStarts;
 			}
-			out << " | jump inputs " << m.jumpInputs << " | jump starts " << m.jumpStarts;
+			out << " | jump inputs " << m.jumpInputs << " | jump starts " << m.jumpStarts << " | guard crushes " << m.crushes;
 			out << '\n';
 		}
 		for (unsigned i = _loads > skillCap ? _loads - skillCap : 0; i < _loads; ++i) {
@@ -404,6 +436,7 @@ public:
 			out << '\n';
 		}
 		out << "Tick = visit sample. Actions are native IDs. dx = P1.x - P2.x. Heights, weather and HP are P1/P2.\n"
+		       "decks = selected slots. spirit = P2 raw units. prevDir = prior delivered P2 direction (world numpad, 0 unknown).\n"
 		       "An INPUT is the final button. ACTION links are candidates. END without contact does not establish a whiff.\n"
 		       "Recent-only = last candidate ended up to 30 samples ago. prev = previous P2 action@frame.\n";
 		for (unsigned i = _count > eventCap ? _count - eventCap : 0; i < _count; ++i) {
@@ -419,6 +452,8 @@ public:
 				    << " priorY=" << e.priorY1 << '/' << e.priorY2;
 			out << " dx=" << f.dx << " y=" << f.y1 << '/' << f.y2
 			    << " hp=" << f.hp1 << '/' << f.hp2 << " w=" << f.w1 << '/' << f.w2;
+			out << " spirit=" << f.spirit << " prevDir=" << f.previousDir;
+			if (f.b >= 300 && f.b < 600 && f.cancel >= 0) out << " cancel=" << f.cancel;
 			if (f.selected >= 0) out << " card=" << f.selected << " cost=" << f.cost << " hand=" << f.cards;
 			if (e.activeSamples) out << " active=" << e.activeSamples << " sinceActive=" << f.tick - e.lastActive;
 			if (e.loss) out << " loss=" << e.loss;
