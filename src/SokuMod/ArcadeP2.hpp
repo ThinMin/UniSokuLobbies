@@ -100,20 +100,22 @@ public:
 
 	const Report &report() const { return _report; }
 
-	void sample(const SokuLib::BattleManager &battle, unsigned frame, bool enabled, bool lunatic)
+	void sample(const SokuLib::BattleManager &battle, unsigned frame, bool enabled, bool lunatic, bool playLeft = false)
 	{
 		++_report.samples;
 		const auto state = static_cast<unsigned char>(battle.matchState);
 		if (state < 32) _report.states |= 1u << state;
-		if (enabled && state >= 5 && state <= 7) _trace.terminal(battle);
+		if (enabled && state >= 5 && state <= 7) _trace.terminal(battle, playLeft);
 		if (!enabled || state != 2) {
 			_trace.gap(enabled ? "phase" : "disabled");
 			suspend();
 			return;
 		}
 		++_report.playable;
-		const auto &p1 = battle.leftCharacterManager;
-		const auto &p2 = battle.rightCharacterManager;
+		// The local cabinet always drives the right seat. The offline runner
+		// also calls a second, independent instance from the left seat.
+		const auto &p1 = playLeft ? battle.rightCharacterManager : battle.leftCharacterManager;
+		const auto &p2 = playLeft ? battle.leftCharacterManager : battle.rightCharacterManager;
 		const auto *left = p1.keyManager ? p1.keyManager->keymapManager : nullptr;
 		const auto *right = p2.keyManager ? p2.keyManager->keymapManager : nullptr;
 		const auto &a = p1.objectBase;
@@ -122,7 +124,7 @@ public:
 			if (_right && _round == battle.currentRound) {
 				observe(p1, p2);
 				if (frame == _lastFrame + 1 && !_pending)
-					_trace.observe(battle, _report.samples);
+					_trace.observe(battle, _report.samples, playLeft);
 			}
 			_trace.gap("ko");
 			suspend();
@@ -162,7 +164,7 @@ public:
 		if (b.action >= 300 && b.action < 700) ++_report.attackFrames;
 		if (b.action >= 150 && b.action <= 166) ++_report.guardFrames;
 		observe(p1, p2);
-		_trace.observe(battle, _report.samples);
+		_trace.observe(battle, _report.samples, playLeft);
 		_combat.decide(p1, p2, _keys, lunatic);
 		_trace.plan(_combat);
 		_pending = true;

@@ -3,7 +3,7 @@
 #include <SokuLib.hpp>
 #include <cmath>
 
-// Stage 3G.2. New decisions apply only to local Lunatic Sakuya.
+// Stage 3G.3. This pass changes only Lunatic Marisa and Sakuya.
 // No file loads, allocations, keyboard polling, scripting engine or worker thread.
 // Routes were selected from the supplied Shinaus character scripts and shortened
 // for this controller. Distances, resource thresholds and timing are tunable.
@@ -16,10 +16,11 @@ public:
 	};
 	const Cue &cue() const { return _cue; }
 	const char *response() const { return _response; }
+	const char *escapeCheck() const { return _escapeCheck; }
 
 private:
 	Cue _cue{}, _route{};
-	const char *_response = nullptr;
+	const char *_response = nullptr, *_escapeCheck = nullptr;
 
 	using Fighter = SokuLib::CharacterManager;
 	struct Style {
@@ -54,7 +55,7 @@ private:
 	};
 	inline static constexpr Style generic =
 		{"Other", 128, 340, 43, "5B", "5A", "5A", "3A", "6A", "6A", "6C", "2B"};
-	static constexpr int sakuya = 2, meiling = 17, tenshi = 14;
+	static constexpr int marisa = 1, sakuya = 2, meiling = 17, tenshi = 14;
 	static const Style &style(unsigned id) { return id < sizeof(styles)/sizeof(*styles) ? styles[id] : generic; }
 
 	int _face = -1, _lastAction = -1, _previousAction = -1, _lastEnemy = -1;
@@ -63,7 +64,7 @@ private:
 	unsigned _cover = 0, _approachGap = 0;
 	static constexpr unsigned hardReactionTicks = 8;
 	unsigned _recognition = 0;
-	float _lastRange = -1, _lastHeight = 0;
+	float _lastRange = -1, _lastHeight = 0, _lastTargetX = 0;
 	bool _landed = false;
 	// Local Lunatic Sakuya. Counters advance on fresh simulation samples only.
 	unsigned _knifeLock = 0, _shotCover = 0, _recentShotBlock = 0;
@@ -200,7 +201,7 @@ private:
 		return id == 200 || id == 201 || id == 202 || id == 205 || id == 207 || id == 208;
 	}
 
-	const char *follow(const Fighter &human, const Fighter &bot, const Style &s, float range, bool pilot)
+	const char *follow(const Fighter &human, const Fighter &bot, const Style &s, float range, bool pilot, bool isMarisa)
 	{
 		const auto &a = human.objectBase;
 		const auto &b = bot.objectBase;
@@ -257,9 +258,16 @@ private:
 		case 322: case 323:
 			// The fourth A already launches. Both 236B buttons during
 			// 322 hitstop timed out. Reassess after returning to neutral.
-			if (pilot) return nullptr;
+			// Marisa's fourth A already smashes. Keep the spell check above
+			// and let this finish instead of buffering 236C during hitstop.
+			if (pilot || isMarisa) return nullptr;
 			return spirit && !_skill && hit ? s.end : nullptr;
 		case 302: case 304:
+			// 302 resets its frame counter in mid-move. Even the two 302@0
+			// contacts with y=0 and cancel=1 failed to start 6C. Only the
+			// grounded 304 route produced a 6C start in these Marisa traces.
+			if (isMarisa) return b.action == 304 && hit && a.hitstop && spirit &&
+				b.position.y <= 1 && range <= 170 ? "6C" : nullptr;
 			// Sakuya leaves the ground during 3A. Check the landing separately.
 			if (pilot) {
 				if (b.action == 304 || !hit || !a.hitstop || bot.currentSpirit < 400) return nullptr;
@@ -311,12 +319,14 @@ public:
 	void decide(const Fighter &p1, const Fighter &p2, SokuLib::KeyInput &keys, bool lunatic)
 	{
 		_cue = {};
-		_response = nullptr;
+		_response = _escapeCheck = nullptr;
 		_risingButton = false;
 		const auto &a = p1.objectBase;
 		const auto &b = p2.objectBase;
 		const Style &s = style(p2.characterIndex);
 		const bool pilot = lunatic && p2.characterIndex == sakuya;
+		const bool isMarisa = lunatic && p2.characterIndex == marisa;
+		const bool tuned = pilot || isMarisa;
 		const float dx = a.position.x - b.position.x;
 		const float range = std::fabs(dx);
 		const float height = a.position.y - b.position.y;
@@ -332,11 +342,22 @@ public:
 		// invalidate the estimate. A grounded P2 is needed for this route.
 		const float deltaY = height - _lastHeight;
 		const bool airMove = a.action < 50 || (a.action >= 200 && a.action <= 214);
+		// The Marisa trace first shows 520 active 13 samples after B.
+		// Require actual P1 travel, so walking toward a hover cannot arm
+		// the motion. Reject a likely early crossover, not a late pass
+		// through her vertical hitbox. These are estimates, not frame data.
+		const float toward = (_lastTargetX - a.position.x) * side;
+		const bool sweepLine = isMarisa && _lastRange >= 0 && airMove &&
+			a.position.y > 1 && b.position.y <= 1 && (b.action < 6 || b.action == 204) &&
+			height >= 64 && height <= 205 && deltaY >= -12 && deltaY <= 2 &&
+			toward >= 1 && toward <= 22 && closing >= 1 && closing <= 24 &&
+			range >= 65 && range <= 265 && range - toward * 8 >= -12 &&
+			range - toward * 12 <= 163 && !p2.skillMap[1].notUsed;
 		const bool intercept = b.position.y <= 1 && a.position.y > 1 && airMove &&
 			range >= 42 && range <= 194 && height >= 80 && height <= 205 &&
 			closing >= 1 && closing <= 18 && range - lead >= 35 &&
 			deltaY >= -8 && deltaY <= 4;
-		if (intercept) {
+		if (isMarisa ? sweepLine : intercept) {
 			if (_approachTicks < 3) ++_approachTicks;
 		} else _approachTicks = 0;
 		if (a.position.y <= 1) {
@@ -350,11 +371,13 @@ public:
 		    range > 205 || height < 42 || height > 235 || closing < -12 ||
 		    (range > 165 && (closing < 0 || (_motion[1] == 'B' && _launchRange - range < 5)))))
 			cancelMotion();
+		if (isMarisa && _rising && !sweepLine) cancelMotion();
 		if (pilot && _rising && (closing < 0 || height > 205 || range > 175 ||
 		    b.action >= 6 || p2.skillMap[0].notUsed)) cancelMotion();
-		if (_rising && (closing < -1 || closing > 25 || range < 32 || range > 210 ||
+		if (_rising && (closing < -1 || closing > 25 || range < 32 || range > (isMarisa ? 265 : 210) ||
 		    height < 58 || height > 225 || !airMove || b.position.y > 1 ||
 		    b.action >= 300 || p2.currentSpirit < 400)) cancelMotion();
+		_lastTargetX = a.position.x;
 		_lastRange = range;
 		_lastHeight = height;
 		if (b.action != _lastAction) {
@@ -388,7 +411,13 @@ public:
 		const bool active = a.hitBoxCount != 0;
 		if (active) _seenActive = true;
 		if (blocking(b.action) || hurt(b.action)) _engaged = true;
-		if (_warmup < 18) { ++_warmup; return press(keys); }
+		// On round entry and resume, leave offense disabled for 18 polls,
+		// but let the existing guard rules respond to visible attacks.
+		const bool opening = _warmup < 18;
+		if (opening) {
+			++_warmup;
+			if (!tuned || a.action < 300 || a.action >= 690) return press(keys);
+		}
 		tick(_shot); tick(_skill); tick(_tap); tick(_card); tick(_jump); tick(_dash); tick(_approachGap);
 		if (lunatic && b.action == 199) {
 			interrupt();
@@ -402,7 +431,9 @@ public:
 		// holding back while the visible spell is in reach, even on a
 		// phase reset. Do not speculate before the spell actually starts.
 		const bool tenshiPilot = pilot && p1.characterIndex == tenshi;
-		const bool risingSpell = tenshiPilot && a.action == 602 && range <= 285 + lead &&
+		const bool risingSpell = tenshiPilot &&
+			((a.action == 602 && range <= 285 + lead) ||
+			 (a.action == 604 && a.frameCount <= 90 && range <= 380 + lead)) &&
 			height > -160 && height <= 230 && p2.effectiveWeather != SokuLib::WEATHER_TYPHOON;
 		if (risingSpell && !(b.action >= 50 && b.action < 150)) {
 			cancelMotion();
@@ -420,13 +451,13 @@ public:
 		}
 
 		const bool ground = b.position.y <= 1;
-		if (pilot) {
+		if (tuned) {
 			tick(_knifeLock);
+			if (!ground || b.action >= 6) _knifeLock = isMarisa ? 6 : 9;
 			tick(_shotCover);
+		}
+		if (pilot) {
 			tick(_recentShotBlock);
-			// A forward+B/C poll during dash can turn into 66B/C. Wait for
-			// a stable neutral pose after dash, landing, tech or blockstun.
-			if (!ground || b.action >= 6) _knifeLock = 9;
 			if ((b.action == 401 || b.action == 411) && _shot < 65) _shot = 65;
 			if (!hurt(a.action) || (b.action != 304 && b.action >= 6 && b.action != 10))
 				_launchConfirmed = false;
@@ -440,7 +471,7 @@ public:
 			cancelMotion();
 			_graze = _dash = 0;
 			_punish = true;
-			if (!_card && ground && !typhoon && range < 155 && b.hitstop <= 2 &&
+			if (!opening && !_card && ground && !typhoon && range < 155 && b.hitstop <= 2 &&
 			    b.action <= 157 && readyCard(p2) == 13) {
 				_card = 45;
 				return respond(keys,5,'S',"defense-card");
@@ -460,9 +491,9 @@ public:
 		const float reach = a.action >= 500 ? 325.f : (a.action == 302 || a.action == 304 ? 274.f : 230.f);
 		const bool closeThreat = enemyAttack && nearHeight && range < reach + lead && (active || startup);
 		const bool shotWindup = shot && a.frameCount < 34 && nearHeight;
-		const bool nearby = pilot && projectileNear(p1,p2);
-		if (pilot && (nearby || (shot && (active || a.frameCount < 44) && nearHeight)))
-			_shotCover = 14;
+		const bool nearby = tuned && projectileNear(p1,p2);
+		if (tuned && (nearby || (shot && (active || a.frameCount < (isMarisa ? 28u : 44u)) && nearHeight)))
+			_shotCover = isMarisa ? 7 : 14;
 		const bool jumpIn = ground && descending && height > 24 && height < 160 &&
 			range < 142 + lead && !hurt(a.action);
 		// These IDs are Tenshi-specific. The B quake reaches the entire
@@ -476,16 +507,29 @@ public:
 		// against a melee stagger, or through an existing nearby hitbox.
 		if (tenshiPilot && onGuard && b.frameCount == 0 && a.action >= 400 && a.action <= 406 && a.frameCount >= 6)
 			_recentShotBlock = 96;
-		if (tenshiPilot && _recentShotBlock && p2.currentSpirit <= 400 && !_jump && !typhoon &&
-		    ground && (b.action == 0 || b.action == 4 || b.action == 5) && !b.hitstop &&
-		    (a.action == 402 || a.action == 406) && a.frameCount <= 3 && !active &&
-		    !nearby && range >= 90 && range <= 220 && height >= -5 && height <= 165) {
-			cancelMotion();
-			_recentShotBlock = _guard = _cover = _dash = _graze = 0;
-			_launchConfirmed = _punish = false;
-			_jump = 90;
-			_grazed = true;
-			return play(keys,"8D","escape");
+		// A fresh volley can begin while the prior block is still locked.
+		// Re-evaluate the CURRENT shot for a short interval, never buffer
+		// a jump across a melee stagger or through an existing projectile.
+		const bool volley = tenshiPilot && (a.action == 402 || a.action == 406);
+		if (!opening && volley && p2.currentSpirit <= 400 && a.frameCount <= (a.action == 406 ? 8u : 5u)) {
+			if (onGuard && p2.currentSpirit <= 200 && a.frameCount <= 2 && !_recentShotBlock)
+				_recentShotBlock = 10;
+			if (typhoon || _jump) _escapeCheck = "weather-or-cooldown";
+			else if (!_recentShotBlock) _escapeCheck = "no-recent-block";
+			else if (!ground || (b.action != 0 && b.action != 4 && b.action != 5) || b.hitstop)
+				_escapeCheck = "locked";
+			else if (active || nearby) _escapeCheck = "hitbox";
+			else if (range < 90 || range > 220 || height < -5 || height > 165)
+				_escapeCheck = "spacing";
+			else {
+				_escapeCheck = "clear";
+				cancelMotion();
+				_recentShotBlock = _guard = _cover = _dash = _graze = 0;
+				_launchConfirmed = _punish = false;
+				_jump = 90;
+				_grazed = true;
+				return play(keys,"8D","escape");
+			}
 		}
 		const bool phaseThreat = (sweep && range <= 245 + lead && nearHeight) ||
 			(dive && range <= 145 + lead && height >= -35 && height <= 180);
@@ -520,12 +564,13 @@ public:
 			_approachGap = 16;
 			return respond(keys,_low && ground ? 1 : 4,0,_low && ground ? "guard-low" : "guard-high");
 		}
+		if (opening) return press(keys);
 		if (typhoon || hurt(a.action)) _guard = _cover = 0;
 		if (_guard) { --_guard; return press(keys,_low && ground ? 1 : 4); }
 		// Preserve the original graze branch below. Clear any queued button
 		// before advancing a motion or allowing a hit-confirm cancel.
-		if (pilot && typhoon) _graze = 0;
-		if (pilot && (_shotCover || _graze)) {
+		if (tuned && typhoon) _graze = 0;
+		if (tuned && (_shotCover || _graze)) {
 			cancelMotion();
 			_launchConfirmed = false;
 			_dash = 0;
@@ -533,13 +578,13 @@ public:
 		}
 		// Track directional recovery through the side switch. Keep the
 		// original 199 neutral-tech timing separate. Let defense take priority.
-		if (pilot && (a.action == 197 || a.action == 198)) {
+		if (tuned && (a.action == 197 || a.action == 198)) {
 			cancelMotion();
 			_launchConfirmed = _punish = false;
 			_tap = _dash = _graze = 0;
 			return respond(keys,ground && range > 105 ? 6 : 5,0,"track-roll");
 		}
-		if (pilot && b.action == 201) {
+		if (tuned && b.action == 201) {
 			cancelMotion();
 			return press(keys,4);
 		}
@@ -547,20 +592,22 @@ public:
 		// 200 (Killing Doll) has delayed coverage. Use the time bought
 		// by a distant launch or knockdown, never a point-blank finisher.
 		if (pilot && ground && !_card && !_motion && !_shotCover && !_graze && !typhoon &&
-		    !b.hitstop && range >= 420 && closing >= -40 && closing <= 4) {
+		    !b.hitstop && range >= 280 && closing >= -40 && closing <= 4) {
 			const int id = readyCard(p2);
 			const bool launched = a.action >= 70 && a.action <= 78 && a.frameCount <= 12;
 			const bool down = a.action == 97 && a.frameCount <= 8;
 			const bool cancelShot = b.action == 411 && !_followed && launched &&
 				b.frameCount >= 22 && b.frameCount <= 44 && b.frameData && b.frameData->frameFlags.cancellable;
 			const bool freePose = b.action <= 5;
-			const bool doll = id == 200 && closing >= -24 &&
+			const bool fullHand = p2.cardCount == 5 && freePose && down && a.frameCount <= 4 &&
+				a.position.y <= 25 && !_knifeLock && !_dash;
+			const bool doll = id == 200 && closing >= -24 && (range >= 420 || fullHand) &&
 				(cancelShot || (freePose && (down || (launched && range >= 500))));
 			// Use the post-launch gap for Private Square. Ricochet gets
 			// a narrower window after a wall launch from the fourth A.
 			const bool square = id == 201 && freePose && range >= 500 && (down || launched);
 			const bool ricochet = id == 208 && freePose && _previousAction == 322 &&
-				launched && range <= 650 && height <= 170;
+				launched && range >= 420 && range <= 650 && height <= 170;
 			if (doll || square || ricochet) {
 				_followed = cancelShot;
 				_card = 100;
@@ -586,7 +633,7 @@ public:
 		}
 		if (b.action >= 300) {
 			if (_motion) return advance(keys);
-			if (const auto *next = follow(p1,p2,s,range,pilot)) {
+			if (const auto *next = follow(p1,p2,s,range,pilot,isMarisa)) {
 				_followed = true;
 				return play(keys,next,hurt(a.action) ? "combo" : "follow");
 			}
@@ -613,7 +660,7 @@ public:
 		}
 		if (_graze && ground && !typhoon && range > 198 + lead) {
 			--_graze;
-			if (pilot && _shotCover < 9) _shotCover = 9;
+			if (tuned && _shotCover < 9) _shotCover = 9;
 			_approachGap = 18;
 			return respond(keys,6,'D',"graze");
 		}
@@ -627,7 +674,7 @@ public:
 
 		// Continue to defend after a graze expires. Do not trade a distant
 		// shot for a dash attack while the opponent's volley is still live.
-		if (pilot && _shotCover) {
+		if (tuned && _shotCover) {
 			_dash = 0;
 			_approachGap = 12;
 			return respond(keys,4,0,"shot-cover");
@@ -639,6 +686,9 @@ public:
 				_followed = true;
 				return play(keys,"5A","combo");
 			}
+			// Preserve air-to-air j.2A. Avoid committing high over a grounded target.
+			if (pilot && b.action == 208 && a.position.y <= 1 && height < -100 && range < 155)
+				return respond(keys,4,0,"wait-descent");
 			if (!_tap && range < 155 && height > -150 && height < 110)
 				return play(keys,height < -60 ? "2A" : "5A","air");
 			if (!_shot && spirit && range > 205 && height > -220 && height < 100 &&
@@ -661,6 +711,16 @@ public:
 			}
 		}
 
+		if (isMarisa && height > 52 && range < 266) {
+			if (_approachTicks == 3 && !_usedThisJump && !_antiDelay && !_tap &&
+			    !_skill && p2.currentSpirit >= 400 && !_dash && !b.hitstop) {
+				_antiDelay = 90;
+				_usedThisJump = true;
+				return play(keys,"623B","anti-air",true);
+			}
+			if (range < 115 || (descending && range < 175)) return press(keys,4);
+			return press(keys,range > 205 && height < 180 && !enemyAttack ? 6 : 5);
+		}
 		if ((p2.characterIndex == meiling || pilot) && height > 52 && range < 245) {
 			// Only commit after three consecutive closing samples. Disengage
 			// if they drift away. Never repeat on a prolonged jump or flight.
@@ -687,8 +747,8 @@ public:
 
 		// Do not burn the next poke during knockdown. Preserve the
 		// late neutral-tech pressure observed against Tenshi.
-		if (pilot && range <= 145 && (a.action == 89 || a.action == 97 || a.action == 98 ||
-		    (a.action == 199 && a.frameCount < 15))) {
+		if (tuned && range <= 145 && (a.action == 89 || a.action == 97 || a.action == 98 ||
+		    (a.action == 199 && a.frameCount < (pilot && range < 76 ? 20u : 15u)))) {
 			_dash = _tap = 0;
 			_punish = false;
 			return respond(keys,range > 99 ? 6 : 5,0,"wait-wakeup");
@@ -736,6 +796,17 @@ public:
 				(a.action <= 10 || (a.action >= 200 && a.action <= 214));
 			if (ready && range >= 365 && height <= 42 && lead < 24) {
 				_shot = 92;
+				return play(keys,"6C","shot");
+			}
+		} else if (isMarisa) {
+			// A forward+C poll during dash becomes 418. Brake first and
+			// require a stable, clear firing lane, including after a graze.
+			const bool distant = range >= s.shootFrom && range - lead >= 320;
+			if (distant && !_shot && p2.currentSpirit >= 400 && !enemyAttack && !hurt(a.action) &&
+			    !b.hitstop && height <= 85 && a.action != 200 && a.action != 201) {
+				_dash = 0;
+				if (_knifeLock || b.action >= 6) return respond(keys,4,0,"brake-shot");
+				_shot = s.reload;
 				return play(keys,"6C","shot");
 			}
 		} else if (range >= s.shootFrom && !_shot && p2.currentSpirit >= 400 && !hurt(a.action)) {
