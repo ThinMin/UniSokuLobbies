@@ -333,20 +333,6 @@ class Worker:
         self.pack, self.cfg, self.wine, self.out = pack, cfg, wine, out
         self.base = duel.private(pack, target.parent/'Duels')
 
-    def verify(self, plan, specs):
-        # A terminal journal entry needs the matching independent archive.
-        for job in plan['jobs']:
-            outcome = state(job,plan['retries'])
-            if outcome in ('finished',*INCONCLUSIVE):
-                last = job['attempts'][-1]
-                dest = duel.private(self.out,identifier(last['run']))
-                actual = classify(dest,BATCH)
-                spec = specs[job['source']]
-                if (actual['outcome'] != outcome or (dest/'source.txt').read_text().strip() != job['source']
-                        or (dest/'title.txt').read_text() != spec['title']
-                        or any(actual[k] != spec[k] for k in ('levels','route','hashes','target'))):
-                    raise ValueError('Journal and completed attempt disagree. Inspect '+last['run'])
-
     def run(self, run, kind, spec, recover=False):
         folder = duel.private(self.base,identifier(run))
         if duel.running():
@@ -403,7 +389,7 @@ class Worker:
 
 
 def new_queue(specs, repeat, retries):
-    if not 1 <= repeat <= 1000 or len(specs)*repeat > 1000 or not 0 <= retries <= 2:
+    if not specs or not 1 <= repeat <= 1000 or len(specs)*repeat > 1000 or not 0 <= retries <= 2:
         raise ValueError('Use 1–1000 total matches and 0–2 retries')
     return dict(version='3J.2', queue=secrets.token_hex(8), retries=retries,
                 jobs=[dict(id=i, source=s['source'], digest=signature(s), attempts=[])
@@ -426,11 +412,13 @@ def audit(plan):
     if (plan['version'] != '3J.2' or plan['retries'] not in (0,1,2) or
             not 1 <= len(plan['jobs']) <= 1000):
         raise ValueError('Bad queue format')
-    seen = set()
+    seen = {identifier(job['source']) for job in plan['jobs']}
+    waiting = False
     counts = dict.fromkeys(('finished',*INCONCLUSIVE,'failed','pending','running'),0)
     for n, job in enumerate(plan['jobs'],1):
-        identifier(job['source'])
         attempts = job['attempts']
+        if waiting and attempts:
+            raise ValueError('Out-of-order attempt after a pending or running request')
         if n != job['id'] or len(attempts) > 1+plan['retries']:
             raise ValueError('Duplicate or missing request, or retry budget exceeded')
         for i,entry in enumerate(attempts):
@@ -439,10 +427,26 @@ def audit(plan):
                     or entry['state'] not in ('running','incomplete','stopped','finished',*INCONCLUSIVE)):
                 raise ValueError('Invalid attempt history')
             seen.add(run)
-        counts[state(job,plan['retries'])] += 1
-    if counts['running'] > 1:
-        raise ValueError('Multiple in-flight attempts')
+        outcome = state(job,plan['retries'])
+        if outcome in ('pending','running'):
+            waiting = True
+        counts[outcome] += 1
     return counts
+
+
+def verify_completed(out, plan, specs):
+    # A terminal journal entry needs the matching independent archive.
+    for job in plan['jobs']:
+        outcome = state(job,plan['retries'])
+        if outcome in ('finished',*INCONCLUSIVE):
+            last = job['attempts'][-1]
+            dest = duel.private(out,identifier(last['run']))
+            actual = classify(dest,BATCH)
+            spec = specs[job['source']]
+            if (actual['outcome'] != outcome or (dest/'source.txt').read_text().strip() != job['source']
+                    or (dest/'title.txt').read_text() != spec['title']
+                    or any(actual[k] != spec[k] for k in ('levels','route','hashes','target'))):
+                raise ValueError('Journal and completed attempt disagree. Inspect '+last['run'])
 
 
 def execute(plan, path, specs, worker):
@@ -540,7 +544,9 @@ def main(argv=None):
             if plan['queue'] != args.resume:
                 raise ValueError('Queue identity mismatch')
             counts = audit(plan)
-            print('Journal |',counts)
+            attempts = sum(len(job['attempts']) for job in plan['jobs'])
+            retried = sum(max(0,len(job['attempts'])-1) for job in plan['jobs'])
+            print(f'Journal | attempts {attempts} | retries used {retried} | requests',counts)
             ids = [job['source'] for job in plan['jobs']]
         else:
             ids = args.queue or []
@@ -550,10 +556,15 @@ def main(argv=None):
             plan = new_queue([specs[i] for i in ids], repeat, args.retries or 0)
             path = duel.private(out,'queues/'+plan['queue']+'.json')
         if plan:
+            if any(item['hashes'] != specs[ids[0]]['hashes'] for item in specs.values()):
+                raise ValueError('All queue sources must use the same build and configuration')
             for job in plan['jobs']:
                 if signature(specs[job['source']]) != job['digest']:
                     raise ValueError('Source changed. Inspect the original archive.')
-            print(f"Requests {len(plan['jobs'])} | retries {plan['retries']}")
+            if args.resume and args.dry_run:
+                verify_completed(out,plan,specs)
+                print('Checked completed archives. Running attempts are reconciled only on resume.')
+            print(f"Requests {len(plan['jobs'])} | retry limit per request {plan['retries']}")
             for run,spec in specs.items():
                 print(run,spec['levels'],spec['target'])
         elif args.auto:
@@ -585,14 +596,14 @@ def main(argv=None):
                 raise ValueError('Close Soku, SokuLauncher and th123_ai.exe before starting.')
             if args.resume and read(path) != plan:
                 raise ValueError('Queue changed while waiting for the lock. Run --resume again.')
+            if args.resume:
+                verify_completed(out,plan,specs)
             pack = duel.stage(game,out,dll,cfg,target)
             duel.client(duel.private(pack,target),TITLE_BUILD)
             worker = Worker(pack,target,cfg,os.path.abspath(wine),out)
             if not plan:
                 result = worker.run(secrets.token_hex(8),OBS if args.observe else AUTO,spec)
                 return 0 if result == 'finished' else 2
-            if args.resume:
-                worker.verify(plan,specs)
             if args.queue:
                 if path.exists():
                     raise ValueError('Queue ID collision')

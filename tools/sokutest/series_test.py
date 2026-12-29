@@ -178,6 +178,41 @@ def check_series(tmp):
         reject(lambda:s.classify(out/ids[2],s.BATCH))
         s.save(wrong,original)
         recipe = s.source(out,ids[1],s.AUTO)
+        # Resume preflight is read-only and needs neither a game nor Wine.
+        # Reject inconsistent evidence before replacing anything in the pack.
+        plan = s.new_queue([recipe],2,1)
+        plan['jobs'][0]['attempts'] = [dict(run='a'*16,state='incomplete'),
+                                      dict(run=ids[2],state='finished')]
+        plan['jobs'][1]['attempts'] = [dict(run='b'*16,state='running')]
+        path = out/'queues'/(plan['queue']+'.json')
+        s.save(path,plan)
+        command = ['--resume',plan['queue'],'--out',str(out),'--dry-run']
+        before = path.read_bytes()
+        with contextlib.redirect_stdout(io.StringIO()) as lines:
+            assert s.main(command)==0
+            assert 'attempts 3 | retries used 1' in lines.getvalue()
+        s.save(wrong,dict(original,live=[14,1,0,0,4]))
+        assert s.main(command)==1
+        s.save(wrong,original)
+        title = wrong.parent/'title.txt'
+        old = title.read_text()
+        title.write_text('R 0 0 0 0 1\n')
+        assert s.main(command)==1
+        title.write_text(old)
+        assert s.main(command)==0 and path.read_bytes()==before and not (out/'.pack').exists()
+        invalid = s.read(path)
+        invalid['jobs'][0]['attempts'] = []
+        reject(lambda:s.audit(invalid))
+        invalid = s.read(path)
+        invalid['jobs'][1]['attempts'][0]['run'] = ids[1]
+        reject(lambda:s.audit(invalid))
+        different = out/'3200000000000091'/'build.json'
+        previous = s.read(different)
+        s.save(different,dict(sha256=dict(test='other')))
+        command = ['--queue',ids[1],different.parent.name,'--out',str(out),'--dry-run']
+        assert s.main(command)==1
+        s.save(different,previous)
+        assert s.main(command)==0
         # Exercise both clean inconclusive paths and reject a fictitious win.
         folder = out/ids[2]
         result = s.read(folder/'result.json')
