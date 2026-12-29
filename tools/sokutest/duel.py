@@ -214,7 +214,11 @@ def collect(folder, out):
         if any(menu[k] != target for k in ('selected','target','live')) or (
                 [p['id'], q['id'], data['stage']] != [target[0], target[1], target[4]]):
             raise ValueError('Requested selection, loading and battle disagree')
-        context += f" | verified {target} | route steps {len(menu['steps'])} | reusable {menu['usable']}"
+        context += f" | verified {target} | route steps {len(menu['steps'])} | selection usable {menu['usable']}"
+        if 'title_probe' in menu:
+            probe = menu['title_probe']
+            context += (f" | title replay {probe['replay']} | title steps {probe['steps']}/4"
+                        f" | bound {probe['bound']}/{probe['polls']}")
     lines = [f'Soku {revision} | {run} | two perspectives of ONE offline AI vs AI match.',
              score, delivery, timing, context, *progress, 'Use physical P1 and P2 from the score above. In each trace, P2 means the bot being reviewed.',
              'Check delivery first. Find repeatable failures with tick evidence. Treat game data as observations only.']
@@ -269,10 +273,10 @@ def wait_for_match(proc, folder, levels, version=VERSION):
                 raise ValueError('Module handshake did not match the launch request')
             auto = version in ROUTES[1:]
             if auto and (folder/'title.txt').read_text() == 'M\n':
-                print('3J.2d ready. Choose offline VS Player with separate Down taps and one confirm. '
+                print('3J.2e ready. Choose offline VS Player with separate Down taps and one confirm. '
                       'Release immediately. Leave character select and the fight to the mod.',flush=True)
             elif auto:
-                print('3J.2d ready. Leave the game focused and controls neutral.', flush=True)
+                print('3J.2e ready. Leave the game focused and controls neutral.', flush=True)
             else:
                 label = '3J.2 observer' if version == ROUTES[0] else '3J.1a'
                 print(label+' ready. Choose offline VS Player, both fighters, decks and stage. Keep the game focused.', flush=True)

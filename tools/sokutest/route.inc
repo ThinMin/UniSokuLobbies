@@ -30,7 +30,7 @@ void routeTests()
 		m.battle.matchState=2; m.battle.currentRound=0; m.frame=0;
 		m.left.input=m.right.input=physical={};
 	};
-	auto start=[&](const std::string &id,const char *kind,const std::string &recipe="", const char *title="R 1 1 1 1"){
+	auto start=[&](const std::string &id,const char *kind,const std::string &recipe="", const char *title="R 1 1 1 1 1"){
 		mode(SCENE_TITLE);reset();
 		path d=path("Duels")/id;create_directories(d);
 		std::ofstream(d/"request.txt")<<"SOKU-DUEL-3J2-"<<kind<<" LH\n";
@@ -68,12 +68,12 @@ void routeTests()
 	assert(!offlineSession);
 	auto obs=start("3200000000000001","OBS");
 	assert(offlineSession);
-	auto enter=[&](){
+	auto enter=[&](const KeyInput *ref=&inputMgrs.input){
 		assert(offlineSession);
 		auto &route=offlineSession->route();
 		const int previous=changes;
 		auto frame=[&](int next,int pos,int state){
-			route.title(next,pos,state,&inputMgrs.input,true,true);
+			route.title(next,pos,state,ref,true,true);
 			offlineSession->scene(false);
 			assert(!route.failure && changes==previous);
 		};
@@ -83,6 +83,7 @@ void routeTests()
 		// battle mode or synthesize a scene, even well past tick 30.
 		for (int i=0;i<150;++i) {
 			KeymapManagerSetInputs(&inputMgrs);
+			route.beforeTitle(pos,0,ref,true);
 			assert(OfflineRoute::neutral(inputMgrs.input));
 			frame(SCENE_TITLE,0,0);
 			assert(route.phase==OfflineRoute::Title && mainMode==BATTLE_MODE_STORY);
@@ -93,6 +94,7 @@ void routeTests()
 				else physical.verticalAxis=1;
 			}
 			KeymapManagerSetInputs(&inputMgrs);
+			route.beforeTitle(pos,1,ref,true);
 			if (!route.replayTitle) {
 				assert(inputMgrs.input.a==physical.a && inputMgrs.input.verticalAxis==physical.verticalAxis);
 			}
@@ -160,9 +162,9 @@ void routeTests()
 
 	const std::string recipe="14 1 0 0 5 1 4\n7 3 0 0 0 0 5 0 1 2\n8 3 0 0 0 0 5 0 1 5\n"
 		"8 3 3 0 0 0 5 0 2 5\n8 3 3 3 0 0 5 0 1 5\n";
-	for (int bad=0;bad<4;++bad) {
-		const char *scripts[]={nullptr,"M","R 1 1 2 1","R 1 1 1 1 extra"};
-		start("320000000000005"+std::to_string(bad),"BATCH",recipe,scripts[bad]);
+	for (int bad=0;bad<7;++bad) {
+		const char *scripts[]={nullptr,"M","R 1 1 2 1 1","R 1 1 1 1 1 extra","R 1 1 1 1","R 1 1 1 1 0","R 1 1 1 1 5"};
+		start("320000000000008"+std::to_string(bad),"BATCH",recipe,scripts[bad]);
 		assert(!offlineSession);
 	}
 	// A second polled map cannot acquire title input by poll order.
@@ -183,8 +185,10 @@ void routeTests()
 	for (int bad=0;bad<6;++bad) {
 		start("320000000000006"+std::to_string(bad),"AUTO",recipe);
 		auto &r=offlineSession->route();
-		for (int tick=0;tick<120;++tick)
+		for (int tick=0;tick<120;++tick) {
+			KeymapManagerSetInputs(&inputMgrs);
 			r.title(SCENE_TITLE,0,1,&inputMgrs.input,true,true);
+		}
 		if (bad==0) foreground=0;
 		if (bad==1) physical.a=1;
 		if (bad==2) mainMode=BATTLE_MODE_VSCLIENT;
@@ -217,7 +221,51 @@ void routeTests()
 	auto learned=start("3200000000000054","AUTO",recipe,"M");
 	enter();navigate();complete(false);
 	assert(exists(learned/"progress.json"));
-	std::cout<<"Passed 3J.2d native title, manual handoff, invalid modes and title input ownership.\n";
+	// Simulate distinct ways a title handler can reference a native poll.
+	// Include an indirect menu reference and a missing one. These are
+	// hypotheses for the zero-bound pilot, not a dump of the live layout.
+	KeyInput copy{};
+	const KeyInput *refs[]={reinterpret_cast<KeyInput*>(&inputMgrs),
+		reinterpret_cast<KeyInput*>(&inputMgrs.input.verticalAxis),&copy,nullptr};
+	for (int i=0;i<4;++i) {
+		const int owner=i<2?i+2:4;
+		start("320000000000009"+std::to_string(i*2),"AUTO",recipe,"M");
+		enter(refs[i]);navigate();complete(false);
+		assert(offlineSession->route().titleSource==owner);
+		std::string plan="R 1 1 1 1 "+std::to_string(owner);
+		start("320000000000009"+std::to_string(i*2+1),"AUTO",recipe,plan.c_str());
+		enter(refs[i]);navigate();complete(false);
+		assert(OfflineRoute::neutral(copy));
+	}
+	for (int bad=0;bad<6;++bad) {
+		start("32000000000000a"+std::to_string(bad),"AUTO",recipe,"R 1 1 1 1 4");
+		auto &r=offlineSession->route();
+		for (int tick=0;tick<122;++tick) {
+			KeymapManagerSetInputs(&inputMgrs);
+			r.beforeTitle(0,1,nullptr,true);
+			assert(OfflineRoute::neutral(inputMgrs.input));
+			r.title(SCENE_TITLE,0,1,nullptr,true,true);
+		}
+		KeymapManagerSetInputs(&inputMgrs);
+		if (bad==0) KeymapManagerSetInputs(&m.left);
+		if (bad==1) inputMgrs.input.b=1;
+		if (bad==2) inputMgrs.pause=1;
+		r.beforeTitle(bad==3?1:0,1,bad==4?&copy:nullptr,bad!=5);
+		assert(r.failure && !r.titleSteps && !r.sent && !inputMgrs.input.verticalAxis);
+		inputMgrs.pause=0;inputMgrs.input={};
+	}
+	// A single unrelated poll cannot stand in for the SDK menu cluster.
+	start("32000000000000b0","AUTO",recipe,"M");
+	for (int i=0;i<520;++i) {
+		physical.verticalAxis=i==400;
+		KeymapManagerSetInputs(&m.other);
+		offlineSession->route().title(SCENE_TITLE,i>=400,1,nullptr,true,true);
+	}
+	assert(!offlineSession->route().titleSteps && !offlineSession->route().titleBound);
+	physical={};
+	foreground=0; KeymapManagerSetInputs(&m.other); foreground=10;
+	assert(offlineSession->route().failure);
+	std::cout<<"Passed 3J.2e native title, manual handoff, invalid modes and title input ownership.\n";
 	for(bool batch : {false,true}) {
 		auto dir=start(batch?"3200000000000003":"3200000000000002",batch?"BATCH":"AUTO",recipe);
 		enter();navigate();complete(batch);

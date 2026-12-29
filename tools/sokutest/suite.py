@@ -31,6 +31,9 @@ def extract_methods(src):
     # native game function replaced. All lobby suppression and AI ordering stay intact.
     assert 'sampleDuel(*mgr, currentFrame);' in main and 'offlineSession->scene(ret != SokuLib::SCENE_BATTLE);' in main
     assert 'GetEnvironmentVariableA("SOKU_DUEL_3J1"' in main
+    title=main[main.index('int __fastcall TitleOnProcess('):main.index('void processCommon(')]
+    assert title.index('route().beforeTitle(') < title.index('og_TitleOnProcess') < title.index('route().title(')
+    assert 'setBattleMode' not in title and 'SCENE_SELECT' not in title
     methods+=main[main.index('// BEGIN offline duel dispatch'):main.index('// END offline duel dispatch')]+'\n'
     methods+=hook.replace('__fastcall ', '').replace('(This->*s_origKeymapManager_SetInputs)();','nativePoll(This);')
     return methods

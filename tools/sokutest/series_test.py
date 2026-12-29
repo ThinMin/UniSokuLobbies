@@ -70,10 +70,35 @@ def check_series(tmp):
         reject(lambda:s.source(out,assisted.name,s.AUTO))
         reject(lambda:s.pilot(out,assisted.name,learn_title=True))
         full = s.pilot(out,assisted.name)
-        assert full['title']=='R 1 1 1 1\n' and full['route']==learn['route']
+        assert full['title']=='R 1 1 1 1 1\n' and full['route']==learn['route']
         probe = s.read(assisted/'selection.json')
-        for change in (dict(bound=0),dict(states=[1,1,1,2]),dict(steps=3)):
+        for change in (dict(bound=0),dict(states=[1,1,1,2]),dict(steps=3),dict(invalid=True),
+                       dict(source=0),dict(source=True),dict(source=4),dict(unmatched=-1),
+                       dict(build='SOKU-3J2D-TITLE'),dict(source_polls=[1,2,3,4])):
             assert not s.title_plan(dict(probe,title_probe=dict(probe['title_probe'],**change)))
+        # Preserve a completed selection with zero title evidence without
+        # promoting the match to a full pilot or a queue source.
+        empty = dict(probe['title_probe'],replay=False,source=0,states=[-1]*4,
+                     steps=0,polls=520,bound=0,source_polls=[0]*4,unmatched=520)
+        saved = out/assisted.name/'selection.json'
+        s.save(saved,dict(probe,title_probe=empty))
+        assert s.classify(saved.parent,s.AUTO)['outcome']=='finished'
+        reject(lambda:s.pilot(out,assisted.name))
+        reject(lambda:s.source(out,assisted.name,s.AUTO))
+        s.save(saved,probe)
+        for pair,owner in enumerate((2,3,4,4)):
+            spec = learn
+            for i in range(2):
+                test = tmp/'Duels'/('320000000000009'+str(2*pair+i))
+                (test/'source.txt').write_text(spec['source']+'\n')
+                s.save(test/'build.json',dict(sha256=spec['hashes']))
+                assert s.collect(test,out,s.AUTO,spec)=='finished'
+                spec = s.pilot(out,test.name)
+                assert spec['title']==f'R 1 1 1 1 {owner}\n'
+                if i:
+                    assert s.source(out,test.name,s.AUTO)==spec
+                else:
+                    reject(lambda:s.source(out,test.name,s.AUTO))
         trial = tmp/'migration'
         trial.mkdir()
         key='modules/UniSokuLobbies/UniSokuLobbies.dll'
@@ -215,4 +240,4 @@ def check_series(tmp):
         assert s.audit(s.read(journal))['failed'] == 1 and s.audit(s.read(journal))['pending'] == 1
         reject(lambda:s.new_queue([recipe],0,0))
         reject(lambda:s.new_queue([recipe],1,3))
-    print('Passed 3J.2d staged client checks, assisted and automatic title gates, held-direction expansion, run provenance, release evidence, stalls, ten requests, resume and bounded retries.')
+    print('Passed 3J.2e staged client checks, assisted and automatic title gates, held-direction expansion, run provenance, release evidence, stalls, ten requests, resume and bounded retries.')

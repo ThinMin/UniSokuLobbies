@@ -16,7 +16,7 @@ from . import duel, holds
 
 OBS, AUTO, BATCH = duel.ROUTES
 INPUT_BUILD = 'SOKU-3J2B-INPUTS'  # unchanged select input format
-TITLE_BUILD = 'SOKU-3J2D-TITLE'
+TITLE_BUILD = 'SOKU-3J2E-TITLE'
 INCONCLUSIVE = ('repeated-guard-stall', 'live-tick-limit')
 ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError)
 
@@ -140,13 +140,20 @@ def title_plan(menu):
     # Down from 0, 1 and 2, then confirm on 3. Require all four polls
     # and the native title exit observed on this same finished selection.
     evidence = menu.get('title_probe',{})
+    source = evidence.get('source')
+    states = evidence.get('states')
+    counts = evidence.get('source_polls')
     if (evidence.get('build') != TITLE_BUILD or evidence.get('steps') != 4
-            or menu['title'][1:] != [3,2,3] or not 4 <= evidence['bound'] <= evidence['polls']):
+            or evidence.get('invalid') is not False or type(source) is not int or source not in range(1,5)
+            or menu['title'][1:] != [3,2,3] or not isinstance(states,list) or len(states) != 4
+            or any(type(n) is not int or n not in (0,1) for n in states)
+            or not isinstance(counts,list) or len(counts) != 4
+            or any(type(n) is not int or n < 0 for n in counts)
+            or any(type(evidence.get(k)) is not int for k in ('bound','polls','unmatched'))
+            or not 4 <= evidence['bound'] <= evidence['polls'] or counts[source-1] < 4
+            or evidence['unmatched'] < 0 or sum(counts)+evidence['unmatched'] != evidence['polls']):
         return None
-    states = evidence['states']
-    if len(states) != 4 or any(type(n) is not int or n not in (0,1) for n in states):
-        return None
-    return 'R '+' '.join(map(str,states))+'\n'
+    return 'R '+' '.join(map(str,[*states,source]))+'\n'
 
 
 def source(out, run, version, *, expand_holds=False, assisted=False):
@@ -202,7 +209,7 @@ def check_build(folder, kind, spec, *, prepare=False):
         if record.exists():
             raise ValueError('Unexpected prior client-change record')
         save(record,change)
-        print('Assisted pilot | 3J.2d client changed | other staged hashes match')
+        print('Assisted pilot | 3J.2e client changed | other staged hashes match')
     elif read(record) != change:
         raise ValueError('Client change disagrees with the original observation')
 
@@ -267,6 +274,7 @@ def collect(folder, out, kind, spec=None):
                 print(f'Next full pilot | python3 tools/soku-3j2.py --auto {folder.name}')
             else:
                 print('No complete title path. Share selection.json before further runs.')
+                print('Title diagnostics |',menu.get('title_probe',{}))
         else:
             print(f'Validated automatic selection | {folder.name}')
     return info['outcome']
@@ -335,6 +343,7 @@ class Worker:
                 actual = classify(dest,BATCH)
                 spec = specs[job['source']]
                 if (actual['outcome'] != outcome or (dest/'source.txt').read_text().strip() != job['source']
+                        or (dest/'title.txt').read_text() != spec['title']
                         or any(actual[k] != spec[k] for k in ('levels','route','hashes','target'))):
                     raise ValueError('Journal and completed attempt disagree. Inspect '+last['run'])
 
@@ -564,7 +573,7 @@ def main(argv=None):
         dll = duel.client(args.dll,TITLE_BUILD)
         print(f'Game {game}\nClient {dll}\nTest folder {out}')
         if args.check:
-            print('PASS | pack layout and 32-bit 3J.2d native title DLL marker')
+            print('PASS | pack layout and 32-bit 3J.2e native title DLL marker')
             return 0
         wine = shutil.which(args.wine)
         if not wine:

@@ -5,16 +5,30 @@ on:
     paths:
       - 'src/Common/**'
       - 'src/SokuMod/**'
+      - 'tools/**/*.py'
+      - 'tools/sokutest/**/*.hpp'
+      - 'tools/sokutest/*.cpp'
+      - 'tools/sokutest/*.inc'
+      - 'tools/sokutest/*.sha256'
       - 'CMakeLists.txt'
       - '.github/workflows/experimental-client.yml'
 permissions:
   contents: read
 jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - run: python3 tools/soku-test.py check --sdk src/SokuMod/SokuLib/src
   client:
     runs-on: windows-2022
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           submodules: recursive
           persist-credentials: false
@@ -28,4 +42,4 @@ jobs:
           $pe = [BitConverter]::ToInt32($bytes, 60)
           if ([BitConverter]::ToUInt16($bytes, $pe + 4) -ne 0x14c) { throw 'Expected x86' }
           $text = [Text.Encoding]::ASCII.GetString($bytes)
-          if (!$text.Contains('SOKU_DUEL_3J1') -or !$text.Contains('SOKU-3J2')) { throw 'Runner markers missing' }
+          if (!$text.Contains('SOKU_DUEL_3J1') -or !$text.Contains('SOKU-3J2E-TITLE')) { throw 'Runner markers missing' }

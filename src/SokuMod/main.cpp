@@ -852,6 +852,9 @@ int __fastcall TitleOnProcess(SokuLib::Title *This)
 	if (offlineSession) offlineSession->scene(true);
 	if (activeMenu)
 		activeMenu->resumeCpuArcade();
+	if (offlineSession && offlineSession->preflight())
+		offlineSession->route().beforeTitle(This->menuInputHandler.pos,This->menuState,
+			This->menuInputHandler.keys,!wasBlocking && selectionAllowed());
 	auto ret = (This->*og_TitleOnProcess)();
 	if (offlineSession && offlineSession->preflight()) {
 		offlineSession->route().title(ret,This->menuInputHandler.pos,This->menuState,This->menuInputHandler.keys,
@@ -1375,7 +1378,8 @@ static void __fastcall KeymapManagerSetInputs(SokuLib::KeymapManager *This)
 		wasBlocking = false;
 
 	if (offlineSession && offlineSession->preflight() && SokuLib::sceneId==SokuLib::SCENE_TITLE)
-		offlineSession->route().titlePoll(*This,!wasBlocking && selectionAllowed());
+		offlineSession->route().titlePoll(*This,!wasBlocking && !activeMenu && !menu && SokuLib::menuManager.empty(),
+			GetForegroundWindow()==SokuLib::window);
 	if (offlineSession && offlineSession->preflight() && SokuLib::sceneId==SokuLib::SCENE_SELECT) {
 		auto &route=offlineSession->route();
 		const bool allowed=!wasBlocking && selectionAllowed();
