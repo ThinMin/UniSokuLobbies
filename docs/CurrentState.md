@@ -1,31 +1,61 @@
 # Current state
 
-Reviewed 2026-12-29 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
+Updated 2026-12-29 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
-**The next task is to make the experimental client buildable from a fresh checkout.** The offline match hooks are present, but the headers they depend on and the test tools are missing from the published baseline.
+**Capture the four native title inputs under Wine with 3J.2e.** The last assisted pilot reached the requested fight but did not record a replayable title. Start with the original observation and follow the [pilot guide](../tools/sokutest/3J2.md).
 
-## Code baseline
+## Implemented on experimental
 
-| Branch | Revision reviewed | Contents |
-| --- | --- | --- |
-| master | [fa3ebbe](https://github.com/ThinMin/UniSokuLobbies/commit/fa3ebbefb6e3e027f8b5ba531e7466657f695bc5) | University network support and the repository README |
-| experimental | [130c41c](https://github.com/ThinMin/UniSokuLobbies/commit/130c41c1fc691a1ae34b108516b05a74c720ec5b) | The master baseline plus six commits covering CPU opponents, diagnostics and offline match automation |
+| Revision | Change |
+| --- | --- |
+| [b1c9d1e](https://github.com/ThinMin/UniSokuLobbies/commit/b1c9d1e6647b43880caac17603ded611f3f6f7c0) | Restored four offline headers, 36 test and launcher files, and the x86 toolchain. |
+| [b967cfe](https://github.com/ThinMin/UniSokuLobbies/commit/b967cfe185444c714630f32593d7e6b392d23622) | Added an opt-in Win32 client build that skips the server SFML dependency. |
+| [bd2029c](https://github.com/ThinMin/UniSokuLobbies/commit/bd2029c499c1fdac30e19c9c8f7b270a5cbc30fd) | 3J.2e identifies the title input source, checks it on replay and records rejected polls. The native game handler owns the transition. |
+| [89e3137](https://github.com/ThinMin/UniSokuLobbies/commit/89e3137013aa2f6579547c61a737f799bc24eec1) | Queue preflight checks completed archives, source fingerprints and attempt order. Retry counts are separate. |
 
-The links identify the source revisions reviewed for this document. Documentation commits can advance the branch without changing the client.
+The 3G.3 controller and the stable networking branch remain unchanged. Documentation commits may advance the branch beyond the tested code.
 
-## What the evidence supports
+## Build and synthetic verification
 
-| Area | Established | Still to verify |
-| --- | --- | --- |
-| Lobby cabinet | Native CPU and custom local P2 matches have been played. | Confirm clean return to the lobby after rebuilding. |
-| Offline duels | A complete development checkout has demonstrated paired input delivery, natural endings, stall detection and release of movement controls. | Reproduce the checks from the published branch once the missing files are restored. |
-| Automatic startup | The revised 3J.2d design uses the native title transition. | Verify a supervised start and then an unattended start under Wine. |
-| Match queues | Queue validation and recovery are part of the test design. | Confirm repeated launches, interruption and recovery in the game. |
+- [BUILD-02](KnownIssues.md#build-02) is resolved. The [clean Windows build](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52618618685) compiled and linked the x86 Release DLL with the pinned submodules.
+- [3J.2e checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52619779425) passed on Windows and Linux, including the Win32 DLL marker and Linux fixture suite. The runner marker is `SOKU-3J2E-TITLE`.
+- The 32-bit SDK field offsets passed. All 800 reference cases matched 3G.3 across 400 ordered pairs, two difficulties and 1,500 samples per case. Synthetic titles, ownership changes, focus loss, incorrect selections, stalls, interrupted queues and conflicting archives are exercised without the game.
 
-## Next steps
+## Wine evidence
 
-1. Resolve [BUILD-02](KnownIssues.md#build-02). Verify the required source files, submodule revisions and build dependencies in a clean checkout.
-2. Run the offline regression suite and build the 32-bit client. Record the tested revision and build marker separately from the source baseline above.
-3. Follow the [automatic startup checklist](Roadmap.md#automatic-startup). Keep combat behavior fixed so that startup failures can be diagnosed independently of balance changes.
+The 3J.2d assisted run used physical P1 Tenshi Lunatic and P2 Marisa Hard, deck slots 0/0 and stage 5. The 23 observed taps expanded to exactly the 36 delivered selections. The requested, loaded and playable targets agreed. P1 won 2–0 with 4,131 paired inputs and zero partial deliveries, blocked inputs, frame gaps or invalid maps.
 
-A completed fight proves that the match reached a terminal score. Selection replay, control release and deterministic simulation each need separate checks.
+The title probe recorded 520 polls, zero bound inputs, zero steps and `replay=false`. That combination rules out using the assisted ID for unattended replay. It does not identify which check rejected the polls. **3J.2e still needs a live test.** Require a new assisted capture, a separate unattended result, three consecutive starts and an interrupted ten-request queue. Keep ordinary play regression and 1× simulation parity separate.
+
+## Build the client
+
+For a fresh checkout, run these commands in a directory where `UniSokuLobbies` does not already exist. Keep any older development checkout and archives intact.
+
+```sh
+git clone --single-branch --branch experimental --recurse-submodules https://github.com/ThinMin/UniSokuLobbies.git
+cd UniSokuLobbies
+git submodule status --recursive
+```
+
+On Linux, run the local checks with Python 3 and GNU C++17. The SDK layout test compiles a freestanding 32-bit object. The gameplay fixtures run natively with synthetic state.
+
+```sh
+python3 tools/soku-test.py check --sdk src/SokuMod/SokuLib/src
+```
+
+On Arch Linux with CMake, Ninja, Wine and x86 msvc-wine wrappers under `/opt/msvc/bin/x86`, use a fresh build directory. Set `-DMSVC_BIN=/path/to/wrappers` if needed. Run the last check on the machine with the private game installation.
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=toolchain-x86-sfml.cmake -DCMAKE_BUILD_TYPE=Release -DSOKULOBBIES_CLIENT_ONLY=ON &&
+cmake --build build --config Release --target SokuLobbiesMod &&
+python3 tools/soku-3j2.py --check
+```
+
+The Windows CI equivalent uses Visual Studio 2022 with the Win32 C++ toolset.
+
+```powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A Win32 -DSOKULOBBIES_CLIENT_ONLY=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --target SokuLobbiesMod
+```
+
+Keep the built DLL and its matching PDB private. The [pilot guide](../tools/sokutest/3J2.md) explains which run ID to use and when a queue can start.
