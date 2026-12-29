@@ -1,0 +1,5433 @@
+[
+    "THIS FILE CONTAINS SPOILERS!!",
+    "IF YOU WISH TO FIND ACHIEVEMENTS BY YOURSELF CLOSE IT!",
+    "Reimu",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 0
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "reimu"
+            }
+        ],
+        "name": "Eternal Shrine Maiden",
+        "description": "Win 10 games as Reimu.",
+        "hidden": false,
+        "id": "reimu_win",
+        "category": "reimu"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 0
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "reimu2"
+            }
+        ],
+        "name": "Bankrupt",
+        "description": "Lose 10 games as Reimu.",
+        "hidden": false,
+        "id": "reimu_lose",
+        "category": "reimu"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 0
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 0
+            },
+            {
+                "type": "title",
+                "name": "           ^-- Carefree"
+            }
+        ],
+        "name": "Yin Yang Connoisseur",
+        "description": "Play 10 games as Reimu.",
+        "hidden": false,
+        "id": "reimu_play",
+        "category": "reimu"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 0
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "reimu1"
+            },
+            {
+                "type": "avatar",
+                "id": "reimu2"
+            },
+            {
+                "type": "avatar",
+                "id": "reimu3"
+            }
+        ],
+        "name": "Hand to Gohei Style",
+        "description": "Use each Reimu's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "reimu_cards",
+        "category": "reimu"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 0
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "reimu1"
+            },
+            {
+                "type": "emote",
+                "name": "reimu3"
+            },
+            {
+                "type": "title",
+                "name": "Hakurei Barrier Given Form"
+            }
+        ],
+        "name": "Gensokyo's Barrier",
+        "description": "Play 100 games as Reimu.",
+        "hidden": false,
+        "id": "reimu_play2",
+        "category": "reimu"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 0
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "reimu4"
+            },
+            {
+                "type": "emote",
+                "name": "reimu5"
+            },
+            {
+                "type": "emote",
+                "name": "reimu6"
+            },
+            {
+                "type": "title",
+                "name": "The Main Protagonist"
+            }
+        ],
+        "name": "\"8 Million Gods\"",
+        "description": "Play 500 games as Reimu.",
+        "hidden": false,
+        "id": "reimu_play3",
+        "category": "reimu"
+    },
+    "Marisa",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 1
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "marisa"
+            }
+        ],
+        "name": "Just a Normal Witch",
+        "description": "Win 10 games as Marisa.",
+        "hidden": false,
+        "id": "marisa_win",
+        "category": "marisa"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 1
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "marisa2"
+            }
+        ],
+        "name": "Human Magician",
+        "description": "Lose 10 games as Marisa.",
+        "hidden": false,
+        "id": "marisa_lose",
+        "category": "marisa"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 1
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 1
+            },
+            {
+                "type": "title",
+                "name": "Ordinary Human Magician"
+            }
+        ],
+        "name": "Ordinary Magician",
+        "description": "Play 10 games as Marisa.",
+        "hidden": false,
+        "id": "marisa_play",
+        "category": "marisa"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 1
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "marisa1"
+            },
+            {
+                "type": "avatar",
+                "id": "marisa2"
+            },
+            {
+                "type": "avatar",
+                "id": "marisa3"
+            }
+        ],
+        "name": "Powerhouse in Black",
+        "description": "Use each Marisa's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "marisa_cards",
+        "category": "marisa"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 1
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "marisa1"
+            },
+            {
+                "type": "emote",
+                "name": "marisa3"
+            },
+            {
+                "type": "title",
+                "name": "Danmaku Is All About Firepower!"
+            }
+        ],
+        "name": "Powered by Astronomy",
+        "description": "Play 100 games as Marisa.",
+        "hidden": false,
+        "id": "marisa_play2",
+        "category": "marisa"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 1
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "marisa4"
+            },
+            {
+                "type": "emote",
+                "name": "marisa5"
+            },
+            {
+                "type": "emote",
+                "name": "marisa6"
+            },
+            {
+                "type": "title",
+                "name": "The Deuteragonist"
+            }
+        ],
+        "name": "Magical Event Horizon",
+        "description": "Play 500 games as Marisa.",
+        "hidden": false,
+        "id": "marisa_play3",
+        "category": "marisa"
+    },
+    "Sakuya",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 2
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "sakuya"
+            }
+        ],
+        "name": "Elegant Head-Maid",
+        "description": "Win 10 games as Sakuya.",
+        "hidden": false,
+        "id": "sakuya_win",
+        "category": "sakuya"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 2
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "sakuya2"
+            }
+        ],
+        "name": "Maid in Time-Out",
+        "description": "Lose 10 games as Sakuya.",
+        "hidden": false,
+        "id": "sakuya_lose",
+        "category": "sakuya"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 2
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 2
+            },
+            {
+                "type": "title",
+                "name": "Dangerous Illusionist"
+            }
+        ],
+        "name": "This time is only mine",
+        "description": "Play 10 games as Sakuya.",
+        "hidden": false,
+        "id": "sakuya_play",
+        "category": "sakuya"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 2
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "sakuya1"
+            },
+            {
+                "type": "avatar",
+                "id": "sakuya2"
+            },
+            {
+                "type": "avatar",
+                "id": "sakuya3"
+            }
+        ],
+        "name": "Commando Pro",
+        "description": "Use each Sakuya's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "sakuya_cards",
+        "category": "sakuya"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 2
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "sakuya1"
+            },
+            {
+                "type": "emote",
+                "name": "sakuya3"
+            },
+            {
+                "type": "title",
+                "name": "The Perfect Maid"
+            }
+        ],
+        "name": "Hound of the Devil",
+        "description": "Play 100 games as Sakuya.",
+        "hidden": false,
+        "id": "sakuya_play2",
+        "category": "sakuya"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 2
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "sakuya4"
+            },
+            {
+                "type": "emote",
+                "name": "sakuya5"
+            },
+            {
+                "type": "emote",
+                "name": "sakuya6"
+            },
+            {
+                "type": "title",
+                "name": "\"Do You Believe In Gravity?\""
+            }
+        ],
+        "name": "Spaceship Window Opener",
+        "description": "Play 500 games as Sakuya.",
+        "hidden": false,
+        "id": "sakuya_play3",
+        "category": "sakuya"
+    },
+    "Alice",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 3
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "alice"
+            }
+        ],
+        "name": "Puppet Master",
+        "description": "Win 10 games as Alice.",
+        "hidden": false,
+        "id": "alice_win",
+        "category": "alice"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 3
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "alice2"
+            }
+        ],
+        "name": "Broken Threads",
+        "description": "Lose 10 games as Alice.",
+        "hidden": false,
+        "id": "alice_lose",
+        "category": "alice"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 3
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 3
+            },
+            {
+                "type": "title",
+                "name": "Seven-Colored Puppeteer"
+            }
+        ],
+        "name": "Artful Puppet Show",
+        "description": "Play 10 games as Alice.",
+        "hidden": false,
+        "id": "alice_play",
+        "category": "alice"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 3
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "alice1"
+            },
+            {
+                "type": "avatar",
+                "id": "alice2"
+            },
+            {
+                "type": "avatar",
+                "id": "alice3"
+            }
+        ],
+        "name": "Army of One",
+        "description": "Use each Alice's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "alice_cards",
+        "category": "alice"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 3
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "alice1"
+            },
+            {
+                "type": "emote",
+                "name": "alice3"
+            },
+            {
+                "type": "title",
+                "name": "Holder of The \"Grimoire\""
+            }
+        ],
+        "name": "Controlling People's Shapes",
+        "description": "Play 100 games as Alice.",
+        "hidden": false,
+        "id": "alice_play2",
+        "category": "alice"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 3
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "alice4"
+            },
+            {
+                "type": "emote",
+                "name": "alice5"
+            },
+            {
+                "type": "emote",
+                "name": "alice6"
+            },
+            {
+                "type": "title",
+                "name": "\"A Boot To The Head!\""
+            }
+        ],
+        "name": "Grand Guignol's Artist",
+        "description": "Play 500 games as Alice.",
+        "hidden": false,
+        "id": "alice_play3",
+        "category": "alice"
+    },
+    "Patchouli",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 4
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "patchouli"
+            }
+        ],
+        "name": "Great Library",
+        "description": "Win 10 games as Patchouli.",
+        "hidden": false,
+        "id": "patchouli_win",
+        "category": "patchouli"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 4
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "patchy4"
+            }
+        ],
+        "name": "Anemic Alchemist",
+        "description": "Lose 10 games as Patchouli.",
+        "hidden": false,
+        "id": "patchouli_lose",
+        "category": "patchouli"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 4
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 4
+            },
+            {
+                "type": "title",
+                "name": "Asthmatic Alchemist"
+            }
+        ],
+        "name": "Wu Xing Magician",
+        "description": "Play 10 games as Patchouli.",
+        "hidden": false,
+        "id": "patchouli_play",
+        "category": "patchouli"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 4
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "patchouli1"
+            },
+            {
+                "type": "avatar",
+                "id": "patchouli2"
+            },
+            {
+                "type": "avatar",
+                "id": "patchouli3"
+            }
+        ],
+        "name": "Never Ending Knowledge",
+        "description": "Use each Patchouli's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "patchouli_cards",
+        "category": "patchouli"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 4
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "patchouli1"
+            },
+            {
+                "type": "emote",
+                "name": "patchouli2"
+            },
+            {
+                "type": "title",
+                "name": "Works Out At The Library"
+            }
+        ],
+        "name": "Weekly Magic",
+        "description": "Play 100 games as Patchouli.",
+        "hidden": false,
+        "id": "patchouli_play2",
+        "category": "patchouli"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 4
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "patchouli3"
+            },
+            {
+                "type": "emote",
+                "name": "patchouli5"
+            },
+            {
+                "type": "emote",
+                "name": "patchouli6"
+            },
+            {
+                "type": "title",
+                "name": "The Ultimate Bookworm"
+            }
+        ],
+        "name": "Full Asthma Alchemist",
+        "description": "Play 500 games as Patchouli.",
+        "hidden": false,
+        "id": "patchouli_play3",
+        "category": "patchouli"
+    },
+    "Youmu",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 5
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "youmu"
+            }
+        ],
+        "name": "Phantom Gardener",
+        "description": "Win 10 games as Youmu.",
+        "hidden": false,
+        "id": "youmu_win",
+        "category": "youmu"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 5
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "youmu4"
+            }
+        ],
+        "name": "Half-Baked",
+        "description": "Lose 10 games as Youmu.",
+        "hidden": false,
+        "id": "youmu_lose",
+        "category": "youmu"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 5
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 5
+            },
+            {
+                "type": "title",
+                "name": "Klutz Samurai"
+            }
+        ],
+        "name": "Youki's Disciple",
+        "description": "Play 10 games as Youmu.",
+        "hidden": false,
+        "id": "youmu_play",
+        "category": "youmu"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 5
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "youmu1"
+            },
+            {
+                "type": "avatar",
+                "id": "youmu2"
+            },
+            {
+                "type": "avatar",
+                "id": "youmu3"
+            }
+        ],
+        "name": "Konpaku's Kenjutsu Master",
+        "description": "Use each Youmu's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "youmu_cards",
+        "category": "youmu"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 5
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "youmu1"
+            },
+            {
+                "type": "emote",
+                "name": "youmu2"
+            },
+            {
+                "type": "title",
+                "name": "Dual-Wielder of Lives"
+            }
+        ],
+        "name": "Phantom Samurai",
+        "description": "Play 100 games as Youmu.",
+        "hidden": false,
+        "id": "youmu_play2",
+        "category": "youmu"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 5
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "youmu3"
+            },
+            {
+                "type": "emote",
+                "name": "youmu5"
+            },
+            {
+                "type": "emote",
+                "name": "youmu6"
+            },
+            {
+                "type": "title",
+                "name": "The Ultimate Truth Of Spring"
+            }
+        ],
+        "name": "Saigyouji's Ronin",
+        "description": "Play 500 games as Youmu.",
+        "hidden": false,
+        "id": "youmu_play3",
+        "category": "youmu"
+    },
+    "Remilia",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 6
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "remilia"
+            }
+        ],
+        "name": "Young Scarlet Moon",
+        "description": "Win 10 games as Remilia.",
+        "hidden": false,
+        "id": "remilia_win",
+        "category": "remilia"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 6
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "remilia4"
+            }
+        ],
+        "name": "Devil May Whine",
+        "description": "Lose 10 games as Remilia.",
+        "hidden": false,
+        "id": "remilia_lose",
+        "category": "remilia"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 6
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 6
+            },
+            {
+                "type": "title",
+                "name": "Awake At Night"
+            }
+        ],
+        "name": "Dracul's Descendant",
+        "description": "Play 10 games as Remilia.",
+        "hidden": false,
+        "id": "remilia_play",
+        "category": "remilia"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 6
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "remilia1"
+            },
+            {
+                "type": "avatar",
+                "id": "remilia2"
+            },
+            {
+                "type": "avatar",
+                "id": "remilia3"
+            }
+        ],
+        "name": "Lady of The Mansion",
+        "description": "Use each Remilia's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "remilia_cards",
+        "category": "remilia"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 6
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "remilia1"
+            },
+            {
+                "type": "emote",
+                "name": "remilia2"
+            },
+            {
+                "type": "title",
+                "name": "Demon Hidden In The Fog"
+            }
+        ],
+        "name": "Skerlet Vampir",
+        "description": "Play 100 games as Remilia.",
+        "hidden": false,
+        "id": "remilia_play2",
+        "category": "remilia"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 6
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "remilia3"
+            },
+            {
+                "type": "emote",
+                "name": "remilia5"
+            },
+            {
+                "type": "emote",
+                "name": "remilia6"
+            },
+            {
+                "type": "title",
+                "name": "Tenebre Rosso Sangue"
+            }
+        ],
+        "name": "Soaked in Red",
+        "description": "Play 500 games as Remilia.",
+        "hidden": false,
+        "id": "remilia_play3",
+        "category": "remilia"
+    },
+    "Yuyuko",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 7
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "yuyuko"
+            }
+        ],
+        "name": "Netherworld's Ghost",
+        "description": "Win 10 games as Yuyuko.",
+        "hidden": false,
+        "id": "yuyuko_win",
+        "category": "yuyuko"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 7
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "yuyuko6"
+            }
+        ],
+        "name": "Lazy Ghost",
+        "description": "Lose 10 games as Yuyuko.",
+        "hidden": false,
+        "id": "yuyuko_lose",
+        "category": "yuyuko"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 7
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 7
+            },
+            {
+                "type": "title",
+                "name": "Deadly Ghost"
+            }
+        ],
+        "name": "Inscrutable White Jade",
+        "description": "Play 10 games as Yuyuko.",
+        "hidden": false,
+        "id": "yuyuko_play",
+        "category": "yuyuko"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 7
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "yuyuko1"
+            },
+            {
+                "type": "avatar",
+                "id": "yuyuko2"
+            },
+            {
+                "type": "avatar",
+                "id": "yuyuko3"
+            }
+        ],
+        "name": "Ageless Dream",
+        "description": "Use each Yuyuko's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "yuyuko_cards",
+        "category": "yuyuko"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 7
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "yuyuko1"
+            },
+            {
+                "type": "emote",
+                "name": "yuyuko2"
+            },
+            {
+                "type": "title",
+                "name": "Pretending To Be Foolish"
+            }
+        ],
+        "name": "Princess of Restless Souls",
+        "description": "Play 100 games as Yuyuko.",
+        "hidden": false,
+        "id": "yuyuko_play2",
+        "category": "yuyuko"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 7
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "yuyuko3"
+            },
+            {
+                "type": "emote",
+                "name": "yuyuko4"
+            },
+            {
+                "type": "emote",
+                "name": "yuyuko5"
+            },
+            {
+                "type": "title",
+                "name": "Touch of Death"
+            }
+        ],
+        "name": "Perfect Cherry Blossom",
+        "description": "Play 500 games as Yuyuko.",
+        "hidden": false,
+        "id": "yuyuko_play3",
+        "category": "yuyuko"
+    },
+    "Yukari",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 8
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "yukari"
+            }
+        ],
+        "name": "Border of Phantasm",
+        "description": "Win 10 games as Yukari.",
+        "hidden": false,
+        "id": "yukari_win",
+        "category": "yukari"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 8
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "yukari6"
+            }
+        ],
+        "name": "Eternally Dormant",
+        "description": "Lose 10 games as Yukari.",
+        "hidden": false,
+        "id": "yukari_lose",
+        "category": "yukari"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 8
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 8
+            },
+            {
+                "type": "title",
+                "name": "Greater Youkai & Sage"
+            }
+        ],
+        "name": "Living Inside (Your) Walls",
+        "description": "Play 10 games as Yukari.",
+        "hidden": false,
+        "id": "yukari_play",
+        "category": "yukari"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 8
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "yukari1"
+            },
+            {
+                "type": "avatar",
+                "id": "yukari2"
+            },
+            {
+                "type": "avatar",
+                "id": "yukari3"
+            }
+        ],
+        "name": "Ancient \"Programmer\"",
+        "description": "Use each Yukari's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "yukari_cards",
+        "category": "yukari"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 8
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "yukari1"
+            },
+            {
+                "type": "emote",
+                "name": "yukari2"
+            },
+            {
+                "type": "title",
+                "name": "Spinning Out of Control"
+            }
+        ],
+        "name": "Shikigami's Spirit Medium (Master)",
+        "description": "Play 100 games as Yukari.",
+        "hidden": false,
+        "id": "yukari_play2",
+        "category": "yukari"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 8
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "yukari3"
+            },
+            {
+                "type": "emote",
+                "name": "yukari4"
+            },
+            {
+                "type": "emote",
+                "name": "yukari5"
+            },
+            {
+                "type": "title",
+                "name": "Locomotive Otaku"
+            }
+        ],
+        "name": "Gensokyo's Sage",
+        "description": "Play 500 games as Yukari.",
+        "hidden": false,
+        "id": "yukari_play3",
+        "category": "yukari"
+    },
+    "Suika",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 9
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "suika"
+            }
+        ],
+        "name": "Night Parade of a Hundred Demons",
+        "description": "Win 10 games as Suika.",
+        "hidden": false,
+        "id": "suika_win",
+        "category": "suika"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 9
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "suika2"
+            }
+        ],
+        "name": "Wasted",
+        "description": "Lose 10 games as Suika.",
+        "hidden": false,
+        "id": "suika_lose",
+        "category": "suika"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 9
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 9
+            },
+            {
+                "type": "title",
+                "name": "Endless Parade"
+            }
+        ],
+        "name": "Layered Like an Onion",
+        "description": "Play 10 games as Suika.",
+        "hidden": false,
+        "id": "suika_play",
+        "category": "suika"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 9
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "suika1"
+            },
+            {
+                "type": "avatar",
+                "id": "suika2"
+            },
+            {
+                "type": "avatar",
+                "id": "suika3"
+            }
+        ],
+        "name": "Material and Present Power",
+        "description": "Use each Suika's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "suika_cards",
+        "category": "suika"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 9
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "suika1"
+            },
+            {
+                "type": "emote",
+                "name": "suika3"
+            },
+            {
+                "type": "title",
+                "name": "Dislikes Beans"
+            }
+        ],
+        "name": "Deva of The Youkai Mountain",
+        "description": "Play 100 games as Suika.",
+        "hidden": false,
+        "id": "suika_play2",
+        "category": "suika"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 9
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "suika4"
+            },
+            {
+                "type": "emote",
+                "name": "suika5"
+            },
+            {
+                "type": "emote",
+                "name": "suika6"
+            },
+            {
+                "type": "title",
+                "name": "Body Made of 70% Alcohol"
+            }
+        ],
+        "name": "A Million Oni in One",
+        "description": "Play 500 games as Suika.",
+        "hidden": false,
+        "id": "suika_play3",
+        "category": "suika"
+    },
+    "Reisen",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 10
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "reisen"
+            }
+        ],
+        "name": "Moon Rabbit on Earth",
+        "description": "Win 10 games as Reisen.",
+        "hidden": false,
+        "id": "reisen_win",
+        "category": "udonge"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "reisen4"
+            }
+        ],
+        "name": "Rabbit Stew",
+        "description": "Lose 10 games as Reisen.",
+        "hidden": false,
+        "id": "reisen_lose",
+        "category": "udonge"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 10
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 10
+            },
+            {
+                "type": "title",
+                "name": "Moon Born Earth Rabbit"
+            }
+        ],
+        "name": "Insanity Overdrive",
+        "description": "Play 10 games as Reisen.",
+        "hidden": false,
+        "id": "reisen_play",
+        "category": "udonge"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 10
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "reisen1"
+            },
+            {
+                "type": "avatar",
+                "id": "reisen2"
+            },
+            {
+                "type": "avatar",
+                "id": "reisen3"
+            }
+        ],
+        "name": "Lunar Soldier",
+        "description": "Use each Reisen's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "reisen_cards",
+        "category": "udonge"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "reisen1"
+            },
+            {
+                "type": "emote",
+                "name": "reisen3"
+            },
+            {
+                "type": "title",
+                "name": "Misdirecting The Brainwaves"
+            }
+        ],
+        "name": "Disciple of the God of Wisdom",
+        "description": "Play 100 games as Reisen.",
+        "hidden": false,
+        "id": "reisen_play2",
+        "category": "udonge"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "reisen4"
+            },
+            {
+                "type": "emote",
+                "name": "reisen5"
+            },
+            {
+                "type": "emote",
+                "name": "reisen6"
+            },
+            {
+                "type": "title",
+                "name": "Red Waves Of Insanity"
+            }
+        ],
+        "name": "Lunatic Red Eyes",
+        "description": "Play 500 games as Reisen.",
+        "hidden": false,
+        "id": "reisen_play3",
+        "category": "udonge"
+    },
+    "Aya",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 11
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "aya"
+            }
+        ],
+        "name": "Wind God Girl",
+        "description": "Win 10 games as Aya.",
+        "hidden": false,
+        "id": "aya_win",
+        "category": "aya"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 11
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "aya6"
+            }
+        ],
+        "name": "Paparazzi",
+        "description": "Lose 10 games as Aya.",
+        "hidden": false,
+        "id": "aya_lose",
+        "category": "aya"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 11
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 11
+            },
+            {
+                "type": "title",
+                "name": "Winning Fights By Mistake"
+            }
+        ],
+        "name": "Speed-o'-Sound Youkai",
+        "description": "Play 10 games as Aya.",
+        "hidden": false,
+        "id": "aya_play",
+        "category": "aya"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 11
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "aya1"
+            },
+            {
+                "type": "avatar",
+                "id": "aya2"
+            },
+            {
+                "type": "avatar",
+                "id": "aya3"
+            }
+        ],
+        "name": "Infinite Nightmare",
+        "description": "Use each Aya's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "aya_cards",
+        "category": "aya"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 11
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "aya1"
+            },
+            {
+                "type": "emote",
+                "name": "aya2"
+            },
+            {
+                "type": "title",
+                "name": "Exaggerated Journalism"
+            }
+        ],
+        "name": "Pure and Honest",
+        "description": "Play 100 games as Aya.",
+        "hidden": false,
+        "id": "aya_play2",
+        "category": "aya"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 11
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "aya3"
+            },
+            {
+                "type": "emote",
+                "name": "aya4"
+            },
+            {
+                "type": "emote",
+                "name": "aya5"
+            },
+            {
+                "type": "title",
+                "name": "ZUN's Favorite"
+            }
+        ],
+        "name": "Fastest in Gensokyo",
+        "description": "Play 500 games as Aya.",
+        "hidden": false,
+        "id": "aya_play3",
+        "category": "aya"
+    },
+    "Komachi",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 12
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "komachi"
+            }
+        ],
+        "name": "Shinigami of The Sanzu River",
+        "description": "Win 10 games as Komachi.",
+        "hidden": false,
+        "id": "komachi_win",
+        "category": "komachi"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 12
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "komachi4"
+            }
+        ],
+        "name": "Lazy Charon",
+        "description": "Lose 10 games as Komachi.",
+        "hidden": false,
+        "id": "komachi_lose",
+        "category": "komachi"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 12
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 12
+            },
+            {
+                "type": "title",
+                "name": "Eastern Grim Reaper"
+            }
+        ],
+        "name": "Lover of Apples",
+        "description": "Play 10 games as Komachi.",
+        "hidden": false,
+        "id": "komachi_play",
+        "category": "komachi"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 12
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "komachi1"
+            },
+            {
+                "type": "avatar",
+                "id": "komachi2"
+            },
+            {
+                "type": "avatar",
+                "id": "komachi3"
+            }
+        ],
+        "name": "Divine Comedy of Errors",
+        "description": "Use each Komachi's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "komachi_cards",
+        "category": "komachi"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 12
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "komachi1"
+            },
+            {
+                "type": "emote",
+                "name": "komachi2"
+            },
+            {
+                "type": "title",
+                "name": "Acheron's Driver"
+            }
+        ],
+        "name": "E-scythe-ing Guide of The Lifeless",
+        "description": "Play 100 games as Komachi.",
+        "hidden": false,
+        "id": "komachi_play2",
+        "category": "komachi"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 12
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "komachi3"
+            },
+            {
+                "type": "emote",
+                "name": "komachi5"
+            },
+            {
+                "type": "emote",
+                "name": "komachi6"
+            },
+            {
+                "type": "title",
+                "name": "Death Odyssey"
+            }
+        ],
+        "name": "Ferry-Woman of The Acheron",
+        "description": "Play 500 games as Komachi.",
+        "hidden": false,
+        "id": "komachi_play3",
+        "category": "komachi"
+    },
+    "Iku",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 13
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "iku"
+            }
+        ],
+        "name": "Messenger From the Dragon Palace",
+        "description": "Win 10 games as Iku.",
+        "hidden": false,
+        "id": "iku_win",
+        "category": "iku"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 13
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "iku6"
+            }
+        ],
+        "name": "Malfunctioning Spark",
+        "description": "Lose 10 games as Iku.",
+        "hidden": false,
+        "id": "iku_lose",
+        "category": "iku"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 13
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 13
+            },
+            {
+                "type": "title",
+                "name": "Beautiful Scarlet Cloth"
+            }
+        ],
+        "name": "Oarfish Covered In Scarlet Cloth",
+        "description": "Play 10 games as Iku.",
+        "hidden": false,
+        "id": "iku_play",
+        "category": "iku"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 13
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "iku1"
+            },
+            {
+                "type": "avatar",
+                "id": "iku2"
+            },
+            {
+                "type": "avatar",
+                "id": "iku3"
+            }
+        ],
+        "name": "Swimming in The Sky",
+        "description": "Use each Iku's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "iku_cards",
+        "category": "iku"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 13
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "iku1"
+            },
+            {
+                "type": "emote",
+                "name": "iku2"
+            },
+            {
+                "type": "title",
+                "name": "Giga Drill Breaker!"
+            }
+        ],
+        "name": "The Will of The Great Spiral",
+        "description": "Play 100 games as Iku.",
+        "hidden": false,
+        "id": "iku_play2",
+        "category": "iku"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 13
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "iku3"
+            },
+            {
+                "type": "emote",
+                "name": "iku4"
+            },
+            {
+                "type": "emote",
+                "name": "iku5"
+            },
+            {
+                "type": "title",
+                "name": "At The Top Of The List"
+            }
+        ],
+        "name": "The Dragon's Veil",
+        "description": "Play 500 games as Iku.",
+        "hidden": false,
+        "id": "iku_play3",
+        "category": "iku"
+    },
+    "Tenshi",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 14
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "tenshi"
+            }
+        ],
+        "name": "Fallen Celestial",
+        "description": "Win 10 games as Tenshi.",
+        "hidden": false,
+        "id": "tenshi_win",
+        "category": "tenshi"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 14
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "tenshi4"
+            }
+        ],
+        "name": "Catastrophe of Bhavaagra",
+        "description": "Lose 10 games as Tenshi.",
+        "hidden": false,
+        "id": "tenshi_lose",
+        "category": "tenshi"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 14
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 14
+            },
+            {
+                "type": "title",
+                "name": "Heavenly Entity"
+            }
+        ],
+        "name": "Eldest Daughter of the Hinanawi",
+        "description": "Play 10 games as Tenshi.",
+        "hidden": false,
+        "id": "tenshi_play",
+        "category": "tenshi"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 14
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "tenshi1"
+            },
+            {
+                "type": "avatar",
+                "id": "tenshi2"
+            },
+            {
+                "type": "avatar",
+                "id": "tenshi3"
+            }
+        ],
+        "name": "Wielder of \"The Sword of Hisou\"",
+        "description": "Use each Tenshi's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "tenshi_cards",
+        "category": "tenshi"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 14
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "tenshi1"
+            },
+            {
+                "type": "emote",
+                "name": "tenshi2"
+            },
+            {
+                "type": "title",
+                "name": "Powerful Despite The Looks"
+            }
+        ],
+        "name": "Manipulator of \"Earth\" and \"Spirit\"",
+        "description": "Play 100 games as Tenshi.",
+        "hidden": false,
+        "id": "tenshi_play2",
+        "category": "tenshi"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 14
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "tenshi3"
+            },
+            {
+                "type": "emote",
+                "name": "tenshi5"
+            },
+            {
+                "type": "emote",
+                "name": "tenshi6"
+            },
+            {
+                "type": "title",
+                "name": "\u5929"
+            }
+        ],
+        "name": "Sky of Scarlet Perception",
+        "description": "Play 500 games as Tenshi.",
+        "hidden": false,
+        "id": "tenshi_play3",
+        "category": "tenshi"
+    },
+    "Sanae",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 15
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "sanae"
+            }
+        ],
+        "name": "Deified Shrine Maiden",
+        "description": "Win 10 games as Sanae.",
+        "hidden": false,
+        "id": "sanae_win",
+        "category": "sanae"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 15
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "sanae6"
+            }
+        ],
+        "name": "2nd Class Shrine Maiden",
+        "description": "Lose 10 games as Sanae.",
+        "hidden": false,
+        "id": "sanae_lose",
+        "category": "sanae"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 15
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 15
+            },
+            {
+                "type": "title",
+                "name": "3 VS 1"
+            }
+        ],
+        "name": "Actually 3 Adversaries",
+        "description": "Play 10 games as Sanae.",
+        "hidden": false,
+        "id": "sanae_play",
+        "category": "sanae"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 15
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "sanae1"
+            },
+            {
+                "type": "avatar",
+                "id": "sanae2"
+            },
+            {
+                "type": "avatar",
+                "id": "sanae3"
+            }
+        ],
+        "name": "Master of Wind-Fu",
+        "description": "Use each Sanae's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "sanae_cards",
+        "category": "sanae"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 15
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "sanae1"
+            },
+            {
+                "type": "emote",
+                "name": "sanae2"
+            },
+            {
+                "type": "title",
+                "name": "\"Wow!! Cool Robot!!!\""
+            }
+        ],
+        "name": "Moriya's Conspiracy",
+        "description": "Play 100 games as Sanae.",
+        "hidden": false,
+        "id": "sanae_play2",
+        "category": "sanae"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 15
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "sanae3"
+            },
+            {
+                "type": "emote",
+                "name": "sanae4"
+            },
+            {
+                "type": "emote",
+                "name": "sanae5"
+            },
+            {
+                "type": "title",
+                "name": "The Tritagonist"
+            }
+        ],
+        "name": "Everyday Miracle",
+        "description": "Play 500 games as Sanae.",
+        "hidden": false,
+        "id": "sanae_play3",
+        "category": "sanae"
+    },
+    "Cirno",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 16
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "cirno"
+            }
+        ],
+        "name": "Ice Fairy",
+        "description": "Win 10 games as Cirno.",
+        "hidden": false,
+        "id": "cirno_win",
+        "category": "chirno"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 16
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "cirno6"
+            }
+        ],
+        "name": "Cold Shoulders",
+        "description": "Lose 10 games as Cirno.",
+        "hidden": false,
+        "id": "cirno_lose",
+        "category": "chirno"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 16
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 16
+            },
+            {
+                "type": "title",
+                "name": "\u2468"
+            }
+        ],
+        "name": "Genius Fairy",
+        "description": "Play 10 games as Cirno.",
+        "hidden": false,
+        "id": "cirno_play",
+        "category": "chirno"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 16
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "cirno1"
+            },
+            {
+                "type": "avatar",
+                "id": "cirno2"
+            },
+            {
+                "type": "avatar",
+                "id": "cirno3"
+            }
+        ],
+        "name": "Stronger Than a Grown Human",
+        "description": "Use each Cirno's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "cirno_cards",
+        "category": "chirno"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 16
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "cirno1"
+            },
+            {
+                "type": "emote",
+                "name": "cirno2"
+            },
+            {
+                "type": "title",
+                "name": "THE STRONGEST"
+            }
+        ],
+        "name": "Naiad of The Lake",
+        "description": "Play 100 games as Cirno.",
+        "hidden": false,
+        "id": "cirno_play2",
+        "category": "chirno"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 16
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "cirno3"
+            },
+            {
+                "type": "emote",
+                "name": "cirno4"
+            },
+            {
+                "type": "emote",
+                "name": "cirno5"
+            },
+            {
+                "type": "title",
+                "name": "Absolute Zero"
+            }
+        ],
+        "name": "Absolute Zero",
+        "description": "Play 500 games as Cirno.",
+        "hidden": false,
+        "id": "cirno_play3",
+        "category": "chirno"
+    },
+    "Meiling",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 17
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "meiling"
+            }
+        ],
+        "name": "Green Martial Artist",
+        "description": "Win 10 games as Meiling.",
+        "hidden": false,
+        "id": "meiling_win",
+        "category": "meirin"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 17
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "meiling4"
+            }
+        ],
+        "name": "Sleeping on The Job",
+        "description": "Lose 10 games as Meiling.",
+        "hidden": false,
+        "id": "meiling_lose",
+        "category": "meirin"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 17
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 17
+            },
+            {
+                "type": "title",
+                "name": "Strikingly Appariscent Red Mane"
+            }
+        ],
+        "name": "Keeper of Gates",
+        "description": "Play 10 games as Meiling.",
+        "hidden": false,
+        "id": "meiling_play",
+        "category": "meirin"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 17
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "meiling1"
+            },
+            {
+                "type": "avatar",
+                "id": "meiling2"
+            },
+            {
+                "type": "avatar",
+                "id": "meiling3"
+            }
+        ],
+        "name": "Yi Er Fanclub",
+        "description": "Use each Meiling's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "meiling_cards",
+        "category": "meirin"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 17
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "meiling1"
+            },
+            {
+                "type": "emote",
+                "name": "meiling2"
+            },
+            {
+                "type": "title",
+                "name": "Unbeatable Dreamer"
+            }
+        ],
+        "name": "Dreamy Savior of Gensokyo",
+        "description": "Play 100 games as Meiling.",
+        "hidden": false,
+        "id": "meiling_play2",
+        "category": "meirin"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 17
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "meiling3"
+            },
+            {
+                "type": "emote",
+                "name": "meiling5"
+            },
+            {
+                "type": "emote",
+                "name": "meiling6"
+            },
+            {
+                "type": "title",
+                "name": "Legendary Gatekeeper"
+            }
+        ],
+        "name": "Legendary Dragon of Gensou",
+        "description": "Play 500 games as Meiling.",
+        "hidden": false,
+        "id": "meiling_play3",
+        "category": "meirin"
+    },
+    "Utsuho",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 18
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "utsuho"
+            }
+        ],
+        "name": "Hell Raven",
+        "description": "Win 10 games as Utsuho.",
+        "hidden": false,
+        "id": "utsuho_win",
+        "category": "utsuho"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 18
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "utsuho2"
+            }
+        ],
+        "name": "Bird-Brained God",
+        "description": "Lose 10 games as Utsuho.",
+        "hidden": false,
+        "id": "utsuho_lose",
+        "category": "utsuho"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 18
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 18
+            },
+            {
+                "type": "title",
+                "name": "CAUTION!"
+            }
+        ],
+        "name": "Low Crusher of The Inferi",
+        "description": "Play 10 games as Utsuho.",
+        "hidden": false,
+        "id": "utsuho_play",
+        "category": "utsuho"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 18
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "utsuho1"
+            },
+            {
+                "type": "avatar",
+                "id": "utsuho2"
+            },
+            {
+                "type": "avatar",
+                "id": "utsuho3"
+            }
+        ],
+        "name": "Sector 7G's Finest Employee",
+        "description": "Use each Utsuho's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "utsuho_cards",
+        "category": "utsuho"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 18
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "utsuho1"
+            },
+            {
+                "type": "emote",
+                "name": "utsuho3"
+            },
+            {
+                "type": "title",
+                "name": "The Unmatched Power of the Sun"
+            }
+        ],
+        "name": "The Black Sun of Yatagarasu",
+        "description": "Play 100 games as Utsuho.",
+        "hidden": false,
+        "id": "utsuho_play2",
+        "category": "utsuho"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 18
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "utsuho4"
+            },
+            {
+                "type": "emote",
+                "name": "utsuho5"
+            },
+            {
+                "type": "emote",
+                "name": "utsuho6"
+            },
+            {
+                "type": "title",
+                "name": "\u0421\u043b\u043e\u043d\u043e\u0432\u044c\u044f\u0020\u043d\u043e\u0433\u0430"
+            }
+        ],
+        "name": "The Crow that Stole the Sun",
+        "description": "Play 500 games as Utsuho.",
+        "hidden": false,
+        "id": "utsuho_play3",
+        "category": "utsuho"
+    },
+    "Suwako",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 19
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "suwako"
+            }
+        ],
+        "name": "Kero Kero",
+        "description": "Win 10 games as Suwako.",
+        "hidden": false,
+        "id": "suwako_win",
+        "category": "suwako"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 19
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "suwako2"
+            }
+        ],
+        "name": "Vivisection",
+        "description": "Lose 10 games as Suwako.",
+        "hidden": false,
+        "id": "suwako_lose",
+        "category": "suwako"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 19
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 19
+            },
+            {
+                "type": "title",
+                "name": "Relaxed Amphibian"
+            }
+        ],
+        "name": "Braving the Elements",
+        "description": "Play 10 games as Suwako.",
+        "hidden": false,
+        "id": "suwako_play",
+        "category": "suwako"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 19
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "suwako1"
+            },
+            {
+                "type": "avatar",
+                "id": "suwako2"
+            },
+            {
+                "type": "avatar",
+                "id": "suwako3"
+            }
+        ],
+        "name": "Snake God in Frog Skin",
+        "description": "Use each Suwako's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "suwako_cards",
+        "category": "suwako"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 19
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "suwako1"
+            },
+            {
+                "type": "emote",
+                "name": "suwako3"
+            },
+            {
+                "type": "title",
+                "name": "Low Blows From The Sky"
+            }
+        ],
+        "name": "Ruler of Suwa",
+        "description": "Play 100 games as Suwako.",
+        "hidden": false,
+        "id": "suwako_play2",
+        "category": "suwako"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 19
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "suwako4"
+            },
+            {
+                "type": "emote",
+                "name": "suwako5"
+            },
+            {
+                "type": "emote",
+                "name": "suwako6"
+            },
+            {
+                "type": "title",
+                "name": "Unable To Run"
+            }
+        ],
+        "name": "Mishaguji-sama Destiny",
+        "description": "Play 500 games as Suwako.",
+        "hidden": false,
+        "id": "suwako_play3",
+        "category": "suwako"
+    },
+    "SOKU2",
+    "Momiji",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 22
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "momiji"
+            }
+        ],
+        "name": "Awooo!",
+        "description": "Win 10 games as Momiji.",
+        "hidden": false,
+        "id": "momiji_win",
+        "category": "momiji"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 22
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "momiji2"
+            }
+        ],
+        "name": "No \"Awooo-ing\" Without A Permit",
+        "description": "Lose 10 games as Momiji.",
+        "hidden": false,
+        "id": "momiji_lose",
+        "category": "momiji"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 22
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 20
+            }
+        ],
+        "name": "Watchful Eye of The Youkai Mountain",
+        "description": "Play 10 games as Momiji.",
+        "hidden": false,
+        "id": "momiji_play",
+        "category": "momiji"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 22
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "momiji1"
+            },
+            {
+                "type": "avatar",
+                "id": "momiji2"
+            },
+            {
+                "type": "avatar",
+                "id": "momiji3"
+            }
+        ],
+        "name": "Expert Sword & Shield User",
+        "description": "Use each Momiji's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "momiji_cards",
+        "category": "momiji"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 22
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "momiji1"
+            },
+            {
+                "type": "emote",
+                "name": "momiji3"
+            }
+        ],
+        "name": "Buster Wolf Of The East",
+        "description": "Play 100 games as Momiji.",
+        "hidden": false,
+        "id": "momiji_play2",
+        "category": "momiji"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 22
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "momiji4"
+            },
+            {
+                "type": "emote",
+                "name": "momiji5"
+            },
+            {
+                "type": "emote",
+                "name": "momiji6"
+            }
+        ],
+        "name": "Would Really Prefer To Play Shogi",
+        "description": "Play 500 games as Momiji.",
+        "hidden": false,
+        "id": "momiji_play3",
+        "category": "momiji"
+    },
+    "Clownpiece",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 23
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "clownpiece"
+            }
+        ],
+        "name": "Hell's Fairy",
+        "description": "Win 10 games as Clownpiece.",
+        "hidden": false,
+        "id": "clownpiece_win",
+        "category": "clownpiece"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 23
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "clownpiece2"
+            }
+        ],
+        "name": "Maddening Defeat!",
+        "description": "Lose 10 games as Clownpiece.",
+        "hidden": false,
+        "id": "clownpiece_lose",
+        "category": "clownpiece"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 23
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 21
+            }
+        ],
+        "name": "Bizarre Patriotism",
+        "description": "Play 10 games as Clownpiece.",
+        "hidden": false,
+        "id": "clownpiece_play",
+        "category": "clownpiece"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 23
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "clownpiece1"
+            },
+            {
+                "type": "avatar",
+                "id": "clownpiece2"
+            },
+            {
+                "type": "avatar",
+                "id": "clownpiece3"
+            }
+        ],
+        "name": "IT'S LUNATIC TIME!",
+        "description": "Use each Clownpiece's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "clownpiece_cards",
+        "category": "clownpiece"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 23
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "clownpiece1"
+            },
+            {
+                "type": "emote",
+                "name": "clownpiece3"
+            }
+        ],
+        "name": "JohnMaddenJohnMaddenaeiouaeiou",
+        "description": "Play 100 games as Clownpiece.",
+        "hidden": false,
+        "id": "clownpiece_play2",
+        "category": "clownpiece"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 23
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "clownpiece4"
+            },
+            {
+                "type": "emote",
+                "name": "clownpiece5"
+            },
+            {
+                "type": "emote",
+                "name": "clownpiece6"
+            }
+        ],
+        "name": "By The Moon, I'll Defeat You!",
+        "description": "Play 500 games as Clownpiece.",
+        "hidden": false,
+        "id": "clownpiece_play3",
+        "category": "clownpiece"
+    },
+    "Flandre",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 24
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "flandre"
+            }
+        ],
+        "name": "Sister Of The Devil",
+        "description": "Win 10 games as Flandre.",
+        "hidden": false,
+        "id": "flandre_win",
+        "category": "flandre"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 24
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "flandre2"
+            }
+        ],
+        "name": "Sent Back To The Basement",
+        "description": "Lose 10 games as Flandre.",
+        "hidden": false,
+        "id": "flandre_lose",
+        "category": "flandre"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 24
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 22
+            }
+        ],
+        "name": "Deathly Rainbow Tears",
+        "description": "Play 10 games as Flandre.",
+        "hidden": false,
+        "id": "flandre_play",
+        "category": "flandre"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 24
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "flandre1"
+            },
+            {
+                "type": "avatar",
+                "id": "flandre2"
+            },
+            {
+                "type": "avatar",
+                "id": "flandre3"
+            }
+        ],
+        "name": "Surprisingly Competent At Poker",
+        "description": "Use each Flandre's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "flandre_cards",
+        "category": "flandre"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 24
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "flandre1"
+            },
+            {
+                "type": "emote",
+                "name": "flandre3"
+            }
+        ],
+        "name": "Bringing Down The Ragnarok",
+        "description": "Play 100 games as Flandre.",
+        "hidden": false,
+        "id": "flandre_play2",
+        "category": "flandre"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 24
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "flandre4"
+            },
+            {
+                "type": "emote",
+                "name": "flandre5"
+            },
+            {
+                "type": "emote",
+                "name": "flandre6"
+            }
+        ],
+        "name": "Right Hand Of Total Annihilation",
+        "description": "Play 500 games as Flandre.",
+        "hidden": false,
+        "id": "flandre_play3",
+        "category": "flandre"
+    },
+    "Rin",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 25
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "rin"
+            }
+        ],
+        "name": "Fairly Efficient Corpse Carrier",
+        "description": "Win 10 games as Rin.",
+        "hidden": false,
+        "id": "rin_win",
+        "category": "orin"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 25
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "rin8"
+            }
+        ],
+        "name": "Broken Cart, Broken Heart",
+        "description": "Lose 10 games as Rin.",
+        "hidden": false,
+        "id": "rin_lose",
+        "category": "orin"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 25
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 23
+            }
+        ],
+        "name": "Conversing At The Brink Of Death",
+        "description": "Play 10 games as Rin.",
+        "hidden": false,
+        "id": "rin_play",
+        "category": "orin"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 25
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "rin1"
+            },
+            {
+                "type": "avatar",
+                "id": "rin2"
+            },
+            {
+                "type": "avatar",
+                "id": "rin3"
+            }
+        ],
+        "name": "Knows All Tricks To WheelBarrow-ing",
+        "description": "Use each Rin's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "rin_cards",
+        "category": "orin"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 25
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "orin1"
+            },
+            {
+                "type": "emote",
+                "name": "orin2"
+            }
+        ],
+        "name": "Cheerful Despite The Cadavers",
+        "description": "Play 100 games as Rin.",
+        "hidden": false,
+        "id": "rin_play2",
+        "category": "orin"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 25
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "orin3"
+            },
+            {
+                "type": "emote",
+                "name": "orin4"
+            },
+            {
+                "type": "emote",
+                "name": "orin5"
+            }
+        ],
+        "name": "Former Hell's Tourist Guide",
+        "description": "Play 500 games as Rin.",
+        "hidden": false,
+        "id": "rin_play3",
+        "category": "orin"
+    },
+    "Yuuka",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 26
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "yuuka"
+            }
+        ],
+        "name": "Just A Seedling",
+        "description": "Win 10 games as Yuuka.",
+        "hidden": false,
+        "id": "yuuka_win",
+        "category": "yuuka"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 26
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "yuuka2"
+            }
+        ],
+        "name": "Reduced To Plant's Fertilizer",
+        "description": "Lose 10 games as Yuuka.",
+        "hidden": false,
+        "id": "yuuka_lose",
+        "category": "yuuka"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 26
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 24
+            }
+        ],
+        "name": "Beautiful Garden Of Sunflowers",
+        "description": "Play 10 games as Yuuka.",
+        "hidden": false,
+        "id": "yuuka_play",
+        "category": "yuuka"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 26
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "yuuka1"
+            },
+            {
+                "type": "avatar",
+                "id": "yuuka2"
+            },
+            {
+                "type": "avatar",
+                "id": "yuuka3"
+            }
+        ],
+        "name": "Hyper-fixated On Gardening",
+        "description": "Use each Yuuka's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "yuuka_cards",
+        "category": "yuuka"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 26
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "yuuka1"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka3"
+            }
+        ],
+        "name": "I Only Trust Me, Myself and I",
+        "description": "Play 100 games as Yuuka.",
+        "hidden": false,
+        "id": "yuuka_play2",
+        "category": "yuuka"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 26
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "yuuka4"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka5"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka6"
+            }
+        ],
+        "name": "Originally From A Lotus Land",
+        "description": "Play 500 games as Yuuka.",
+        "hidden": false,
+        "id": "yuuka_play3",
+        "category": "yuuka"
+    },
+    "Kaguya",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 27
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "kaguya"
+            }
+        ],
+        "name": "Small Bamboo Sprout",
+        "description": "Win 10 games as Kaguya.",
+        "hidden": false,
+        "id": "kaguya_win",
+        "category": "kaguya"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 27
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "kaguya8"
+            }
+        ],
+        "name": "\"Got All Of Eternity To Practice\"",
+        "description": "Lose 10 games as Kaguya.",
+        "hidden": false,
+        "id": "kaguya_lose",
+        "category": "kaguya"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 27
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 25
+            }
+        ],
+        "name": "Crouching Eternal, Hidden NEET",
+        "description": "Play 10 games as Kaguya.",
+        "hidden": false,
+        "id": "kaguya_play",
+        "category": "kaguya"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 27
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "kaguya1"
+            },
+            {
+                "type": "avatar",
+                "id": "kaguya2"
+            },
+            {
+                "type": "avatar",
+                "id": "kaguya3"
+            }
+        ],
+        "name": "Passed All The Impossible Requests",
+        "description": "Use each Kaguya's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "kaguya_cards",
+        "category": "kaguya"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 27
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "kaguya1"
+            },
+            {
+                "type": "emote",
+                "name": "kaguya2"
+            }
+        ],
+        "name": "Space Royalty",
+        "description": "Play 100 games as Kaguya.",
+        "hidden": false,
+        "id": "kaguya_play2",
+        "category": "kaguya"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 27
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "kaguya3"
+            },
+            {
+                "type": "emote",
+                "name": "kaguya4"
+            },
+            {
+                "type": "emote",
+                "name": "kaguya5"
+            }
+        ],
+        "name": "Living Eternity & Instant At Once",
+        "description": "Play 500 games as Kaguya.",
+        "hidden": false,
+        "id": "kaguya_play3",
+        "category": "kaguya"
+    },
+    "Mokou",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 28
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "mokou"
+            }
+        ],
+        "name": "A Small Flickering Ember",
+        "description": "Win 10 games as Mokou.",
+        "hidden": false,
+        "id": "mokou_win",
+        "category": "mokou"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 28
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "mokou2"
+            }
+        ],
+        "name": "\"As An Immortal, I Don't Care\"",
+        "description": "Lose 10 games as Mokou.",
+        "hidden": false,
+        "id": "mokou_lose",
+        "category": "mokou"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 28
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 26
+            }
+        ],
+        "name": "More Interested In Cooking Yakitori",
+        "description": "Play 10 games as Mokou.",
+        "hidden": false,
+        "id": "mokou_play",
+        "category": "mokou"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 28
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "mokou1"
+            },
+            {
+                "type": "avatar",
+                "id": "mokou2"
+            },
+            {
+                "type": "avatar",
+                "id": "mokou3"
+            }
+        ],
+        "name": "Control Over Flames & Re-Birth",
+        "description": "Use each Mokou's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "mokou_cards",
+        "category": "mokou"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 28
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "mokou1"
+            },
+            {
+                "type": "emote",
+                "name": "mokou3"
+            }
+        ],
+        "name": "Infinite Amount of Phoenix Feathers",
+        "description": "Play 100 games as Mokou.",
+        "hidden": false,
+        "id": "mokou_play2",
+        "category": "mokou"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 28
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "mokou4"
+            },
+            {
+                "type": "emote",
+                "name": "mokou5"
+            },
+            {
+                "type": "emote",
+                "name": "mokou6"
+            }
+        ],
+        "name": "Breaking The Limits Of The Flesh",
+        "description": "Play 500 games as Mokou.",
+        "hidden": false,
+        "id": "mokou_play3",
+        "category": "mokou"
+    },
+    "Mima",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 29
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "mima"
+            }
+        ],
+        "name": "The Best Since '97",
+        "description": "Win 10 games as Mima.",
+        "hidden": false,
+        "id": "mima_win",
+        "category": "mima"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 29
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "mima4"
+            }
+        ],
+        "name": "Never Coming Back...",
+        "description": "Lose 10 games as Mima.",
+        "hidden": false,
+        "id": "mima_lose",
+        "category": "mima"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 29
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 27
+            }
+        ],
+        "name": "Extremely Hellish Magician",
+        "description": "Play 10 games as Mima.",
+        "hidden": false,
+        "id": "mima_play",
+        "category": "mima"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 29
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "mima1"
+            },
+            {
+                "type": "avatar",
+                "id": "mima2"
+            },
+            {
+                "type": "avatar",
+                "id": "mima3"
+            }
+        ],
+        "name": "The Original Master Spark",
+        "description": "Use each Mima's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "mima_cards",
+        "category": "mima"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 29
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "mima1"
+            },
+            {
+                "type": "emote",
+                "name": "mima2"
+            }
+        ],
+        "name": "Nemesis Of The Shrine Maiden",
+        "description": "Play 100 games as Mima.",
+        "hidden": false,
+        "id": "mima_play2",
+        "category": "mima"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 29
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "mima3"
+            },
+            {
+                "type": "emote",
+                "name": "mima5"
+            },
+            {
+                "type": "emote",
+                "name": "mima6"
+            }
+        ],
+        "name": "She Will Be Back... Eventually...",
+        "description": "Play 500 games as Mima.",
+        "hidden": false,
+        "id": "mima_play3",
+        "category": "mima"
+    },
+    "Shou",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 30
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "shou"
+            }
+        ],
+        "name": "Tip Of The Lance",
+        "description": "Win 10 games as Shou.",
+        "hidden": false,
+        "id": "shou_win",
+        "category": "shou"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 30
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "shou2"
+            }
+        ],
+        "name": "The Lance Is Just For Show...",
+        "description": "Lose 10 games as Shou.",
+        "hidden": false,
+        "id": "shou_lose",
+        "category": "shou"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 30
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 28
+            }
+        ],
+        "name": "Impossible Curved Lasers!",
+        "description": "Play 10 games as Shou.",
+        "hidden": false,
+        "id": "shou_play",
+        "category": "shou"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 30
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "shou1"
+            },
+            {
+                "type": "avatar",
+                "id": "shou2"
+            },
+            {
+                "type": "avatar",
+                "id": "shou3"
+            }
+        ],
+        "name": "One Of The Seven Gods Of Fortune",
+        "description": "Use each Shou's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "shou_cards",
+        "category": "shou"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 30
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "shou1"
+            },
+            {
+                "type": "emote",
+                "name": "shou3"
+            }
+        ],
+        "name": "Immense Power From The Pagoda",
+        "description": "Play 100 games as Shou.",
+        "hidden": false,
+        "id": "shou_play2",
+        "category": "shou"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 30
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "shou4"
+            },
+            {
+                "type": "emote",
+                "name": "shou5"
+            },
+            {
+                "type": "emote",
+                "name": "shou6"
+            }
+        ],
+        "name": "The Radiant & Hungry Youkai Tiger",
+        "description": "Play 500 games as Shou.",
+        "hidden": false,
+        "id": "shou_play3",
+        "category": "shou"
+    },
+    "Murasa",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 31
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "murasa"
+            }
+        ],
+        "name": "Freshwater's Captain",
+        "description": "Win 10 games as Murasa.",
+        "hidden": false,
+        "id": "murasa_win",
+        "category": "murasa"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 31
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "murasa2"
+            }
+        ],
+        "name": "Not The First Shipwreck...",
+        "description": "Lose 10 games as Murasa.",
+        "hidden": false,
+        "id": "murasa_lose",
+        "category": "murasa"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 31
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 29
+            }
+        ],
+        "name": "Unexpected Musical POP",
+        "description": "Play 10 games as Murasa.",
+        "hidden": false,
+        "id": "murasa_play",
+        "category": "murasa"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 31
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "murasa1"
+            },
+            {
+                "type": "avatar",
+                "id": "murasa2"
+            },
+            {
+                "type": "avatar",
+                "id": "murasa3"
+            }
+        ],
+        "name": "Sailed Every Known Sea",
+        "description": "Use each Murasa's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "murasa_cards",
+        "category": "murasa"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 31
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "murasa1"
+            },
+            {
+                "type": "emote",
+                "name": "murasa3"
+            }
+        ],
+        "name": "No Dolphins Here",
+        "description": "Play 100 games as Murasa.",
+        "hidden": false,
+        "id": "murasa_play2",
+        "category": "murasa"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 31
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "murasa4"
+            },
+            {
+                "type": "emote",
+                "name": "murasa5"
+            },
+            {
+                "type": "emote",
+                "name": "murasa6"
+            }
+        ],
+        "name": "Unbeatable Maelstrom",
+        "description": "Play 500 games as Murasa.",
+        "hidden": false,
+        "id": "murasa_play3",
+        "category": "murasa"
+    },
+    "Sekibanki",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 32
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "sekibanki"
+            }
+        ],
+        "name": "6-6-B",
+        "description": "Win 10 games as Sekibanki.",
+        "hidden": false,
+        "id": "sekibanki_win",
+        "category": "sekibanki"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 32
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "sekibanki2"
+            }
+        ],
+        "name": "Wow, My Head is Spinning!",
+        "description": "Lose 10 games as Sekibanki.",
+        "hidden": false,
+        "id": "sekibanki_lose",
+        "category": "sekibanki"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 32
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 30
+            }
+        ],
+        "name": "Also A Nukekubi and Dullahan",
+        "description": "Play 10 games as Sekibanki.",
+        "hidden": false,
+        "id": "sekibanki_play",
+        "category": "sekibanki"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 32
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "sekibanki1"
+            },
+            {
+                "type": "avatar",
+                "id": "sekibanki2"
+            },
+            {
+                "type": "avatar",
+                "id": "sekibanki3"
+            }
+        ],
+        "name": "Doesn't Know \"Neck Pains\"",
+        "description": "Use each Sekibanki's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "sekibanki_cards",
+        "category": "sekibanki"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 32
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "sekibanki1"
+            },
+            {
+                "type": "emote",
+                "name": "sekibanki3"
+            }
+        ],
+        "name": "Head Full Of Optic Blasts",
+        "description": "Play 100 games as Sekibanki.",
+        "hidden": false,
+        "id": "sekibanki_play2",
+        "category": "sekibanki"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 32
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "sekibanki4"
+            },
+            {
+                "type": "emote",
+                "name": "sekibanki5"
+            },
+            {
+                "type": "emote",
+                "name": "sekibanki6"
+            }
+        ],
+        "name": "Dreams Don't Die!",
+        "description": "Play 500 games as Sekibanki.",
+        "hidden": false,
+        "id": "sekibanki_play3",
+        "category": "sekibanki"
+    },
+    "Satori",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 33
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "satori"
+            }
+        ],
+        "name": "Going Beyond The Nous",
+        "description": "Win 10 games as Satori.",
+        "hidden": false,
+        "id": "satori_win",
+        "category": "satori"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 33
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "satori2"
+            }
+        ],
+        "name": "Got Read Like A Book",
+        "description": "Lose 10 games as Satori.",
+        "hidden": false,
+        "id": "satori_lose",
+        "category": "satori"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 33
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 31
+            }
+        ],
+        "name": "Never Lost A Game Of RPS",
+        "description": "Play 10 games as Satori.",
+        "hidden": false,
+        "id": "satori_play",
+        "category": "satori"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 33
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "satori1"
+            },
+            {
+                "type": "avatar",
+                "id": "satori2"
+            },
+            {
+                "type": "avatar",
+                "id": "satori3"
+            }
+        ],
+        "name": "Foul But Solid Detective",
+        "description": "Use each Satori's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "satori_cards",
+        "category": "satori"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 33
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "satori1"
+            },
+            {
+                "type": "emote",
+                "name": "satori3"
+            }
+        ],
+        "name": "Mistress Of The Blazing Hellfire",
+        "description": "Play 100 games as Satori.",
+        "hidden": false,
+        "id": "satori_play2",
+        "category": "satori"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 33
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "satori4"
+            },
+            {
+                "type": "emote",
+                "name": "satori5"
+            },
+            {
+                "type": "emote",
+                "name": "satori6"
+            }
+        ],
+        "name": "Master \"Recollection\" Copy-Cat",
+        "description": "Play 500 games as Satori.",
+        "hidden": false,
+        "id": "satori_play3",
+        "category": "satori"
+    },
+    "Ran",
+    {
+        "requirement": {
+            "type": "win",
+            "count": 10,
+            "chr": 34
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "ran"
+            }
+        ],
+        "name": "Kitsune With A Slow Startup",
+        "description": "Win 10 games as Ran.",
+        "hidden": false,
+        "id": "ran_win",
+        "category": "ran"
+    },
+    {
+        "requirement": {
+            "type": "lose",
+            "count": 10,
+            "chr": 34
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "ran2"
+            }
+        ],
+        "name": "Running On Old Firmware",
+        "description": "Lose 10 games as Ran.",
+        "hidden": false,
+        "id": "ran_lose",
+        "category": "ran"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 10,
+            "chr": 34
+        },
+        "rewards": [
+            {
+                "type": "prop",
+                "id": 32
+            }
+        ],
+        "name": "Nine Tails And Still Growing",
+        "description": "Play 10 games as Ran.",
+        "hidden": false,
+        "id": "ran_play",
+        "category": "ran"
+    },
+    {
+        "requirement": {
+            "type": "cards",
+            "chr": 34
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "ran1"
+            },
+            {
+                "type": "avatar",
+                "id": "ran2"
+            },
+            {
+                "type": "avatar",
+                "id": "ran3"
+            }
+        ],
+        "name": "Incalculable Intellect Quotient",
+        "description": "Use each Ran's skill and spell<br>card at least once.",
+        "hidden": false,
+        "id": "ran_cards",
+        "category": "ran"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 100,
+            "chr": 34
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "ran1"
+            },
+            {
+                "type": "emote",
+                "name": "ran3"
+            }
+        ],
+        "name": "Phantasmagorical Mid-Boss",
+        "description": "Play 100 games as Ran.",
+        "hidden": false,
+        "id": "ran_play2",
+        "category": "ran"
+    },
+    {
+        "requirement": {
+            "type": "play",
+            "count": 500,
+            "chr": 34
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "ran4"
+            },
+            {
+                "type": "emote",
+                "name": "ran5"
+            },
+            {
+                "type": "emote",
+                "name": "ran6"
+            }
+        ],
+        "name": "The Legendary Tamamo-No-Mae?",
+        "description": "Play 500 games as Ran.",
+        "hidden": false,
+        "id": "ran_play3",
+        "category": "ran"
+    },
+    "Win condition",
+    {
+        "requirement": {
+            "type": "win_move",
+            "chr": 9,
+            "action": 605,
+            "block_blacklist": [
+                14
+            ]
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "giant_suika"
+            }
+        ],
+        "name": "IaMP Ending",
+        "description": "Close a game with \"Missing Purple Power\".",
+        "hidden": true,
+        "id": "suika_mpp",
+        "category": "suika"
+    },
+    {
+        "requirement": {
+            "type": "win_move",
+            "chr": 5,
+            "action": 608,
+            "block_blacklist": [
+                0
+            ]
+        },
+        "rewards": [
+            {
+                "type": "title"
+            }
+        ],
+        "name": "Becoming One With The Universe",
+        "description": "Close a game with \"6-root Cleansing\".",
+        "hidden": true,
+        "id": "youmu_6root",
+        "category": "youmu"
+    },
+    {
+        "requirement": {
+            "type": "win_move",
+            "chr": 14,
+            "action": 605,
+            "stage": 5
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "keystone"
+            }
+        ],
+        "name": "The Weight Of Heaven",
+        "description": "Close a game with \"World Creation Press\"<br>in Bhava-Agra.",
+        "hidden": true,
+        "id": "tenshi_wcp_bagra",
+        "category": "tenshi"
+    },
+    {
+        "requirement": {
+            "type": "win_move",
+            "chr": 6,
+            "action": 601
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "gungnir"
+            }
+        ],
+        "name": "Heart Piercing Spear",
+        "description": "Close a game with \"Heart Break\".",
+        "hidden": true,
+        "id": "remilia_spear",
+        "category": "remilia"
+    },
+
+
+    "Meta",
+    {
+        "requirement": {
+            "type": "crash"
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "koishi"
+            }
+        ],
+        "name": "Modding at its finest",
+        "description": "Have the game crash once",
+        "hidden": true,
+        "id": "crash",
+        "category": "meta"
+    },
+    {
+        "requirement": {
+            "type": "invalid"
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "koishi1"
+            },
+            {
+                "type": "avatar",
+                "id": "koishi2"
+            },
+            {
+                "type": "avatar",
+                "id": "koishi3"
+            },
+            {
+                "type": "emote",
+                "name": "alice7"
+            },
+            {
+                "type": "emote",
+                "name": "aya7"
+            },
+            {
+                "type": "emote",
+                "name": "cirno7"
+            },
+            {
+                "type": "emote",
+                "name": "iku7"
+            },
+            {
+                "type": "emote",
+                "name": "komachi7"
+            },
+            {
+                "type": "emote",
+                "name": "marisa7"
+            },
+            {
+                "type": "emote",
+                "name": "meiling7"
+            },
+            {
+                "type": "emote",
+                "name": "patchouli7"
+            },
+            {
+                "type": "emote",
+                "name": "patchouli8"
+            },
+            {
+                "type": "emote",
+                "name": "reimu7"
+            },
+            {
+                "type": "emote",
+                "name": "reisen7"
+            },
+            {
+                "type": "emote",
+                "name": "remilia7"
+            },
+            {
+                "type": "emote",
+                "name": "sakuya7"
+            },
+            {
+                "type": "emote",
+                "name": "sanae7"
+            },
+            {
+                "type": "emote",
+                "name": "suika7"
+            },
+            {
+                "type": "emote",
+                "name": "suwako7"
+            },
+            {
+                "type": "emote",
+                "name": "tenshi7"
+            },
+            {
+                "type": "emote",
+                "name": "utsuho7"
+            },
+            {
+                "type": "emote",
+                "name": "youmu7"
+            },
+            {
+                "type": "emote",
+                "name": "yukari7"
+            },
+            {
+                "type": "emote",
+                "name": "yukari8"
+            },
+            {
+                "type": "emote",
+                "name": "yukari9"
+            },
+            {
+                "type": "emote",
+                "name": "yuyuko7"
+            },
+            {
+                "type": "emote",
+                "name": "clownpiece7"
+            },
+            {
+                "type": "emote",
+                "name": "clownpiece8"
+            },
+            {
+                "type": "emote",
+                "name": "flandre7"
+            },
+            {
+                "type": "emote",
+                "name": "flandre8"
+            },
+            {
+                "type": "emote",
+                "name": "flandre9"
+            },
+            {
+                "type": "emote",
+                "name": "flandre10"
+            },
+            {
+                "type": "emote",
+                "name": "flandre11"
+            },
+            {
+                "type": "emote",
+                "name": "flandre12"
+            },
+            {
+                "type": "emote",
+                "name": "flandre13"
+            },
+            {
+                "type": "emote",
+                "name": "flandre14"
+            },
+            {
+                "type": "emote",
+                "name": "flandre15"
+            },
+            {
+                "type": "emote",
+                "name": "kaguya6"
+            },
+            {
+                "type": "emote",
+                "name": "kaguya7"
+            },
+            {
+                "type": "emote",
+                "name": "kaguya9"
+            },
+            {
+                "type": "emote",
+                "name": "kaguya10"
+            },
+            {
+                "type": "emote",
+                "name": "mima7"
+            },
+            {
+                "type": "emote",
+                "name": "mima8"
+            },
+            {
+                "type": "emote",
+                "name": "mima9"
+            },
+            {
+                "type": "emote",
+                "name": "mima10"
+            },
+            {
+                "type": "emote",
+                "name": "mima11"
+            },
+            {
+                "type": "emote",
+                "name": "mima12"
+            },
+            {
+                "type": "emote",
+                "name": "mokou7"
+            },
+            {
+                "type": "emote",
+                "name": "mokou8"
+            },
+            {
+                "type": "emote",
+                "name": "mokou9"
+            },
+            {
+                "type": "emote",
+                "name": "momiji7"
+            },
+            {
+                "type": "emote",
+                "name": "momiji8"
+            },
+            {
+                "type": "emote",
+                "name": "momiji9"
+            },
+            {
+                "type": "emote",
+                "name": "momiji10"
+            },
+            {
+                "type": "emote",
+                "name": "momiji11"
+            },
+            {
+                "type": "emote",
+                "name": "momiji12"
+            },
+            {
+                "type": "emote",
+                "name": "momiji13"
+            },
+            {
+                "type": "emote",
+                "name": "murasa7"
+            },
+            {
+                "type": "emote",
+                "name": "murasa8"
+            },
+            {
+                "type": "emote",
+                "name": "murasa9"
+            },
+            {
+                "type": "emote",
+                "name": "orin6"
+            },
+            {
+                "type": "emote",
+                "name": "orin7"
+            },
+            {
+                "type": "emote",
+                "name": "orin9"
+            },
+            {
+                "type": "emote",
+                "name": "orin10"
+            },
+            {
+                "type": "emote",
+                "name": "orin11"
+            },
+            {
+                "type": "emote",
+                "name": "satori7"
+            },
+            {
+                "type": "emote",
+                "name": "satori8"
+            },
+            {
+                "type": "emote",
+                "name": "satori9"
+            },
+            {
+                "type": "emote",
+                "name": "satori10"
+            },
+            {
+                "type": "emote",
+                "name": "satori11"
+            },
+            {
+                "type": "emote",
+                "name": "satori12"
+            },
+            {
+                "type": "emote",
+                "name": "sekibanki7"
+            },
+            {
+                "type": "emote",
+                "name": "sekibanki8"
+            },
+            {
+                "type": "emote",
+                "name": "sekibanki9"
+            },
+            {
+                "type": "emote",
+                "name": "sekibanki10"
+            },
+            {
+                "type": "emote",
+                "name": "sekibanki11"
+            },
+            {
+                "type": "emote",
+                "name": "sekibanki12"
+            },
+            {
+                "type": "emote",
+                "name": "shou7"
+            },
+            {
+                "type": "emote",
+                "name": "shou8"
+            },
+            {
+                "type": "emote",
+                "name": "shou9"
+            },
+            {
+                "type": "emote",
+                "name": "shou10"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka7"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka8"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka9"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka10"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka11"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka12"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka13"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka14"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka15"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka16"
+            },
+            {
+                "type": "emote",
+                "name": "yuuka17"
+            },
+            {
+                "type": "emote",
+                "name": "placeholder"
+            }
+        ],
+        "name": "Impossible",
+        "description": "Impossible achievement there only to lock<br>stuff that doesn't have any requirement<br>but should.",
+        "hidden": false,
+        "id": "impossible",
+        "category": "hidden"
+    },
+    {
+        "requirement": {
+            "type": "old_arcade"
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "98marisa"
+            },
+            {
+                "type": "avatar",
+                "id": "98marisa1"
+            },
+            {
+                "type": "avatar",
+                "id": "98marisa2"
+            },
+            {
+                "type": "avatar",
+                "id": "98marisa3"
+            }
+        ],
+        "name": "Reminiscence of an ancient time",
+        "description": "Use the old arcade machine to access the<br>hostlist.",
+        "hidden": false,
+        "id": "old_arcade",
+        "category": "meta"
+    },
+    {
+        "requirement": {
+            "type": "debug"
+        },
+        "rewards": [
+            {
+                "type": "avatar",
+                "id": "placeholder"
+            },
+            {
+                "type": "accessory",
+                "id": 20,
+                "comment": "Butterfly net"
+            }
+        ],
+        "name": "Gotta catch'em all!",
+        "description": "Use the debug version of the mod.",
+        "hidden": true,
+        "id": "debug",
+        "category": "meta"
+    },
+    {
+        "requirement": {
+            "type": "title_straight",
+            "time": 15
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "bocchi"
+            }
+        ],
+        "name": "Did you see that shadow!?",
+        "description": "Observe the shadow on the title screen<br>for 15 minutes straight.",
+        "hidden": true,
+        "id": "title_watch",
+        "category": "meta"
+    },
+
+    "System",
+    {
+        "requirement": {
+            "type": "win_max_default"
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "max"
+            }
+        ],
+        "name": "MAXED OUT",
+        "description": "Win a game with every default skill at<br>level MAX.",
+        "hidden": false,
+        "id": "system_default_max",
+        "category": "system"
+    },
+
+    "System cards",
+    {
+        "requirement": {
+            "type": "win_move",
+            "action": 697
+        },
+        "rewards": [
+            {
+                "type": "accessory",
+                "id": 21,
+                "comment": "Fan accessory"
+            }
+        ],
+        "name": "Hold back to block...?",
+        "description": "Close a game with \"Left-Handed Folding Fan\".",
+        "hidden": false,
+        "id": "lhf_fan",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 0,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card00"
+            }
+        ],
+        "name": "Bursting With Energy",
+        "description": "Use \"Spiritual Strike Talisman\" 10 times.",
+        "hidden": false,
+        "id": "card_0",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 1,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card01"
+            }
+        ],
+        "name": "Canned Spirit",
+        "description": "Use \"Magic Potion\" 10 times.",
+        "hidden": false,
+        "id": "card_1",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 2,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card02"
+            }
+        ],
+        "name": "Out of Time",
+        "description": "Use \"Stopwatch\" 10 times.",
+        "hidden": false,
+        "id": "card_2",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 3,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card03"
+            }
+        ],
+        "name": "FADC",
+        "description": "Use \"Hakurouken\" 10 times.",
+        "hidden": false,
+        "id": "card_3",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 4,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card04"
+            }
+        ],
+        "name": "The Sturdy Puppeteer",
+        "description": "Use \"Sacrificial Doll\" 10 times.",
+        "hidden": false,
+        "id": "card_4",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 5,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card05"
+            }
+        ],
+        "name": "Information Overcharge",
+        "description": "Use \"Grimoire\" 10 times.",
+        "hidden": false,
+        "id": "card_5",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 6,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card06"
+            }
+        ],
+        "name": "Hiding Under the Shade",
+        "description": "Use \"Custom Parasol\" 10 times.",
+        "hidden": false,
+        "id": "card_6",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 7,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card07"
+            }
+        ],
+        "name": "The Will of the Wisp",
+        "description": "Use \"Soul Torch\" 10 times.",
+        "hidden": false,
+        "id": "card_7",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 8,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card08"
+            }
+        ],
+        "name": "Blocking Will Get You Nowhere",
+        "description": "Use \"Left-Handed Folding Fan\" 10 times.",
+        "hidden": false,
+        "id": "card_8",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 9,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card09"
+            }
+        ],
+        "name": "You Look Like I Need a Drink",
+        "description": "Use \"Ibuki Gourd\" 10 times.",
+        "hidden": false,
+        "id": "card_9",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 10,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card10"
+            }
+        ],
+        "name": "I am Speeeeeeeeeeeeed",
+        "description": "Use \"Tengu Fan\" 10 times.",
+        "hidden": false,
+        "id": "card_10",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 11,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card11"
+            }
+        ],
+        "name": "It's Time To Cook!",
+        "description": "Use \"Spell-Breaking Drug\" 10 times.",
+        "hidden": false,
+        "id": "card_11",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 12,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card12"
+            }
+        ],
+        "name": "Respect My Personal Space",
+        "description": "Use \"A Penny Saved\" 10 times.",
+        "hidden": false,
+        "id": "card_12",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 13,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card13"
+            }
+        ],
+        "name": "OUT OF MY SIGHT!",
+        "description": "Use \"Divine Raiment of the Dragon Fish\"<br>10 times.",
+        "hidden": false,
+        "id": "card_13",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 14,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card14"
+            }
+        ],
+        "name": "The Meteorologist",
+        "description": "Use \"Sword of Scarlet Perception\" 10 times.",
+        "hidden": false,
+        "id": "card_14",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 15,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card15"
+            }
+        ],
+        "name": "You Found \"Green Herb\"",
+        "description": "Use \"Illness Recovery Charm\" 10 times.",
+        "hidden": false,
+        "id": "card_15",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 16,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card16"
+            }
+        ],
+        "name": "She won't be happy about this...",
+        "description": "Use \"Frozen Frog\" 10 times.",
+        "hidden": false,
+        "id": "card_16",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 17,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card17"
+            }
+        ],
+        "name": "Professional Neutral Skipper",
+        "description": "Use \"Dragon Star\" 10 times.",
+        "hidden": false,
+        "id": "card_17",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 18,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card18"
+            }
+        ],
+        "name": "Extreme Measures",
+        "description": "Use \"Control Rod\" 10 times.",
+        "hidden": false,
+        "id": "card_18",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 19,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card19"
+            }
+        ],
+        "name": "An Oni's Best Friend",
+        "description": "Use \"Three Heavenly Drops\" 10 times.",
+        "hidden": false,
+        "id": "card_19",
+        "category": "system_cards"
+    },
+    {
+        "requirement": {
+            "type": "use_card",
+            "id": 20,
+            "count": 10
+        },
+        "rewards": [
+            {
+                "type": "emote",
+                "name": "card20"
+            }
+        ],
+        "name": "Reimu's Nightmare",
+        "description": "Use \"Catfish's Great Earthquake\" 10 times.",
+        "hidden": false,
+        "id": "card_20",
+        "category": "system_cards"
+    }
+]

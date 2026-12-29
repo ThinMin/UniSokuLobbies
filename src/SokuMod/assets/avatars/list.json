@@ -1,0 +1,1333 @@
+[
+    {
+        "spritesheet": "assets/avatars/9 PC98 Reimu.png",
+        "accessories": 8,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "PC98 Reimu",
+        "id": "98reimu"
+    },
+    {
+        "spritesheet": "assets/avatars/9 PC98 Reimu 2.png",
+        "accessories": 8,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "PC98 Reimu Alt 1",
+        "id": "98reimu1"
+    },
+    {
+        "spritesheet": "assets/avatars/9 PC98 Reimu 3.png",
+        "accessories": 8,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "PC98 Reimu Alt 2",
+        "id": "98reimu2"
+    },
+    {
+        "spritesheet": "assets/avatars/9 PC98 Reimu 4.png",
+        "accessories": 8,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "PC98 Reimu Alt 3",
+        "id": "98reimu3"
+    },
+    {
+        "spritesheet": "assets/avatars/8 PC98 Marisa.png",
+        "accessories": 7,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "PC98 Marisa",
+        "hidden": true,
+        "id": "98marisa"
+    },
+    {
+        "spritesheet": "assets/avatars/8 PC98 Marisa 2.png",
+        "accessories": 7,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "PC98 Marisa Alt 1",
+        "hidden": true,
+        "id": "98marisa1"
+    },
+    {
+        "spritesheet": "assets/avatars/8 PC98 Marisa 3.png",
+        "accessories": 7,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "PC98 Marisa Alt 2",
+        "hidden": true,
+        "id": "98marisa2"
+    },
+    {
+        "spritesheet": "assets/avatars/8 PC98 Marisa 4.png",
+        "accessories": 7,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "PC98 Marisa Alt 3",
+        "hidden": true,
+        "id": "98marisa3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Reimu.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Reimu Hakurei",
+        "id": "reimu"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Reimu 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Reimu Hakurei Alt 1",
+        "id": "reimu1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Reimu 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Reimu Hakurei Alt 2",
+        "id": "reimu2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Reimu 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Reimu Hakurei Alt 3",
+        "id": "reimu3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Marisa.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Marisa Kirisame",
+        "id": "marisa"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Marisa 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Marisa Kirisame Alt 1",
+        "id": "marisa1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Marisa 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Marisa Kirisame Alt 2",
+        "id": "marisa2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Marisa 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Marisa Kirisame Alt 3",
+        "id": "marisa3"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Sakuya.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sakuya Izayoi",
+        "id": "sakuya"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Sakuya 2.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sakuya Izayoi Alt 1",
+        "id": "sakuya1"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Sakuya 3.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sakuya Izayoi Alt 2",
+        "id": "sakuya2"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Sakuya 4.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sakuya Izayoi Alt 3",
+        "id": "sakuya3"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Alice.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Alice Margatroid",
+        "id": "alice"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Alice 2.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Alice Margatroid Alt 1",
+        "id": "alice1"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Alice 3.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Alice Margatroid Alt 2",
+        "id": "alice2"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Alice 4.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Alice Margatroid Alt 3",
+        "id": "alice3"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Patchi.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Patchouli Knowledge",
+        "id": "patchouli"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Patchi 2.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Patchouli Knowledge Alt 1",
+        "id": "patchouli1"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Patchi 3.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Patchouli Knowledge Alt 2",
+        "id": "patchouli2"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Patchi 4.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Patchouli Knowledge Alt 3",
+        "id": "patchouli3"
+    },
+    {
+        "spritesheet": "assets/avatars/5 Youmu.png",
+        "accessories": 4,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Youmu Konpaku",
+        "id": "youmu"
+    },
+    {
+        "spritesheet": "assets/avatars/5 Youmu 2.png",
+        "accessories": 4,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Youmu Konpaku Alt 1",
+        "id": "youmu1"
+    },
+    {
+        "spritesheet": "assets/avatars/5 Youmu 3.png",
+        "accessories": 4,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Youmu Konpaku Alt 2",
+        "id": "youmu2"
+    },
+    {
+        "spritesheet": "assets/avatars/5 Youmu 4.png",
+        "accessories": 4,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Youmu Konpaku Alt 3",
+        "id": "youmu3"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Remi.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Remilia Scarlet",
+        "id": "remilia"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Remi 2.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Remilia Scarlet Alt 1",
+        "id": "remilia1"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Remi 3.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Remilia Scarlet Alt 2",
+        "id": "remilia2"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Remi 4.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Remilia Scarlet Alt 3",
+        "id": "remilia3"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Yuyuko.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yuyuko Saigyouji",
+        "id": "yuyuko"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Yuyuko 2.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yuyuko Saigyouji Alt 1",
+        "id": "yuyuko1"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Yuyuko 3.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yuyuko Saigyouji Alt 2",
+        "id": "yuyuko2"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Yuyuko 4.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yuyuko Saigyouji Alt 3",
+        "id": "yuyuko3"
+    },
+    {
+        "spritesheet": "assets/avatars/3 Yukari.png",
+        "accessories": 2,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yukari Yukumo",
+        "id": "yukari"
+    },
+    {
+        "spritesheet": "assets/avatars/3 Yukari 2.png",
+        "accessories": 2,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yukari Yukumo Alt 2",
+        "id": "yukari1"
+    },
+    {
+        "spritesheet": "assets/avatars/3 Yukari 3.png",
+        "accessories": 2,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yukari Yukumo Alt 3",
+        "id": "yukari2"
+    },
+    {
+        "spritesheet": "assets/avatars/3 Yukari 4.png",
+        "accessories": 2,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yukari Yukumo Alt 4",
+        "id": "yukari3"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Suika.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Suika Ibuki",
+        "id": "suika"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Suika 2.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Suika Ibuki Alt 1",
+        "id": "suika1"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Suika 3.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Suika Ibuki Alt 2",
+        "id": "suika2"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Suika 4.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Suika Ibuki Alt 3",
+        "id": "suika3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Reisen.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Reisen Udongein Inaba",
+        "id": "reisen"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Reisen 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Reisen Udongein Inaba Alt 1",
+        "id": "reisen1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Reisen 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Reisen Udongein Inaba Alt 2",
+        "id": "reisen2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Reisen 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Reisen Udongein Inaba Alt 3",
+        "id": "reisen3"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Aya.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Aya Shameimaru",
+        "id": "aya"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Aya 2.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Aya Shameimaru Alt 1",
+        "id": "aya1"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Aya 3.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Aya Shameimaru Alt 2",
+        "id": "aya2"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Aya 4.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Aya Shameimaru Alt 3",
+        "id": "aya3"
+    },
+    {
+        "spritesheet": "assets/avatars/3 Komachi.png",
+        "accessories": 2,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Komachi Onozuka",
+        "id": "komachi"
+    },
+    {
+        "spritesheet": "assets/avatars/3 Komachi 2.png",
+        "accessories": 2,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Komachi Onozuka Alt 1",
+        "id": "komachi1"
+    },
+    {
+        "spritesheet": "assets/avatars/3 Komachi 3.png",
+        "accessories": 2,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Komachi Onozuka Alt 2",
+        "id": "komachi2"
+    },
+    {
+        "spritesheet": "assets/avatars/3 Komachi 4.png",
+        "accessories": 2,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Komachi Onozuka Alt 3",
+        "id": "komachi3"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Iku.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Iku Nagae",
+        "id": "iku"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Iku 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Iku Nagae Alt 1",
+        "id": "iku1"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Iku 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Iku Nagae Alt 2",
+        "id": "iku2"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Iku 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Iku Nagae Alt 3",
+        "id": "iku3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Tenshi.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Tenshi Hinanawi",
+        "id": "tenshi"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Tenshi 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Tenshi Hinanawi Alt 1",
+        "id": "tenshi1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Tenshi 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Tenshi Hinanawi Alt 2",
+        "id": "tenshi2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Tenshi 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Tenshi Hinanawi Alt 3",
+        "id": "tenshi3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Sanae.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sanae Kochiya",
+        "id": "sanae"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Sanae 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sanae Kochiya Alt 1",
+        "id": "sanae1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Sanae 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sanae Kochiya Alt 2",
+        "id": "sanae2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Sanae 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sanae Kochiya Alt 3",
+        "id": "sanae3"
+    },
+    {
+        "spritesheet": "assets/avatars/5 Cirno.png",
+        "accessories": 4,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Cirno",
+        "id": "cirno"
+    },
+    {
+        "spritesheet": "assets/avatars/5 Cirno 2.png",
+        "accessories": 4,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Cirno Alt 1",
+        "id": "cirno1"
+    },
+    {
+        "spritesheet": "assets/avatars/5 Cirno 3.png",
+        "accessories": 4,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Cirno Alt 2",
+        "id": "cirno2"
+    },
+    {
+        "spritesheet": "assets/avatars/5 Cirno 4.png",
+        "accessories": 4,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Cirno Alt 3",
+        "id": "cirno3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Meiling.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Hong Meiling",
+        "id": "meiling"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Meiling 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Hong Meiling Alt 1",
+        "id": "meiling1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Meiling 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Hong Meiling Alt 2",
+        "id": "meiling2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Meiling 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Hong Meiling Alt 3",
+        "id": "meiling3"
+    },
+    {
+        "spritesheet": "assets/avatars/4 Okuu.png",
+        "accessories": 3,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Utsuho Reiuji",
+        "id": "utsuho"
+    },
+    {
+        "spritesheet": "assets/avatars/4 Okuu 2.png",
+        "accessories": 3,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Utsuho Reiuji Alt 1",
+        "id": "utsuho1"
+    },
+    {
+        "spritesheet": "assets/avatars/4 Okuu 3.png",
+        "accessories": 3,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Utsuho Reiuji Alt 2",
+        "id": "utsuho2"
+    },
+    {
+        "spritesheet": "assets/avatars/4 Okuu 4.png",
+        "accessories": 3,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Utsuho Reiuji Alt 3",
+        "id": "utsuho3"
+    },
+    {
+        "spritesheet": "assets/avatars/9 Suwako.png",
+        "accessories": 8,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Suwako Moriya",
+        "id": "suwako"
+    },
+    {
+        "spritesheet": "assets/avatars/9 Suwako 2.png",
+        "accessories": 8,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Suwako Moriya Alt 1",
+        "id": "suwako1"
+    },
+    {
+        "spritesheet": "assets/avatars/9 Suwako 3.png",
+        "accessories": 8,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Suwako Moriya Alt 2",
+        "id": "suwako2"
+    },
+    {
+        "spritesheet": "assets/avatars/9 Suwako 4.png",
+        "accessories": 8,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Suwako Moriya Alt 3",
+        "id": "suwako3"
+    },
+    
+    
+    {
+        "spritesheet": "assets/avatars/1 Momiji.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Inubashiri Momiji",
+        "id": "momiji"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Momiji 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Inubashiri Momiji Alt 1",
+        "id": "momiji1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Momiji 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Inubashiri Momiji Alt 2",
+        "id": "momiji2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Momiji 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Inubashiri Momiji Alt 3",
+        "id": "momiji3"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Clownpiece.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Clownpiece",
+        "id": "clownpiece"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Clownpiece 2.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Clownpiece Alt 1",
+        "id": "clownpiece1"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Clownpiece 3.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Clownpiece Alt 2",
+        "id": "clownpiece2"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Clownpiece 4.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Clownpiece Alt 3",
+        "id": "clownpiece3"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Flandre.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Flandre Scarlet",
+        "id": "flandre"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Flandre 2.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Flandre Scarlet Alt 1",
+        "id": "flandre1"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Flandre 3.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Flandre Scarlet Alt 2",
+        "id": "flandre2"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Flandre 4.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Flandre Scarlet Alt 3",
+        "id": "flandre3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Rin.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Rin Kaenbyou",
+        "id": "rin"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Rin 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Rin Kaenbyou Alt 1",
+        "id": "rin1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Rin 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Rin Kaenbyou Alt 2",
+        "id": "rin2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Rin 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Rin Kaenbyou Alt 3",
+        "id": "rin3"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Yuuka.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yuuka Kazami",
+        "id": "yuuka"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Yuuka 2.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yuuka Kazami Alt 1",
+        "id": "yuuka1"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Yuuka 3.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yuuka Kazami Alt 2",
+        "id": "yuuka2"
+    },
+    {
+        "spritesheet": "assets/avatars/2 Yuuka 4.png",
+        "accessories": 1,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Yuuka Kazami Alt 3",
+        "id": "yuuka3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Kaguya.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Kaguya Houraisan",
+        "id": "kaguya"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Kaguya 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Kaguya Houraisan Alt 1",
+        "id": "kaguya1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Kaguya 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Kaguya Houraisan Alt 2",
+        "id": "kaguya2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Kaguya 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Kaguya Houraisan Alt 3",
+        "id": "kaguya3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Mokou.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Fujiwara no Mokou",
+        "id": "mokou"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Mokou 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Fujiwara no Mokou Alt 1",
+        "id": "mokou1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Mokou 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Fujiwara no Mokou Alt 2",
+        "id": "mokou2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Mokou 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Fujiwara no Mokou Alt 3",
+        "id": "mokou3"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Mima.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Mima",
+        "id": "mima"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Mima 2.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Mima Alt 1",
+        "id": "mima1"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Mima 3.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Mima Alt 2",
+        "id": "mima2"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Mima 4.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Mima Alt 3",
+        "id": "mima3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Shou.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Shou Toramaru",
+        "id": "shou"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Shou 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Shou Toramaru Alt 1",
+        "id": "shou1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Shou 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Shou Toramaru Alt 2",
+        "id": "shou2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Shou 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Shou Toramaru Alt 3",
+        "id": "shou3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Murasa.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Murasa Minamitsu",
+        "id": "murasa"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Murasa 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Murasa Minamitsu Alt 1",
+        "id": "murasa1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Murasa 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Murasa Minamitsu Alt 2",
+        "id": "murasa2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Murasa 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Murasa Minamitsu Alt 3",
+        "id": "murasa3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Seki.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sekibanki",
+        "id": "sekibanki"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Seki 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sekibanki Alt 1",
+        "id": "sekibanki1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Seki 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sekibanki Alt 2",
+        "id": "sekibanki2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Seki 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Sekibanki Alt 3",
+        "id": "sekibanki3"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Satori.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Satori Komeiji",
+        "id": "satori"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Satori 2.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Satori Komeiji Alt 1",
+        "id": "satori1"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Satori 3.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Satori Komeiji Alt 2",
+        "id": "satori2"
+    },
+    {
+        "spritesheet": "assets/avatars/1 Satori 4.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Satori Komeiji Alt 3",
+        "id": "satori3"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Ran.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Ran Yakumo",
+        "hidden": false,
+        "id": "ran"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Ran 2.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Ran Yakumo Alt 1",
+        "hidden": false,
+        "id": "ran1"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Ran 3.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Ran Yakumo Alt 2",
+        "hidden": false,
+        "id": "ran2"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Ran 4.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Ran Yakumo Alt 3",
+        "hidden": false,
+        "id": "ran3"
+    },
+
+    {
+        "spritesheet": "assets/avatars/7 Koishi.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Koishi Komeiji",
+        "hidden": true,
+	"id": "koishi"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Koishi 2.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Koishi Komeiji Alt 1",
+        "hidden": true,
+	"id": "koishi1"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Koishi 3.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Koishi Komeiji Alt 2",
+        "hidden": true,
+	"id": "koishi2"
+    },
+    {
+        "spritesheet": "assets/avatars/7 Koishi 4.png",
+        "accessories": 6,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Koishi Komeiji Alt 3",
+        "hidden": true,
+	"id": "koishi3"
+    },
+    {
+        "spritesheet": "assets/avatars/6 Suika.png",
+        "accessories": 5,
+        "animations": 4,
+        "scale": 4,
+        "anim_step": 16,
+        "name": "Giant Suika",
+        "hidden": true,
+	"id": "giant_suika"
+    },
+    {
+        "spritesheet": "assets/avatars/placeholder.png",
+        "accessories": 0,
+        "animations": 4,
+        "scale": 2,
+        "anim_step": 8,
+        "name": "Placeholder-chan",
+        "hidden": true,
+	"id": "placeholder"
+    }
+]
