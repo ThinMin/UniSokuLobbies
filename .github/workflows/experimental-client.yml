@@ -1,0 +1,31 @@
+name: Experimental Win32 client
+on:
+  push:
+    branches: [experimental]
+    paths:
+      - 'src/Common/**'
+      - 'src/SokuMod/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/experimental-client.yml'
+permissions:
+  contents: read
+jobs:
+  client:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - run: git submodule status --recursive
+      - run: cmake -S . -B build -G "Visual Studio 17 2022" -A Win32 -DSOKULOBBIES_CLIENT_ONLY=ON -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --target SokuLobbiesMod --parallel 2
+      - name: Verify Win32 offline client
+        shell: pwsh
+        run: |
+          $bytes = [IO.File]::ReadAllBytes((Resolve-Path build/Release/SokuLobbiesMod.dll).Path)
+          $pe = [BitConverter]::ToInt32($bytes, 60)
+          if ([BitConverter]::ToUInt16($bytes, $pe + 4) -ne 0x14c) { throw 'Expected x86' }
+          $text = [Text.Encoding]::ASCII.GetString($bytes)
+          if (!$text.Contains('SOKU_DUEL_3J1') -or !$text.Contains('SOKU-3J2')) { throw 'Runner markers missing' }

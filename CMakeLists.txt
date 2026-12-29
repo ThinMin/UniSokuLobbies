@@ -46,6 +46,12 @@ endif ()
 
 include_directories(src/Common)
 
+option(SOKULOBBIES_CLIENT_ONLY "Build the Win32 client without the SFML server targets" OFF)
+if (SOKULOBBIES_CLIENT_ONLY)
+	if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+		message(FATAL_ERROR "The client needs 32-bit MSVC. Use -A Win32 or toolchain-x86-sfml.cmake.")
+	endif()
+else()
 add_executable(
 	SokuLobbiesMainServer
 	src/Common/Socket.hpp
@@ -143,6 +149,7 @@ if (WIN32)
 else()
 	target_compile_options(SokuLobbiesServer PRIVATE -Wall -Wextra)
 endif()
+endif() # server targets
 
 if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
 	add_definitions(-DWINVER=0x0600 -D_WIN32_WINNT=0x0600)

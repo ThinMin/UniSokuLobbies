@@ -6,7 +6,8 @@
 set(CMAKE_SYSTEM_NAME Windows)
 set(CMAKE_SYSTEM_PROCESSOR x86)
 
-set(MSVC_BIN "/opt/msvc/bin/x86")
+set(MSVC_BIN "/opt/msvc/bin/x86" CACHE PATH "Directory containing the x86 msvc-wine wrappers")
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES MSVC_BIN)
 
 if (NOT EXISTS "${MSVC_BIN}/cl")
 	message(FATAL_ERROR "MSVC x86 wrapper not found at ${MSVC_BIN}/cl - install msvc-wine-git or adjust MSVC_BIN")
@@ -30,7 +31,7 @@ set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 # CMAKE_THREAD_LIBS_INIT empty, no bogus items anywhere.
 set(CMAKE_HAVE_LIBC_PTHREAD ON CACHE BOOL "Threading needs no extra library on MSVC" FORCE)
 
-# SFML 2.6.2 prebuilt package (VC2022, 32-bit) shipped in the repo.
+# Optional local SFML package (VC2022, 32-bit) for building the servers.
 set(SFML_ROOT "${CMAKE_CURRENT_LIST_DIR}/pkgs/SFML-2.6.2")
 if (EXISTS "${SFML_ROOT}/lib/cmake/SFML")
 	list(APPEND CMAKE_FIND_ROOT_PATH "${SFML_ROOT}")
