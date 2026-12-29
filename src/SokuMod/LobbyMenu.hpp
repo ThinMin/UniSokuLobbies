@@ -11,7 +11,7 @@
 #include <thread>
 #include <SokuLib.hpp>
 #include "Player.hpp"
-#include "Socket.hpp"
+#include "LobbyDirectory.hpp"
 
 class Connection;
 class LobbyMenu : public SokuLib::IMenu {
@@ -46,7 +46,7 @@ private:
 	unsigned _avatarTop = 0;
 	unsigned _menuCursor = 0;
 	std::string _lastError;
-	Socket _mainServer;
+	LobbyDirectory _mainServer;
 	std::vector<std::shared_ptr<Entry>> _connections;
 	unsigned char _menuState = 0;
 	std::atomic_bool _open = true;

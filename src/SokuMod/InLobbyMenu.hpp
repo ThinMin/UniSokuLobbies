@@ -19,6 +19,8 @@
 #include <Socket.hpp>
 #include <SokuLib.hpp>
 #include "Connection.hpp"
+#include "CpuArcade.hpp"
+#include "ArcadeP2.hpp"
 #include "LobbyData.hpp"
 #include "LobbyMenu.hpp"
 #include "RelayBridge.hpp"
@@ -105,6 +107,8 @@ private:
 	std::function<void (const Lobbies::PacketOlleh &)> onConnect;
 	std::function<void (const Player &, uint32_t id)> onArcadeEngage;
 	std::function<void (const Player &, uint32_t id)> onArcadeLeave;
+	decltype(Connection::onRelayAllocate) onRelayAllocate;
+	decltype(Connection::onDisconnect) onDisconnect;
 	struct PendingRelayAction {
 		enum class Type {
 			Host,
@@ -127,6 +131,27 @@ private:
 	std::string _roomName;
 	std::string _lobbyIdentity;
 	LobbyMenu *_menu;
+	CpuArcade _cpuArcade;
+	ArcadeP2 _arcadeP2;
+	bool _allowArcadeP2();
+	struct CpuSign {
+		struct Row {
+			SokuLib::DrawUtils::Sprite key, level;
+		};
+		static constexpr int count = 3, padX = 7, padY = 4, columnGap = 8, rowGap = 1;
+		Row rows[count];
+		int keyWidth = 0, levelWidth = 0, lineHeight = 0;
+		std::optional<SokuLib::DrawUtils::TextureRect> bounds;
+		void place(int center, int top, int floorY);
+		void draw();
+		float above(float x, float y, float width, float height) const;
+		int bubbleY(int x, int y, int width, int height) const;
+	} _cpuSign;
+	bool _cpuLabelReady = false;
+	bool _cpuReturning = false;
+	void _initCpuArcade();
+	void _renderCpuArcade();
+	bool _canUseCpuArcade() const;
 	ArcadeMachine *_currentMachine = nullptr;
 	std::chrono::steady_clock::time_point _nextArcadeActionAt{};
 	std::chrono::steady_clock::time_point _nextTeleportAt{};
@@ -136,7 +161,7 @@ private:
 	std::shared_ptr<Connection> _connection;
 	SokuLib::MenuConnect *_parent;
 	bool _wasConnected = false;
-	bool _disconnected = false;
+	std::atomic_bool _disconnected{false};
 	bool _serverBlocklistSupported = false;
 	std::vector<Player> _playersCopy;
 	std::unordered_map<uint32_t, const Player *> _playersById;
@@ -357,6 +382,12 @@ public:
 
 	InLobbyMenu(LobbyMenu *menu, SokuLib::MenuConnect *parent, std::shared_ptr<Connection> &connection);
 	~InLobbyMenu();
+	int dispatchCpuArcade(int original);
+	void resumeCpuArcade();
+	bool cpuArcadeAway() const { return this->_cpuArcade.away(); }
+	void sampleArcadeP2(const SokuLib::BattleManager &battle, unsigned frame);
+	void applyArcadeP2(SokuLib::KeymapManager &map, bool suppressed);
+	void suspendArcadeP2() { this->_arcadeP2.leaveBattle(); }
 	void _() override;
 	int onProcess() override;
 	int onRender() override;

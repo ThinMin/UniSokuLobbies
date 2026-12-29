@@ -15,6 +15,7 @@
 #include "data.hpp"
 #include "LobbyMenu.hpp"
 #include "InLobbyMenu.hpp"
+#include "OfflineSession.hpp"
 #include "LobbyData.hpp"
 #include "InputBox.hpp"
 #include "Blocklist.hpp"
@@ -340,6 +341,33 @@ std::vector<unsigned short> deck;
 std::vector<std::pair<unsigned, unsigned short>> cardsUsed;
 std::vector<std::pair<unsigned, unsigned short>> cardsBurnt;
 LobbyMenu *menu = nullptr;
+
+// BEGIN offline duel dispatch
+static std::unique_ptr<OfflineSession> offlineSession;
+
+static bool duelAllowed()
+{
+	return !activeMenu && !menu && OfflineDuel::local() && SokuLib::menuManager.empty() &&
+		GetForegroundWindow() == SokuLib::window;
+}
+
+static void sampleDuel(const SokuLib::BattleManager &battle, unsigned frame)
+{
+	if (offlineSession && (!offlineSession->duel().done() || offlineSession->route().enabled()))
+		offlineSession->sample(battle, frame, !activeMenu && !menu, duelAllowed());
+}
+static bool selectionAllowed()
+{
+	return !activeMenu && !menu && SokuLib::menuManager.empty() && GetForegroundWindow()==SokuLib::window;
+}
+
+static void sampleSelection(const SokuLib::Select &s)
+{
+	if (offlineSession && offlineSession->preflight())
+		offlineSession->route().before(s,selectionAllowed());
+}
+// END offline duel dispatch
+
 PTOP_LEVEL_EXCEPTION_FILTER oldFilter = nullptr;
 std::pair<bool, bool> selectedRandom{false, false};
 
@@ -470,6 +498,11 @@ ok:
 
 void countGame()
 {
+	if (offlineSession && SokuLib::mainMode == SokuLib::BATTLE_MODE_VSPLAYER)
+		return;
+	// Local cabinet matches never award network stats, even in debug builds.
+	if (activeMenu && activeMenu->cpuArcadeAway())
+		return;
 	puts("End game");
 	if (!lobbyData)
 		return;
@@ -816,7 +849,19 @@ int __fastcall TitleOnProcess(SokuLib::Title *This)
 	static LARGE_INTEGER startCtr;
 	static bool placed = false;
 	static bool needReset = true;
+	if (offlineSession) offlineSession->scene(true);
+	if (activeMenu)
+		activeMenu->resumeCpuArcade();
 	auto ret = (This->*og_TitleOnProcess)();
+	if (offlineSession && offlineSession->preflight()) {
+		offlineSession->route().title(ret,This->menuInputHandler.pos,This->menuState,This->menuInputHandler.keys,
+			!activeMenu && !menu && SokuLib::menuManager.empty(),GetForegroundWindow()==SokuLib::window);
+		offlineSession->scene(false);
+	}
+	if (activeMenu)
+		ret = activeMenu->dispatchCpuArcade(ret);
+	if (!menu)
+		LobbyDirectory::expire(ret != SokuLib::SCENE_TITLE);
 
 	if (!placed) {
 		QueryPerformanceFrequency(&timer_frequency);
@@ -916,7 +961,15 @@ void selectCommon()
 int __fastcall SelectOnProcess(SokuLib::Select *This)
 {
 	selectCommon();
-	return (This->*og_SelectOnProcess)();
+	sampleSelection(*This);
+	const auto next = (This->*og_SelectOnProcess)();
+	if (offlineSession && next == SokuLib::SCENE_LOADING && !activeMenu && !menu)
+		offlineSession->selected();
+	if (offlineSession && offlineSession->route().enabled()) {
+		offlineSession->afterSelect(next);
+		offlineSession->scene(false);
+	}
+	return next;
 }
 
 void rollbackEvents()
@@ -934,6 +987,9 @@ void rollbackEvents()
 int __fastcall CBattleManager_OnProcess(SokuLib::BattleManager *mgr)
 {
 	int result = (mgr->*og_BattleMgrOnProcess)();
+	if (activeMenu)
+		activeMenu->sampleArcadeP2(*mgr, currentFrame);
+	sampleDuel(*mgr, currentFrame);
 
 	if (!init) {
 		auto &chr = SokuLib::mainMode == SokuLib::BATTLE_MODE_VSSERVER ? mgr->rightCharacterManager : mgr->leftCharacterManager;
@@ -956,8 +1012,21 @@ int __fastcall BattleOnProcess(SokuLib::Battle *This)
 {
 	auto &mgr = SokuLib::getBattleMgr();
 	auto ret = (This->*og_BattleOnProcess)();
+	if (offlineSession) {
+		if (!duelAllowed()) offlineSession->interrupt();
+		offlineSession->scene(ret != SokuLib::SCENE_BATTLE);
+		// Batch workers are private game processes. Only request an ordinary
+		// close of our own window, after atomically publishing the result.
+		if (offlineSession->closeRequested() && !activeMenu && !menu && OfflineDuel::local()) {
+			DWORD owner=0;
+			if (GetWindowThreadProcessId(SokuLib::window,&owner) && owner==GetCurrentProcessId())
+				PostMessageA(SokuLib::window,WM_CLOSE,0,0);
+		}
+	}
 
 	if (ret != SokuLib::SCENE_BATTLE) {
+		if (activeMenu)
+			activeMenu->suspendArcadeP2();
 		counted = false;
 		init = false;
 	}
@@ -1304,6 +1373,27 @@ static void __fastcall KeymapManagerSetInputs(SokuLib::KeymapManager *This)
 		wasBlocking = true;
 	} else
 		wasBlocking = false;
+
+	if (offlineSession && offlineSession->preflight() && SokuLib::sceneId==SokuLib::SCENE_TITLE)
+		offlineSession->route().titlePoll(*This,!wasBlocking && selectionAllowed());
+	if (offlineSession && offlineSession->preflight() && SokuLib::sceneId==SokuLib::SCENE_SELECT) {
+		auto &route=offlineSession->route();
+		const bool allowed=!wasBlocking && selectionAllowed();
+		if (route.automatic()) route.apply(*This,allowed);
+		route.polled(*This,allowed);
+	}
+	// Only an armed, offline VS Player duel owns both seats. The lobby
+	// cabinet still owns P2 only. Neither overrides a menu or chat.
+	if (offlineSession && !offlineSession->duel().done()) {
+		const bool allowed=!wasBlocking && duelAllowed();
+		if (offlineSession->route().enabled() && offlineSession->route().phase==OfflineRoute::Fight &&
+		    (!allowed || OfflineRoute::unsafe(*This) || int(SokuLib::subMode)!=offlineSession->route().submode))
+			offlineSession->interrupt();
+		if (!offlineSession->route().failure)
+			offlineSession->duel().apply(*This,allowed);
+	}
+	if (activeMenu)
+		activeMenu->applyArcadeP2(*This, wasBlocking);
 }
 
 int __stdcall Hooked_EndScene(IDirect3DDevice9* pDevice)
@@ -1522,6 +1612,10 @@ extern "C" __declspec(dllexport) bool Initialize(HMODULE hMyModule, HMODULE hPar
 		if (wine_get_version)
 			wineVersion = wine_get_version();
 	}
+
+	char duelToken[17]{};
+	if (GetEnvironmentVariableA("SOKU_DUEL_3J1", duelToken, sizeof duelToken) == 16)
+		offlineSession = OfflineSession::open(profileFolderPath, duelToken);
 
 	return true;
 }

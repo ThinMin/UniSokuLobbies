@@ -525,6 +525,7 @@ InLobbyMenu::InLobbyMenu(LobbyMenu *menu, SokuLib::MenuConnect *parent, std::sha
 	this->_initEmotePickerOrder();
 	this->_initQuickMessageSprites();
 	this->_initChatPopupModeSprites();
+	this->_initCpuArcade();
 
 	for (int i = 0; i < 3; i++) {
 		const char *paths[3] = {
@@ -602,6 +603,10 @@ InLobbyMenu::InLobbyMenu(LobbyMenu *menu, SokuLib::MenuConnect *parent, std::sha
 	this->onConnect = this->_connection->onConnect;
 	this->onPlayerJoin = this->_connection->onPlayerJoin;
 	this->onPlayerLeave = this->_connection->onPlayerLeave;
+	this->onArcadeEngage = this->_connection->onArcadeEngage;
+	this->onArcadeLeave = this->_connection->onArcadeLeave;
+	this->onRelayAllocate = this->_connection->onRelayAllocate;
+	this->onDisconnect = this->_connection->onDisconnect;
 	this->_connection->onDisconnect = [this]{
 		this->_disconnected = true;
 	};
@@ -950,7 +955,7 @@ InLobbyMenu::InLobbyMenu(LobbyMenu *menu, SokuLib::MenuConnect *parent, std::sha
 		machine.mutex.unlock();
 	};
 	this->_connectThread = std::thread{[this](){
-		for (int i = 0; i < lobbyJoinTries; i++) {
+		for (unsigned i = 0; i < lobbyJoinTries; i++) {
 			if (this->_disconnected)
 				return;
 			if (!this->_connection->isConnected())
@@ -958,8 +963,15 @@ InLobbyMenu::InLobbyMenu(LobbyMenu *menu, SokuLib::MenuConnect *parent, std::sha
 			if (this->_connection->isInit())
 				return;
 			this->_connection->connect();
-			std::this_thread::sleep_for(std::chrono::seconds(lobbyJoinInterval));
+			const auto retryAt = std::chrono::steady_clock::now() + std::chrono::seconds(lobbyJoinInterval);
+			while (std::chrono::steady_clock::now() < retryAt) {
+				if (this->_disconnected || !this->_connection->isConnected() || this->_connection->isInit())
+					return;
+				std::this_thread::sleep_for(std::chrono::milliseconds(50));
+			}
 		}
+		if (this->_disconnected || !this->_connection->isConnected() || this->_connection->isInit())
+			return;
 		playSound(38);
 		this->_wasConnected = true;
 		MessageBoxW(SokuLib::window, L"Failed to join lobby: Connection timed out.", L"Timed out", MB_ICONERROR);
@@ -973,7 +985,8 @@ InLobbyMenu::InLobbyMenu(LobbyMenu *menu, SokuLib::MenuConnect *parent, std::sha
 			if (!*(char *)0x0089FFDC)
 				return;
 			this->_connection->meMutex.lock();
-			if (SokuLib::sceneId != SokuLib::SCENE_TITLE && this->_connection->getMe()->battleStatus == Lobbies::BATTLE_STATUS_WAITING) {
+			if (SokuLib::sceneId != SokuLib::SCENE_TITLE && this->_connection->isInit() &&
+				this->_connection->getMe() && this->_connection->getMe()->battleStatus == Lobbies::BATTLE_STATUS_WAITING) {
 				Lobbies::PacketBattleStatusUpdate packet{0, Lobbies::BATTLE_STATUS_PLAYING};
 
 				this->_connection->send(&packet, sizeof(packet));
@@ -1016,10 +1029,7 @@ InLobbyMenu::~InLobbyMenu()
 	if (this->immCtx)
 		ImmReleaseContext(SokuLib::window, this->immCtx);
 	this->_unhook();
-	if (!this->_disconnected) {
-		this->_connection->onDisconnect = nullptr;
-		this->_connection->disconnect();
-	}
+	this->_connection->disconnect();
 	this->_menu->setActive();
 	if (!this->_music.empty())
 		SokuLib::playBGM("data/bgm/op2.ogg");
@@ -1031,8 +1041,279 @@ InLobbyMenu::~InLobbyMenu()
 		this->_messageBoxThread.join();
 }
 
+bool InLobbyMenu::_canUseCpuArcade() const
+{
+	// Caller holds meMutex. A CPU game has no host or relay and no remote
+	// arcade membership. Keep the normal idle position heartbeat running.
+	auto *me = this->_connection->getMe();
+	return !this->_disconnected && this->_connection->isConnected() &&
+		this->_connection->isInit() && me && this->_cpuLabelReady &&
+		CpuArcade::inRange(this->_background, this->_currentPlatform, me->pos.x, me->pos.y) &&
+		me->battleStatus == Lobbies::BATTLE_STATUS_IDLE &&
+		!this->_currentMachine && !this->_currentElevator && !this->_hostlist &&
+		!this->_relayBridge.isActive() && this->_parent->choice == 0 &&
+		!this->_editingText && !this->_quickMessageMenuOpen && !this->_emotePickerOpen &&
+		!this->_lobbyExitRequested && SokuLib::sceneId == SokuLib::SCENE_TITLE &&
+		SokuLib::newSceneId == SokuLib::SCENE_TITLE;
+}
+
+int InLobbyMenu::dispatchCpuArcade(int original)
+{
+	if (!this->_cpuArcade.pending())
+		return original;
+
+	bool ready;
+	{
+		std::lock_guard<std::mutex> lock(this->_connection->meMutex);
+		ready = !SokuLib::menuManager.empty() &&
+			SokuLib::menuManager.back() == this && this->_canUseCpuArcade();
+	}
+	// Do not call into the scene manager while holding the network mutex.
+	this->_arcadeP2.clear();
+	return this->_cpuArcade.dispatch(original, ready);
+}
+
+bool InLobbyMenu::_allowArcadeP2()
+{
+	// A suspended title stack can still contain this exact lobby menu.
+	// Any other top menu (especially pause) owns its own controls.
+	return this->_cpuArcade.inLocalBattle() && !this->_disconnected &&
+		!this->_relayBridge.isActive() && !this->isInputing() &&
+		(SokuLib::menuManager.empty() || SokuLib::menuManager.back() == this) &&
+		GetForegroundWindow() == SokuLib::window;
+}
+
+void InLobbyMenu::sampleArcadeP2(const SokuLib::BattleManager &battle, unsigned frame)
+{
+	if (this->_cpuArcade.localP2())
+		this->_arcadeP2.sample(battle, frame, this->_allowArcadeP2(), this->_cpuArcade.lunatic());
+}
+
+void InLobbyMenu::applyArcadeP2(SokuLib::KeymapManager &map, bool suppressed)
+{
+	if (this->_cpuArcade.localP2())
+		this->_arcadeP2.apply(map, !suppressed && this->_allowArcadeP2());
+}
+
+// Keep one complete report next to the mod. A failed write or replacement
+// leaves the previous report available to copy.
+static bool saveLocalAIReport(const std::array<std::string, 4> &lines, const ArcadeTrace *trace = nullptr) noexcept
+{
+	try {
+		const auto folder = std::filesystem::path(profileFolderPath);
+		if (folder.empty())
+			return false;
+		const std::string name = trace ? "LocalAI-events" : "LocalAI-latest";
+		const auto latest = folder / (name + ".txt");
+		const auto temp = folder / (name + "." + std::to_string(GetCurrentProcessId()) + ".tmp");
+		std::ofstream out(temp, std::ios::binary | std::ios::trunc);
+		if (!out)
+			return false;
+		for (const auto &line : lines)
+			out << line << '\n';
+		if (trace) trace->write(out);
+		out.close();
+		std::error_code error;
+		if (out) {
+			std::filesystem::rename(temp, latest, error);
+			if (!error)
+				return true;
+		}
+		std::filesystem::remove(temp, error);
+	} catch (...) {
+		// File system errors must never interrupt the return to the lobby.
+	}
+	return false;
+}
+
+void InLobbyMenu::resumeCpuArcade()
+{
+	const bool wasP2 = this->_cpuArcade.localP2();
+	const bool lunatic = this->_cpuArcade.lunatic();
+	if (!this->_cpuArcade.resume())
+		return;
+	const auto report = this->_arcadeP2.report();
+	this->_arcadeP2.leaveBattle();
+
+	// Match the lobby's normal menu resume code, but do not leave a network
+	// cabinet: no GAME_REQUEST or ARCADE_ENGAGE occurred for this match.
+	SokuLib::menuMode = 0x16;
+	this->_cpuReturning = true;
+	this->onInputFocusLost(); // discard hotkeys accumulated during native play
+	this->_lobbyExitRequested = false;
+	this->_nextArcadeActionAt = std::chrono::steady_clock::now() + std::chrono::seconds(1);
+	if (!this->_disconnected && this->_connection->isInit() && this->_connection->isConnected())
+		SokuLib::playBGM(this->_music.c_str());
+	// Local diagnostics on return. Do no I/O in the input callback.
+	if (wasP2 && report.samples) {
+		const auto pending = report.bound - report.applied - report.replaced - report.suspended;
+		const std::array<std::string, 4> lines = {
+			"Local AI | samples " + std::to_string(report.samples) +
+			" | live " + std::to_string(report.playable) +
+			" | maps " + std::to_string(report.bound) +
+			" | inputs " + std::to_string(report.applied) +
+			" | attack " + std::to_string(report.attackFrames) +
+			" | guard " + std::to_string(report.guardFrames) +
+			" | state mask " + std::to_string(report.states),
+			std::string("Combat | P2 ") + ArcadeCombat::name(report.fighter) +
+			" | P1 HP lost " + std::to_string(report.p1Loss) +
+			" | P2 HP lost " + std::to_string(report.p2Loss) +
+			" | best combo " + std::to_string(report.bestCombo) +
+			" | skills " + std::to_string(report.specials) +
+			" | spells " + std::to_string(report.spells),
+			"Defense | hurt starts " + std::to_string(report.hurtStarts) +
+			" | from attack " + std::to_string(report.afterAttack) +
+			" | from dash " + std::to_string(report.afterDash) +
+			" | from block " + std::to_string(report.afterBlock),
+			std::string("AI 3E | ") + (lunatic ? "Lunatic" : "Hard") +
+			" | rising inputs " + std::to_string(report.risingInputs) +
+			" | replaced " + std::to_string(report.replaced) +
+			" | suspended " + std::to_string(report.suspended) +
+			" | pending " + std::to_string(pending) +
+			" | P1 " + ArcadeCombat::name(report.opponent) +
+			(report.mixedMatchups ? " | mixed matchups (last pair shown)" : "")
+		};
+		// Do not overwrite the last fight on a cancelled or unbound visit.
+		const bool saveFailed = report.bound && !saveLocalAIReport(lines);
+		const bool traceFailed = report.bound && !saveLocalAIReport(lines, &this->_arcadeP2.trace());
+		if (!this->_disconnected) {
+			for (const auto &line : lines)
+				this->_addMessageToList(0x62DAFF, 0, line);
+			if (saveFailed)
+				this->_addMessageToList(0xFF8888, 0, "Local AI | Could not save LocalAI-latest.txt in the mod folder.");
+			if (traceFailed)
+				this->_addMessageToList(0xFF8888, 0, "Local AI | Could not save LocalAI-events.txt. Check the mod folder.");
+		}
+	}
+	this->_arcadeP2.clear();
+}
+
+void InLobbyMenu::_initCpuArcade()
+{
+	if (lobbyData->arcades.skins.size() < 2)
+		return;
+	// Measure each column once using the active lobby font.
+	auto &sign = this->_cpuSign;
+	auto load = [&](SokuLib::DrawUtils::Sprite &sprite, const wchar_t *text, int &columnWidth) {
+		int textureId = 0;
+		SokuLib::Vector2i size{};
+		if (!createTextTexture(textureId, text, this->_textBubbleFont, {128, 32}, &size, true))
+			return false;
+		sprite.texture.setHandle(textureId, {128, 32});
+		sprite.rect = {0, 0, size.x, size.y};
+		sprite.setSize(size.to<unsigned>());
+		columnWidth = (std::max)(columnWidth, size.x);
+		sign.lineHeight = (std::max)(sign.lineHeight, size.y);
+		return true;
+	};
+	const wchar_t *keys[] = {L"[A]", L"[C]", L"[D+C]"};
+	const wchar_t *levels[] = {L"Easy", L"Hard", L"Lunatic"};
+	for (int i = 0; i < CpuSign::count; ++i) {
+		auto &row = sign.rows[i];
+		if (!load(row.key, keys[i], sign.keyWidth) || !load(row.level, levels[i], sign.levelWidth))
+			return;
+		row.key.tint = SokuLib::Color{0x79, 0xE4, 0xFF, 0xFF};
+	}
+	this->_cpuLabelReady = true;
+}
+
+void InLobbyMenu::CpuSign::place(int center, int top, int floorY)
+{
+	// Use screen pixels for the text even during elevator zoom.
+	const int width = keyWidth + columnGap + levelWidth + 2 * padX;
+	const int height = count * lineHeight + (count - 1) * rowGap + 2 * padY;
+	const int x = std::clamp(center - width / 2, 3, 637 - width);
+	const int y = top - height - 6;
+	bounds = SokuLib::DrawUtils::TextureRect{x, y >= 3 ? y : (std::min)(floorY + 6, 477 - height), width, height};
+}
+
+void InLobbyMenu::CpuSign::draw()
+{
+	if (!bounds)
+		return;
+	const auto &box = *bounds;
+	SokuLib::DrawUtils::RectangleShape sign;
+	sign.setBorderColor(SokuLib::Color{0x62, 0xDA, 0xFF, 0xFF});
+	sign.setFillColor(SokuLib::Color{0x08, 0x19, 0x33, 0xF8});
+	sign.setPosition({box.left, box.top});
+	sign.setSize({static_cast<unsigned>(box.width), static_cast<unsigned>(box.height)});
+	sign.draw();
+	int y = box.top + padY;
+	for (auto &row : rows) {
+		row.key.setPosition({box.left + padX + (keyWidth - row.key.rect.width) / 2, y});
+		row.level.setPosition({box.left + padX + keyWidth + columnGap, y});
+		row.key.draw();
+		row.level.draw();
+		y += lineHeight + rowGap;
+	}
+}
+
+float InLobbyMenu::CpuSign::above(float x, float y, float width, float height) const
+{
+	if (!bounds || x + width <= bounds->left || x >= bounds->left + bounds->width ||
+	    y + height <= bounds->top || y >= bounds->top + bounds->height)
+		return y;
+	return bounds->top - height - 3;
+}
+
+int InLobbyMenu::CpuSign::bubbleY(int x, int y, int width, int height) const
+{
+	const int adjusted = static_cast<int>(above(x, y, width, height));
+	if (bounds && adjusted < 2)
+		return bounds->top + bounds->height + 3;
+	return adjusted;
+}
+
+void InLobbyMenu::_renderCpuArcade()
+{
+	if (!this->_cpuLabelReady || this->_background != 0)
+		return;
+
+	// Reuse the mod's regular machine sheet without changing network machines.
+	auto &sprite = lobbyData->arcades.skins[1].sprite;
+	auto size = sprite.getSize();
+	int center = static_cast<int>(this->_translate.x + CpuArcade::x * this->_zoom);
+	int floorY = static_cast<int>(this->_translate.y + CpuArcade::y * this->_zoom);
+	auto scaled = (size * this->_zoom).to<unsigned>();
+	int left = center - static_cast<int>(scaled.x) / 2;
+	int top = floorY - static_cast<int>(scaled.y);
+	if (!isRectVisible(left, top, scaled.x, scaled.y, 32))
+		return;
+
+	auto originalPos = sprite.getPosition();
+	auto originalTint = sprite.tint;
+	auto originalFrame = sprite.rect.left;
+	sprite.rect.left = 0;
+	sprite.tint = SokuLib::Color{0x78, 0xE0, 0xFF, 0xFF};
+	sprite.setSize(scaled);
+	sprite.setPosition({left, top});
+	sprite.draw();
+	sprite.setPosition(originalPos);
+	sprite.setSize(size);
+	sprite.tint = originalTint;
+	sprite.rect.left = originalFrame;
+
+	// Give the screen the same artwork as the mod's ready cabinets.
+	auto &screen = lobbyData->arcades.select.sprite;
+	auto screenPos = screen.getPosition();
+	auto screenSize = screen.getSize();
+	auto offset = lobbyData->arcades.skins[1].animationOffsets;
+	screen.setPosition({left + static_cast<int>(offset.x * this->_zoom),
+			    top + static_cast<int>(offset.y * this->_zoom)});
+	screen.setSize((screenSize * this->_zoom).to<unsigned>());
+	screen.draw();
+	screen.setSize(screenSize);
+	screen.setPosition(screenPos);
+
+	// Draw the cabinet here, then its controls above the doors and wall.
+	if (isRectVisible(left, top, scaled.x, scaled.y))
+		this->_cpuSign.place(center, top, floorY);
+}
+
 void InLobbyMenu::_()
 {
+	if (this->_cpuArcade.busy() || this->_cpuReturning)
+		return;
 	*(int *)0x882a94 = 0x16;
 	if (this->_disconnected || !this->_connection->isInit() || !this->_connection->isConnected())
 		return;
@@ -1058,6 +1339,15 @@ void InLobbyMenu::_()
 
 int InLobbyMenu::onProcess()
 {
+	if (this->_cpuArcade.busy())
+		return true;
+	if (this->_cpuReturning) {
+		this->_cpuReturning = false;
+		if (this->_disconnected || !this->_connection->isConnected() || !this->_connection->isInit())
+			return false;
+		// Do not forward the cancel/confirm that closed the native scene.
+		return true;
+	}
 	this->_retiredHostlists.erase(std::remove_if(
 		this->_retiredHostlists.begin(),
 		this->_retiredHostlists.end(),
@@ -1297,10 +1587,28 @@ int InLobbyMenu::onProcess()
 				break;
 			}
 		} else if (!this->_currentMachine && !this->_editingText) {
+			// A has priority. At the local cabinet, C selects Hard and
+			// holding dash while pressing C selects Lunatic for this visit.
+			const bool confirm = SokuLib::inputMgrs.input.a == 1;
+			const bool localP2 = !confirm && SokuLib::inputMgrs.input.c == 1 && this->_canUseCpuArcade();
 			if (
-				SokuLib::inputMgrs.input.a == 1 &&
+				(confirm || localP2) &&
 				std::chrono::steady_clock::now() >= this->_nextArcadeActionAt
 			) {
+				using Opponent = CpuArcade::Opponent;
+				const auto opponent = !localP2 ? Opponent::Easy :
+					(SokuLib::inputMgrs.input.d > 0 ? Opponent::Lunatic : Opponent::Hard);
+				if (this->_cpuArcade.request(this->_canUseCpuArcade(), opponent)) {
+					// The server expects a machine ID for all non-idle statuses.
+					// Stop walking, but stay idle and connected at the local cabinet.
+					me->dir &= 0x10;
+					Lobbies::PacketPosition pos{0, me->pos.x, me->pos.y, me->dir, me->battleStatus};
+					this->_connection->send(&pos, sizeof(pos));
+					playSound(0x28);
+					return true;
+				}
+				if (!confirm)
+					return true;
 				for (auto &machine : this->_machines) {
 					if (me->pos.x < machine.pos.x - machine.skin.sprite.getSize().x / 2)
 						continue;
@@ -1564,7 +1872,7 @@ int InLobbyMenu::onProcess()
 
 int InLobbyMenu::onRender()
 {
-	if (this->_disconnected)
+	if (this->_disconnected || this->_cpuArcade.away())
 		return 0;
 	try {
 		if (!this->_connection->isInit() && !this->_wasConnected) {
@@ -1609,6 +1917,7 @@ int InLobbyMenu::onRender()
 			this->_translate.y = 0;
 		if (this->_translate.y < 480 - bg.size.y * this->_zoom)
 			this->_translate.y = 480 - bg.size.y * this->_zoom;
+		this->_cpuSign.bounds.reset();
 		for (auto &layer : bg.layers) {
 			if (layer.type == LobbyData::LAYERTYPE_IMAGE) {
 				SokuLib::Vector2i tsize = {
@@ -1702,6 +2011,7 @@ int InLobbyMenu::onRender()
 
 				machine.mutex.unlock();
 			}
+			this->_renderCpuArcade();
 			for (auto &elevator : this->_elevators) {
 				if (elevator.links.hidden)
 					continue;
@@ -2010,6 +2320,8 @@ int InLobbyMenu::onRender()
 			}
 		}
 
+		this->_cpuSign.draw();
+
 		struct NamePlacement {
 			float minX;
 			float maxX;
@@ -2043,6 +2355,8 @@ int InLobbyMenu::onRender()
 
 			do {
 				conflict = false;
+				// Recheck after each name collision in a crowded lobby.
+				posY = this->_cpuSign.above(minPos, posY, maxPos - minPos, name.getSize().y);
 				auto row = static_cast<int>(std::floor(posY / 20.f));
 				for (
 					int nearbyRow = max(firstNameRow, row - 1);
@@ -2112,7 +2426,12 @@ void InLobbyMenu::_cancelActiveHostState()
 
 void InLobbyMenu::_unhook()
 {
+	// The browser can outlive this room menu. Detach every callback
+	// capturing it, even when Escape has already sent PLAYER_LEAVE.
+	this->_disconnected = true;
 	std::lock_guard<std::mutex> functionMutexGuard(this->_connection->functionMutex);
+	this->_connection->onDisconnect = this->onDisconnect;
+	this->_connection->onRelayAllocate = this->onRelayAllocate;
 	this->_connection->onConnectRequest = this->onConnectRequest;
 	this->_connection->onError = this->onError;
 	this->_connection->onImpMsg = this->onImpMsg;
@@ -2307,6 +2626,7 @@ void InLobbyMenu::_renderEmoteBubbles(const std::unordered_map<uint32_t, const P
 		int y = static_cast<int>(this->_translate.y + (player->pos.y - avatarHeight) * this->_zoom - 54 - floatOffset);
 		x = std::clamp(x, 2, 592);
 		y = std::clamp(y, 2, 426);
+		y = this->_cpuSign.bubbleY(x, y, 46, 52);
 
 		SokuLib::DrawUtils::RectangleShape frame;
 		SokuLib::DrawUtils::RectangleShape tail;
@@ -2479,6 +2799,7 @@ void InLobbyMenu::_renderTextBubbles(const std::unordered_map<uint32_t, const Pl
 		int y = static_cast<int>(this->_translate.y + (player->pos.y - avatarHeight) * this->_zoom - bubbleHeight - 8);
 		x = std::clamp(x, 2, 638 - bubbleWidth);
 		y = std::clamp(y, 2, 471 - bubbleHeight);
+		y = this->_cpuSign.bubbleY(x, y, bubbleWidth, bubbleHeight + 6);
 
 		SokuLib::DrawUtils::RectangleShape frame;
 		SokuLib::DrawUtils::RectangleShape tail;
@@ -4879,6 +5200,11 @@ void InLobbyMenu::_consumeEscape(const HotkeyEvent &event)
 void InLobbyMenu::onWindowKeyEvent(unsigned key, bool pressed, bool repeated)
 {
 	if (key != VK_ESCAPE && key != VK_F1 && key != VK_F2)
+		return;
+	// F1/F2 during offline scenes must not open a lobby popup on return.
+	if (key != VK_ESCAPE &&
+		(SokuLib::sceneId == SokuLib::SCENE_SELECT || SokuLib::sceneId == SokuLib::SCENE_LOADING ||
+		 SokuLib::sceneId == SokuLib::SCENE_BATTLE))
 		return;
 	std::lock_guard<std::mutex> lock(this->keyTimersMutex);
 	if (key == VK_ESCAPE) {
