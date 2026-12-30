@@ -30,9 +30,11 @@ void routeTests()
 		m.battle.matchState=2; m.battle.currentRound=0; m.frame=0;
 		m.left.input=m.right.input=physical={};
 	};
+	path activeDir;
 	auto start=[&](const std::string &id,const char *kind,const std::string &recipe="", const char *title="R 1 1 1 1 1",const char *levels="LH"){
 		mode(SCENE_TITLE);reset();
 		path d=path("Duels")/id;create_directories(d);
+		activeDir=d;
 		std::ofstream(d/"request.txt")<<"SOKU-DUEL-3J2-"<<kind<<" "<<levels<<"\n";
 		if (!recipe.empty()) {
 			std::ofstream(d/"route.txt")<<recipe;
@@ -59,9 +61,14 @@ void routeTests()
 			sampleDuel(m.battle,++m.frame);
 			poll();run.scene(false);
 		}
+		// At 1-0 the duel is still active. At 2-0 the files must exist
+		// when the hook consumes the close request, before any victory menu.
+		assert(!run.duel().done() && !run.closeRequested() && !exists(activeDir/"result.json"));
 		m.battle.matchState=5;m.p1.score=2;
 		sampleDuel(m.battle,++m.frame);run.scene(false);
 		assert(run.duel().clean() && (run.route().usable()==reusable) && run.duel().stats().paired==80);
+		for (auto name : {"left.txt","right.txt","result.json"})
+			assert(file_size(activeDir/name)>0);
 		assert(run.closeRequested()==batch && !run.closeRequested());
 	};
 	start("3200000000000000","AUTO","14 1 0 0 5 1 129");

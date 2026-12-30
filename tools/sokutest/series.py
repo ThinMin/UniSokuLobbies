@@ -404,6 +404,11 @@ def collect(folder, out, kind, spec=None):
                 print('Title diagnostics |',probe)
         else:
             print(f'Validated automatic selection | {folder.name}')
+    if kind == BATCH:
+        if info['outcome'] == 'finished':
+            print('Batch | Final score verified and archived. The game can close before the victory screen.', flush=True)
+        else:
+            print(f"Batch | Inconclusive ({info['outcome']}). No winner recorded.", flush=True)
     return info['outcome']
 
 

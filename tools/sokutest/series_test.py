@@ -165,7 +165,9 @@ def check_three_starts(tmp, out, original, batch):
             s.save(raw/'build.json',dict(sha256=dict(test='fixture')))
             (raw/'source.txt').write_text(pilot+'\n' if kind==s.BATCH else '0'*16+'\n')
             spec = s.source(out,pilot,s.AUTO) if kind==s.BATCH else None
-            assert s.collect(raw,out,kind,spec)=='finished'
+            with contextlib.redirect_stdout(io.StringIO()) as lines:
+                assert s.collect(raw,out,kind,spec)=='finished'
+            assert ('Batch | Final score verified and archived' in lines.getvalue()) == (kind==s.BATCH)
     specs = {run:s.source(out,run,s.AUTO) for run in sources}
     opts = ['--out',str(out),'--dry-run']
     assert s.main(['--three',*sources,*opts])==0
@@ -489,7 +491,10 @@ def check_series(tmp):
             stopped = dict(result,reason=reason,status='aborted',winner='none',clean_delivery=False,
                            terminal_score=False,p1=dict(result['p1'],score=0))
             s.save(folder/'result.json',stopped)
-            assert s.classify(folder,s.BATCH)['outcome'] == reason
+            with contextlib.redirect_stdout(io.StringIO()) as lines:
+                assert s.collect(folder,out,s.BATCH)==reason
+            assert f'Batch | Inconclusive ({reason}). No winner recorded.' in lines.getvalue()
+            assert 'Final score verified' not in lines.getvalue()
             s.save(folder/'result.json',dict(stopped,winner='P1'))
             reject(lambda:s.classify(folder,s.BATCH))
 
