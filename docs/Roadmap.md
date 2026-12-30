@@ -1,6 +1,6 @@
 # Development roadmap
 
-Updated 2026-12-29 · [Project brief](ProjectBrief.md) · [Current state](CurrentState.md) · [Known issues](KnownIssues.md)
+Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](CurrentState.md) · [Known issues](KnownIssues.md)
 
 The goal is a challenging, fair Lunatic opponent across the roster. The immediate priority is repeatable testing. Keep the 3G.3 combat controller fixed during runner validation.
 
@@ -12,7 +12,7 @@ The goal is a challenging, fair Lunatic opponent across the roster. The immediat
 | Stage 2 · CPU cabinet | Native CPU play demonstrated |
 | Stages 3E–3G.3 · Difficulty and diagnostics | Custom local opponents and event reporting available on experimental |
 | Stage 3J.1 · Offline duels | Individual fight and stall handling demonstrated in development |
-| Stage 3J.2 · Automatic launch | Supervised capture passed. Automatic VS Player crashed in 3J.2g. The 3J.2h change awaits Wine verification. |
+| Stage 3J.2 · Automatic launch | 3J.2h completed one unattended Wine fight. Repeated starts and queue recovery await live verification. |
 
 ## Automatic startup
 
@@ -23,11 +23,12 @@ Use these checks for Stage 3J.2 before expanding the schedule.
 - [x] Confirm that 3J.2e rejects every live title poll on input identity. All 641 were unmatched. The other rejection counters stayed at zero.
 - [x] Observe the actual title sequence under Wine. 3J.2f recorded five agreeing presses in the diagnostics but accepted zero steps.
 - [x] Capture the title under Wine with 3J.2g. The assisted pilot learned 5/5 presses including activation and produced a validated assisted ID.
-- [x] Verify in a synthetic model that 3J.2h stops on a missing menu edge. Verify the actual transition separately on Wine.
-- [ ] [Capture a fresh 3J.2h title](../tools/sokutest/3J2.md#learn-the-title-with-an-existing-observation) with the controller slot and the same 36 selections.
-- [ ] [Replay the new assisted ID](../tools/sokutest/3J2.md#replay-one-verified-selection) with the same DLL. Require `replay=true`, matching controller and SDK presses, the native selection exit, verified target and a fresh result record.
-- [ ] Complete consecutive starts for an original pairing, swapped seats and a mirror. Confirm fresh counters and multiple natural finishes. Use Tenshi Lunatic versus Marisa Hard, then swap seats and finally use Tenshi Lunatic versus Tenshi Hard. Keep decks 0/0 and stage 5.
-- [ ] Interrupt and resume ten requests in order, cycling the three pairings three times and ending with the original. Reconcile every request exactly once and track retries separately.
+- [x] Verify in a synthetic model that 3J.2h stops on a missing menu edge.
+- [x] Capture a fresh 3J.2h title under Wine. The assisted pilot learned 5/5 presses and verified all 36 selections.
+- [x] Replay the assisted ID from launch. The first hands-off Wine run entered VS Player, verified the target, delivered 4,270 paired inputs and finished 2–0.
+- [x] Exercise `--three` and `--test-resume` with synthetic archives, including an interruption after the fifth archive and a second resume with no extra launches.
+- [ ] [Complete three consecutive starts](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests) under Wine for the original pairing, swapped seats and a mirror. Confirm fresh counters and multiple natural finishes. Use Tenshi Lunatic versus Marisa Hard, then swap seats and finally use Tenshi Lunatic versus Tenshi Hard. Keep decks 0/0 and stage 5.
+- [ ] Interrupt and resume ten requests under Wine, cycling the three pairings three times and ending with the original. Reconcile every request exactly once and track retries separately.
 - [ ] Stop on focus loss, an unexpected menu or a selection mismatch. Keep stalls and timeouts separate from wins.
 - [ ] Verify ordinary local play, cabinet controls, online play and replays after the runner changes.
 

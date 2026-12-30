@@ -11,7 +11,7 @@ UniSokuLobbies adds a relay to SokuLobbies so players can connect when their net
 | [master](https://github.com/ThinMin/UniSokuLobbies/tree/master) | Directory, room and relay changes without the custom AI commits |
 | [experimental](https://github.com/ThinMin/UniSokuLobbies/tree/experimental) | The same networking base plus the CPU cabinet, combat controller, offline match hooks and these documents |
 
-Use the [Win32 build instructions](CurrentState.md#build-the-client) for a clean checkout. The client-only option skips the server SFML dependency. The [offline guide](../tools/sokutest/3J2.md) covers Stage 3J.2h title capture and queue recovery. The 3J.2g assisted title passed under Wine, then unattended confirmation crashed at VS Player. The controller change needs a [fresh supervised capture](../tools/sokutest/3J2.md#learn-the-title-with-an-existing-observation) before replay.
+Use the [Win32 build instructions](CurrentState.md#build-the-client) for a clean checkout. The client-only option skips the server SFML dependency. The 3J.2h offline runner completed its first hands-off Wine match. Keep that DLL when adding the [three-start and recovery tests](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests). The launcher changes require only a pull of experimental.
 
 ## How the components fit together
 

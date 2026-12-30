@@ -1,8 +1,8 @@
 # Current state
 
-Updated 2026-12-29 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
+Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
-**Next Wine test** — Rebuild 3J.2h and [learn the title again](../tools/sokutest/3J2.md#learn-the-title-with-an-existing-observation) using the original observation. Automated confirmation crashed in 3J.2g. Its assisted archive lacks the controller slot required for replay.
+**Next Wine test** — Keep the working 3J.2h DLL. [Record Marisa Hard versus Tenshi Lunatic, then the Tenshi mirror](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests). The original pairing passed its first hands-off replay. A queue needs three independently validated automatic IDs.
 
 ## Implemented on experimental
 
@@ -15,6 +15,7 @@ Updated 2026-12-29 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) 
 | [4e167ba](https://github.com/ThinMin/UniSokuLobbies/commit/4e167ba4f089d6de426889cf421dba9fe6056508) | 3J.2f samples the SDK menu buffer before the native handler. It checks each input against the game’s response and releases each replay pulse on return. |
 | [e299bd7](https://github.com/ThinMin/UniSokuLobbies/commit/e299bd77cebc9f2a40ff63ea70c538afb2735bcb) | 3J.2g records the opening A when needed, validates each state-2 input against both sources and checks that the final A enters offline VS Player. |
 | [654284b](https://github.com/ThinMin/UniSokuLobbies/commit/654284bc2f2c7053e14cd2a194c8dfc7186a234e) | 3J.2h sends source 7 presses through the recorded controller, verifies delivery at the SDK menu and saves a checkpoint before the native call. |
+| [3e1c4ff](https://github.com/ThinMin/UniSokuLobbies/commit/3e1c4ff2a637d2daed666dd67f2ba812d2749064) | The Python launcher checks the three fixed matchups and schedules a ten-request recovery test. The 3J.2h DLL and combat code are unchanged. |
 
 The 3G.3 controller and the stable networking branch remain unchanged. Documentation commits may advance the branch beyond the tested code.
 
@@ -23,6 +24,7 @@ The 3G.3 controller and the stable networking branch remain unchanged. Documenta
 - [BUILD-02](KnownIssues.md#build-02) is resolved. The [clean Windows build](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52618618685) compiled and linked the x86 Release DLL with the pinned submodules.
 - [3J.2h checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52668227787) passed on Windows and Linux. The x86 Release DLL carries `SOKU-3J2H-TITLE`. The synthetic model propagated each controller press to the menu and exercised four- and five-press starts. Dropping the last A at position 3 stopped the route with four steps and no selection input. The tests also cover a changed device, conflicting keys, a second poll, lost focus, a changed flag and an ignored confirm.
 - The 32-bit SDK field offsets passed. All 800 reference cases matched 3G.3 across 400 ordered pairs, two difficulties and 1,500 samples per case. Synthetic titles, ownership changes, focus loss, incorrect selections, stalls, interrupted queues and conflicting archives are exercised without the game.
+- [Launcher checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52723395728) passed on Linux and Windows. A synthetic test used C++ fixture archives for all three pairings. It rejected assisted IDs, wrong seats, difficulties, decks, stage, conflicting archives and an altered recovery order. The watcher left request five running after its archive was available. Resume reconciled that ID once and completed all ten requests in ten launches. A second resume started no games. These checks model the game and process exit.
 
 ## Wine evidence
 
@@ -38,7 +40,14 @@ The 3J.2d title probe recorded 520 polls, zero bound inputs, zero steps and `rep
 
 **3J.2g unattended attempt failed.** The runner reached VS Player. The game crashed in the native title handler before any selection taps. The checkpoint shows four accepted presses, position 3 and state 2. No fight or score was recorded. See [RUN-01](KnownIssues.md#run-01).
 
-**3J.2h has no Wine result yet.** Verify a fresh supervised capture, then a separate automatic start on that exact build. Three consecutive starts, the interrupted ten-request queue, ordinary play regression and 1× simulation parity remain open.
+**3J.2h Wine results.** The player reported both runs from the same client. The assisted start captured 5/5 title steps. The next start replayed all five, entered offline VS Player and reached a terminal score without manual input. Both used Tenshi Lunatic on P1, Marisa Hard on P2, deck slots 0/0 and Bhava-Agra (stage 5).
+
+| Start | Title replay | Bound / polls | Selection taps | Paired inputs | Time from first play | Live ticks/s | Score |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Assisted | No | 984/985 | 36 | 5,135 | 92.09 s | 59.89 | P1 2–0 |
+| Automatic | Yes | 122/123 | 36 | 4,270 | 78.12 s | 59.94 | P1 2–0 |
+
+Both reports show a verified `[14,1,0,0,5]` target, complete traces, and zero partial, blocked, frame-gap or invalid-map counts. Within each run the selection and first playable seeds matched. The two runs used different seeds. These results establish one fully automatic start, leaving repeated starts, queue recovery and deterministic replay to test separately.
 
 ## Build the client
 
