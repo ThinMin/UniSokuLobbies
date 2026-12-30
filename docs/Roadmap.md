@@ -12,7 +12,7 @@ The goal is a challenging, fair Lunatic opponent across the roster. The immediat
 | Stage 2 · CPU cabinet | Native CPU play demonstrated |
 | Stages 3E–3G.3 · Difficulty and diagnostics | Custom local opponents and event reporting available on experimental |
 | Stage 3J.1 · Offline duels | Individual fight and stall handling demonstrated in development |
-| Stage 3J.2 · Automatic launch | Both seat orders passed standalone 3J.2h Wine runs. Assisted mirror title and selection passed. Hands-off mirror replay, consecutive launches and recovery await live verification. |
+| Stage 3J.2 · Automatic launch | All three 3J.2h standalone replays passed on Wine. Consecutive starts, automatic exits and recovery await live verification. |
 
 ## Automatic startup
 
@@ -34,7 +34,7 @@ Use these checks for Stage 3J.2 before expanding the schedule.
 - [x] Verify all 39 recovered mirror selection taps under Wine. The assisted run finished 2–0 with 5,307 paired inputs.
 - [x] Test retry advice with synthetic title detours and mismatched plans.
 - [x] Capture a valid mirror title under Wine. The assisted retry passed 5/5, delivered all 39 taps and finished 1–2 with 8,477 paired inputs.
-- [ ] Replay the mirror hands-off and retain its validated automatic ID.
+- [x] Replay the mirror hands-off on Wine. The validated automatic run passed 5/5 title steps and 39 selection taps, then finished 1–2 with 7,175 paired inputs.
 - [ ] [Complete three consecutive starts](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests) under Wine for the original pairing, swapped seats and a mirror. Confirm fresh counters and multiple natural finishes. Use Tenshi Lunatic versus Marisa Hard, then swap seats and finally use Tenshi Lunatic versus Tenshi Hard. Keep decks 0/0 and stage 5.
 - [ ] Interrupt and resume ten requests under Wine, cycling the three pairings three times and ending with the original. Reconcile every request exactly once and track retries separately.
 - [ ] Stop on focus loss, an unexpected menu or a selection mismatch. Keep stalls and timeouts separate from wins.

@@ -2,7 +2,7 @@
 
 Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
-**Next Wine test** — [Replay the accepted Tenshi mirror capture](../tools/sokutest/3J2.md#replay-one-verified-selection) with the same 3J.2h DLL. Use the new assisted ID alone. Leave the controls neutral from launch. Save the new automatic ID once the launcher validates it.
+**Next Wine test** — [Run three consecutive starts](../tools/sokutest/3J2.md#three-consecutive-starts) with the same 3J.2h DLL. Pass the automatic IDs in original, swapped, mirror order. Run the dry check first. Let each game close itself and keep the queue ID from the journal.
 
 ## Implemented on experimental
 
@@ -31,6 +31,7 @@ The 3G.3 controller and the stable networking branch remain unchanged. Documenta
 - The local synthetic suite passed with all 800 reference cases identical to 3G.3. In a separate Python test, a simulated Tenshi mirror with invented cursor states and timing recovered the exact 39-tap reference from 38 recorded taps and one repeat. Moving the repeat by one tick caused rejection. This check used no game or player archive.
 - [Title retry checks on GitHub](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52730484828) passed the Linux synthetic suite and Windows x86 client build and marker checks. The local normal and sanitizer suites passed with 800/800 reference cases unchanged. Synthetic tests confirmed that an extra Down followed by Up preserves the completed fight but prevents full replay and queue use. The retry command uses the original observation and includes `--expand-holds` only for a held direction. The launcher withheld the command for a changed plan or mistimed repeat. A separate offline test combined the reported title diagnostics with a synthetic 39-tap menu and fight archive. The launcher identified the extra Down at tick 473, printed the retry with both flags, rejected the invalid assisted ID and left the fixture files unchanged. The new message awaits live Wine verification.
 - A local dry run combined a synthetic 39-tap mirror selection with a valid assisted title and mirror result from the C++ fixtures. The launcher accepted `--auto` alone, rejected either observation flag and refused the assisted ID as a queue source. The fixtures stayed unchanged. All 800 combat comparisons still matched 3G.3. This check used no live archive.
+- The current launcher also completed a simulated three-request queue and a separate ten-request recovery test. Two resume calls reconciled the fifth attempt exactly once and added no duplicate launches. The test used synthetic game processes and real journal handling. It did not exercise Wine window closure.
 
 ## Wine evidence
 
@@ -71,7 +72,9 @@ Both reports show a verified `[14,1,0,0,5]` target, complete traces, and zero pa
 
 **First assisted title rejected.** Both the controller and SDK recorded seven presses. A activated the menu at tick 406. Down at 442, 454 and 462 reached VS Player. Another Down at 473 moved from 3 to 4. Up at 494 returned to 3 and A at 509 entered selection. The five required steps registered, but the extra directions set `invalid=true`. Source 7 bound 508/509 polls with zero unfocused, blocked, outside or unsafe polls. The manual title cannot seed an automatic run.
 
-**Assisted mirror retry passed.** The player’s Wine report shows 5/5 title steps and 598/599 bound polls. The launcher printed **Next full pilot**, confirming that it accepted the manual title (`title replay False`). All 39 selection taps passed and the runner verified `LH [14,14,0,0,5]`. P2 Tenshi Hard beat P1 Tenshi Lunatic 2–1. Both seats received 8,477 inputs. Both traces were complete, with zero partial deliveries, blocks, frame gaps or invalid maps. Only the original and swapped automatic runs qualify for the queue so far. The hands-off mirror, three consecutive starts and interrupted queue recovery still need live Wine verification.
+**Assisted mirror retry passed.** The player’s Wine report shows 5/5 title steps and 598/599 bound polls. The launcher printed **Next full pilot**, confirming that it accepted the manual title (`title replay False`). All 39 selection taps passed and the runner verified `LH [14,14,0,0,5]`. P2 Tenshi Hard beat P1 Tenshi Lunatic 2–1. Both seats received 8,477 inputs. Both traces were complete, with zero partial deliveries, blocks, frame gaps or invalid maps.
+
+**Automatic mirror replay on Wine.** The player reported `title replay True`, 5/5 steps, 122/123 bound polls and all 39 selection taps. The launcher verified `LH [14,14,0,0,5]` and printed **Validated automatic selection**. P2 Tenshi Hard beat P1 Tenshi Lunatic 2–1. Both seats received 7,175 inputs with complete traces and zero partial deliveries, blocks, frame gaps or invalid maps. All three pairings have now passed standalone automatic starts. Consecutive starts, automatic window closure and interrupted queue recovery still need live Wine verification.
 
 ## Build the client
 

@@ -16,7 +16,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 ## RUN-01
 
-**3J.2h passed one unattended start in each seat order. Repeatability remains open.** A previous forced transition crashed before character selection. The supervised 3J.2d start reached a natural finish via the game handler. Its title probe bound none of 520 polls. The old counter combined a pointer identity check with scene, focus and input checks, so the underlying cause remains uncertain.
+**3J.2h passed all three standalone starts. Consecutive starts remain open.** A previous forced transition crashed before character selection. The supervised 3J.2d start reached a natural finish via the game handler. Its title probe bound none of 520 polls. The old counter combined a pointer identity check with scene, focus and input checks, so the underlying cause remains uncertain.
 
 **3J.2e Wine finding.** All 641 polls missed the four known input identities. References were present, with one poll per title callback and no focus or safety rejections. The verified selection and terminal score remain usable as match evidence only.
 
@@ -38,7 +38,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **Assisted mirror title.** The fourth Down moved past VS Player at tick 473. Up at 494 returned to VS Player. The 5/5 counter measures required steps and excludes extra inputs. The seven matching controller and SDK inputs include this detour. No focus loss was recorded. This capture remains ineligible for replay.
 
-**Mirror title retry passed.** The launcher accepted the manual title with 5/5 steps, 598/599 bound polls and **Next full pilot**. The accepted capture can now [start one hands-off replay](../tools/sokutest/3J2.md#replay-one-verified-selection). Keep RUN-01 open through the consecutive-start test.
+**Mirror title retry passed.** The launcher accepted the manual title with 5/5 steps, 598/599 bound polls and **Next full pilot**. Automatic replay passed 5/5 with 122/123 bound polls, delivered 39 selection taps and reached a terminal score. The earlier crash did not recur. Keep RUN-01 open through the [three consecutive launches](../tools/sokutest/3J2.md#three-consecutive-starts) and verify automatic closure between games.
 
 ## RUN-02
 
@@ -46,7 +46,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **Swapped selection verified on Wine.** A held Right moved the second fighter cursor from 10 to 11, then from 11 to 12 exactly 35 callbacks later. The validator recovered a single repeat on the shared input map. The resulting plan has 33 recorded taps plus one Right, for 34 total. It adds no confirmations and leaves the observation unchanged. The assisted pilot and the fully automatic replay each delivered all 34 taps and verified `[1,14,0,0,5]`.
 
-**Mirror selection recovered under Wine.** The original observation retains `usable=false`. The launcher expanded one repeated direction and both assisted runs delivered all 39 taps, verified `[14,14,0,0,5]` and reached terminal scores. Title capture is tracked separately in [RUN-01](#run-01).
+**Mirror selection recovered under Wine.** The original observation retains `usable=false`. The launcher recovered one repeated direction. Both assisted runs and the automatic replay delivered all 39 taps, verified `[14,14,0,0,5]` and reached terminal scores. Title capture is tracked separately in [RUN-01](#run-01).
 
 ## AI-01
 
