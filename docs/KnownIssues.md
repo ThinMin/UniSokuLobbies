@@ -34,9 +34,11 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **A complete step counter can accompany an invalid path.** The title recorded 5/5 required steps and `invalid=true`. It saw 11 presses on both sources. After the opening A, six Down presses took the cursor from position 0 to 6. Three Up presses returned it to VS Player at 3 before the final A. That detour invalidates automatic title replay. The log also shows 61 polls outside the title context and zero unfocused polls. Use `--learn-title` for a fresh title capture. Preserve the selection and result.
 
-**Tenshi mirror observation.** The manual title reached 5/5 steps but was marked invalid. The report shows seven SDK input edges, 269/331 bound polls, 61 outside the title context and zero unfocused polls. The summary does not identify the extra inputs. Use `--learn-title` to capture the direct path to offline VS Player. Keep the verified fight and rematch evidence.
+**Tenshi mirror observation.** The manual title reached 5/5 steps but was marked invalid. The report shows seven SDK input edges, 269/331 bound polls, 61 outside the title context and zero unfocused polls. The summary does not identify the extra inputs. The verified fight and rematch remain valid evidence.
 
-**Assisted mirror title.** The fourth Down moved past VS Player at tick 473. Up at 494 returned to VS Player. The 5/5 counter measures required steps and excludes extra inputs. The seven matching controller and SDK inputs include this detour. No focus loss was recorded. [Retry the assisted title](../tools/sokutest/3J2.md#retry-an-assisted-title) from the original observation with `--expand-holds --learn-title`. A fresh **Next full pilot** is required before automatic replay.
+**Assisted mirror title.** The fourth Down moved past VS Player at tick 473. Up at 494 returned to VS Player. The 5/5 counter measures required steps and excludes extra inputs. The seven matching controller and SDK inputs include this detour. No focus loss was recorded. This capture remains ineligible for replay.
+
+**Mirror title retry passed.** The launcher accepted the manual title with 5/5 steps, 598/599 bound polls and **Next full pilot**. The accepted capture can now [start one hands-off replay](../tools/sokutest/3J2.md#replay-one-verified-selection). Keep RUN-01 open through the consecutive-start test.
 
 ## RUN-02
 
@@ -44,7 +46,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **Swapped selection verified on Wine.** A held Right moved the second fighter cursor from 10 to 11, then from 11 to 12 exactly 35 callbacks later. The validator recovered a single repeat on the shared input map. The resulting plan has 33 recorded taps plus one Right, for 34 total. It adds no confirmations and leaves the observation unchanged. The assisted pilot and the fully automatic replay each delivered all 34 taps and verified `[1,14,0,0,5]`.
 
-**Mirror selection recovered under Wine.** The original observation retains `usable=false`. The launcher expanded one repeated direction and the assisted run delivered all 39 taps, verified `[14,14,0,0,5]` and reached a terminal score. Title capture is tracked separately in [RUN-01](#run-01).
+**Mirror selection recovered under Wine.** The original observation retains `usable=false`. The launcher expanded one repeated direction and both assisted runs delivered all 39 taps, verified `[14,14,0,0,5]` and reached terminal scores. Title capture is tracked separately in [RUN-01](#run-01).
 
 ## AI-01
 
