@@ -5,7 +5,7 @@ Reviewed 2026-12-29 · [Project brief](ProjectBrief.md) · [Current state](Curre
 | Symptom | Start here |
 | --- | --- |
 | Missing include or test launcher on a fresh checkout | [BUILD-02](#build-02) |
-| Automatic start fails or records no title input | [RUN-01](#run-01) |
+| Automatic start crashes at VS Player or records no title input | [RUN-01](#run-01) |
 | Correct fighters appear but the recorded route cannot be replayed | [RUN-02](#run-02) |
 | Both players stay active but the fight stops progressing | [AI-01](#ai-01) |
 | Switching cabinets or leaving a room crashes the client | [LOB-01](#lob-01) |
@@ -24,7 +24,13 @@ Reviewed 2026-12-29 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **3J.2g Wine finding.** All five physical presses were accepted. Source 7 paired the direct SDK vertical-axis reference with a safe controller poll. The separate SDK flag mask stayed at 4 and the controller reported no unsafe inputs. The first callback establishes the reference, so 1,096 bound out of 1,097 is complete. The unmatched count describes pointer comparisons on the polled map. See [title evidence](../tools/sokutest/3J2.md#read-the-title-evidence).
 
-Use the assisted ID for the next automatic start. Check for five emitted pulses, the native selection exit and a fresh result. Close only after repeated unattended starts succeed. Never infer a score from an early exit.
+**3J.2g replay crash.** Both Wine dumps and the log report `0xc000000d` at `0x0081FF7C` in `th123.exe`. The last checkpoint has four accepted title presses, position 3 in state 2 and zero selection taps. The dumps share a return address at `UniSokuLobbies.dll+0xC3596`. The supplied PDB places it immediately after the native title call in `TitleOnProcess`. Neither dump includes a CodeView identifier to authenticate that symbol match.
+
+**Working explanation.** Manual A reached both the controller and the menu. The 3J.2g replay wrote A only to the menu. The game may need the initiating controller when assigning players. The dumps identify the failing transition but do not establish that explanation.
+
+**Implemented on experimental.** 3J.2h records the controller slot and issues each source 7 press in the current controller poll. The same edge must appear in the SDK menu before the game processes it. A missing edge stops the route with `title-controller-not-delivered`. There is no menu-only retry. Older `W` plans are rejected. Sources 5 and 6 are diagnostic only.
+
+**Wine test pending.** [Learn again](../tools/sokutest/3J2.md#learn-the-title-with-an-existing-observation) with the original observation and the 3J.2h DLL. Replay only a new approved capture. Require matching controller and menu presses, the native selection exit and a fresh result. Close this issue only after repeated unattended success.
 
 ## RUN-02
 

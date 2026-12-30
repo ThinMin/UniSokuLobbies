@@ -2,7 +2,7 @@
 
 Updated 2026-12-29 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
-**Next Wine test** — Run [one fully automatic start](../tools/sokutest/3J2.md#replay-one-verified-selection) with the new assisted ID. Keep the 3J.2g DLL, staged configuration and profiles unchanged. Leave the controls neutral from launch. Supervised title capture has passed.
+**Next Wine test** — Rebuild 3J.2h and [learn the title again](../tools/sokutest/3J2.md#learn-the-title-with-an-existing-observation) using the original observation. Automated confirmation crashed in 3J.2g. Its assisted archive lacks the controller slot required for replay.
 
 ## Implemented on experimental
 
@@ -14,13 +14,14 @@ Updated 2026-12-29 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) 
 | [89e3137](https://github.com/ThinMin/UniSokuLobbies/commit/89e3137013aa2f6579547c61a737f799bc24eec1) | Queue preflight checks completed archives, source fingerprints and attempt order. Retry counts are separate. |
 | [4e167ba](https://github.com/ThinMin/UniSokuLobbies/commit/4e167ba4f089d6de426889cf421dba9fe6056508) | 3J.2f samples the SDK menu buffer before the native handler. It checks each input against the game’s response and releases each replay pulse on return. |
 | [e299bd7](https://github.com/ThinMin/UniSokuLobbies/commit/e299bd77cebc9f2a40ff63ea70c538afb2735bcb) | 3J.2g records the opening A when needed, validates each state-2 input against both sources and checks that the final A enters offline VS Player. |
+| [654284b](https://github.com/ThinMin/UniSokuLobbies/commit/654284bc2f2c7053e14cd2a194c8dfc7186a234e) | 3J.2h sends source 7 presses through the recorded controller, verifies delivery at the SDK menu and saves a checkpoint before the native call. |
 
 The 3G.3 controller and the stable networking branch remain unchanged. Documentation commits may advance the branch beyond the tested code.
 
 ## Build and synthetic verification
 
 - [BUILD-02](KnownIssues.md#build-02) is resolved. The [clean Windows build](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52618618685) compiled and linked the x86 Release DLL with the pinned submodules.
-- [3J.2g checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52663217689) passed on Windows and Linux. The x86 Release DLL carries `SOKU-3J2G-TITLE`. The tests reproduce the 104-poll sequence below and exercise four- and five-press starts. They cover changing menu flags, lost focus, ignored inputs, incorrect transitions and inconsistent archives.
+- [3J.2h checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52668227787) passed on Windows and Linux. The x86 Release DLL carries `SOKU-3J2H-TITLE`. The synthetic model propagated each controller press to the menu and exercised four- and five-press starts. Dropping the last A at position 3 stopped the route with four steps and no selection input. The tests also cover a changed device, conflicting keys, a second poll, lost focus, a changed flag and an ignored confirm.
 - The 32-bit SDK field offsets passed. All 800 reference cases matched 3G.3 across 400 ordered pairs, two difficulties and 1,500 samples per case. Synthetic titles, ownership changes, focus loss, incorrect selections, stalls, interrupted queues and conflicting archives are exercised without the game.
 
 ## Wine evidence
@@ -35,7 +36,9 @@ The 3J.2d title probe recorded 520 polls, zero bound inputs, zero steps and `rep
 
 **3J.2g on Wine.** The assisted pilot learned all five presses and reached offline VS Player. Source 7 bound 1,096 of 1,097 callbacks. The first callback establishes the reference. The vertical-axis reference and flag mask 4 stayed stable. Both input sources agreed with zero conflicts, unsafe samples or lost focus. The runner emitted no title pulses during capture. It then delivered all 36 selection taps. P1 won 2–0 with 4,092 paired inputs and zero partial deliveries, blocked inputs, frame gaps or invalid maps.
 
-**Unattended replay is pending.** The accepted assisted archive has `replay=false`. The next checks are a separate unattended result, three consecutive starts and an interrupted ten-request queue. Keep ordinary play regression and 1× simulation parity separate.
+**3J.2g unattended attempt failed.** The runner reached VS Player. The game crashed in the native title handler before any selection taps. The checkpoint shows four accepted presses, position 3 and state 2. No fight or score was recorded. See [RUN-01](KnownIssues.md#run-01).
+
+**3J.2h has no Wine result yet.** Verify a fresh supervised capture, then a separate automatic start on that exact build. Three consecutive starts, the interrupted ten-request queue, ordinary play regression and 1× simulation parity remain open.
 
 ## Build the client
 
