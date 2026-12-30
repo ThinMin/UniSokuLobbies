@@ -250,6 +250,37 @@ def pilot(out, run, *, expand_holds=False, learn_title=False):
     return spec
 
 
+def mismatch_plan(out, run):
+    """Keep every verified tap. Change only the expected stage in a fresh request."""
+    spec = source(out,run,AUTO)
+    if spec['outcome'] != 'finished':
+        raise ValueError('Use a finished automatic pilot for the selection check')
+    header, taps = spec['route'].split('\n',1)
+    fields = header.split()
+    original = spec['target']
+    stage = 0 if original[4] != 0 else 1
+    fields[4] = str(stage)
+    return dict(spec,original=original,target=original[:4]+[stage],route=' '.join(fields)+'\n'+taps)
+
+
+def verify_mismatch(folder, spec):
+    # The DLL can also report selection-mismatch for a missing menu tap.
+    # Require the original selection and the entire planned route at loading.
+    menu = read(folder/'selection.json')
+    header, *steps = [list(map(int,row.split())) for row in spec['route'].splitlines()]
+    if ((folder/'error.txt').read_text().strip() != 'selection-mismatch'
+            or (folder/'ready.txt').read_text().strip() != f"{AUTO} {folder.name} {spec['levels']}"
+            or menu['run'] != folder.name or menu['mode'] != 2 or menu['phase'] != 2
+            or menu['error'] != 'selection-mismatch' or menu['verified'] is not False or menu['usable'] is not False
+            or menu['target'] != spec['target'] or menu['selected'] != spec['original']
+            or menu['live'] != [-1]*5 or menu['submode'] != header[5]
+            or menu['sent'] != len(steps) or menu['steps'] != steps
+            or menu['title_probe']['replay'] is not True or title_plan(menu) != spec['title']
+            or (folder/'started.txt').exists() or (folder/'result.json').exists()):
+        raise ValueError('Unexpected selection check evidence. Inspect diagnostics before continuing.')
+    print(f"PASS | selection-mismatch before battle | {menu['sent']} taps | no match counted")
+
+
 def check_build(folder, kind, spec, *, prepare=False):
     old, new = spec['hashes'], read(folder/'build.json')['sha256']
     record = folder/'client-change.json'
@@ -451,8 +482,8 @@ def diagnostics(folder, out):
     dest = duel.private(out,Path('diagnostics')/identifier(folder.name))
     dest.mkdir(exist_ok=True, parents=True)
     names = ('selection.json','error.txt','request.txt','ready.txt','source.txt','build.json','route.txt',
-             'progress.json','title.txt','client-change.json')
-    if (folder/'error.txt').is_file():
+             'progress.json','title.txt','client-change.json','mismatch.json')
+    if (folder/'error.txt').is_file() or (folder/'mismatch.json').is_file():
         names += ('started.txt','result.json')
     for name in names:
         path = duel.private(folder,name)
@@ -492,8 +523,11 @@ class Worker:
             return 'incomplete'
         folder.mkdir(parents=True)
         duel.write_build(self.pack,folder,self.cfg)
+        mismatch = kind == AUTO and 'original' in spec
         if kind != OBS:
             check_build(folder,kind,spec,prepare=True)
+            if mismatch:
+                save(folder/'mismatch.json',dict(original=spec['original'],expected=spec['target']))
             (folder/'title.txt').write_text(spec['title'],encoding='ascii')
             (folder/'route.txt').write_text(spec['route'],encoding='ascii')
             (folder/'source.txt').write_text(spec['source']+'\n',encoding='ascii')
@@ -508,7 +542,9 @@ class Worker:
                                     stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT,
                                     start_new_session=True)
         try:
-            duel.wait_for_match(proc,folder,levels,kind)
+            duel.wait_for_match(proc,folder,levels,kind,expect_rejection=mismatch)
+            if mismatch:
+                raise ValueError('Unexpected result during selection check. Close the game normally.')
             if kind == OBS:
                 wait_release(proc,folder)
             outcome = collect(folder,self.out,kind,None if kind==OBS else spec)
@@ -520,6 +556,9 @@ class Worker:
         except ERRORS as exc:
             diagnostics(folder,self.out)
             if (folder/'error.txt').is_file():
+                if mismatch and str(exc)=='selection-mismatch':
+                    verify_mismatch(folder,spec)
+                    return 'selection-mismatch'
                 raise SafetyStop(str(exc)) from exc
             if (kind == BATCH and not (folder/'result.json').exists() and proc.poll() is not None
                     and not duel.running() and str(exc).startswith('Game exited before a result')):
@@ -529,7 +568,7 @@ class Worker:
             if kind != BATCH:
                 if proc.poll() is None or duel.running():
                     print('Close the game normally.')
-                if (folder/'result.json').is_file() and not (folder/'error.txt').exists():
+                if not mismatch and (folder/'result.json').is_file() and not (folder/'error.txt').exists():
                     print(f'Check a saved result with --collect {run}.')
 
 
@@ -679,6 +718,8 @@ def main(argv=None):
                       help='verify and run the three 3J.2 automatic pilots in order')
     mode.add_argument('--test-resume',metavar='THREE_QUEUE_ID',
                       help='schedule ten from three verified starts and interrupt after the fifth archive')
+    mode.add_argument('--test-mismatch',metavar='AUTO_ID',
+                      help='replay one verified selection and require rejection of a different expected stage')
     mode.add_argument('--resume',metavar='QUEUE_ID',help='recover the last attempt and continue')
     mode.add_argument('--collect',metavar='RUN_ID',help='recover a completed individual run')
     parser.add_argument('--expand-holds',action='store_true',
@@ -701,8 +742,8 @@ def main(argv=None):
         parser.error('Only --observe sets levels. Replays inherit the original levels.')
     if not args.queue and (args.repeat is not None or args.retries is not None):
         parser.error('--repeat and --retries apply only to new queues')
-    if args.dry_run and not (args.auto or args.queue or args.three or args.test_resume or args.resume):
-        parser.error('Use --dry-run with --auto, --queue, --three, --test-resume or --resume')
+    if args.dry_run and not (args.auto or args.queue or args.three or args.test_resume or args.resume or args.test_mismatch):
+        parser.error('Use --dry-run with --auto, --queue, --three, --test-resume, --test-mismatch or --resume')
     try:
         out = args.out.expanduser().resolve()
         if args.collect is not None:
@@ -765,6 +806,10 @@ def main(argv=None):
             print(f"Requests {len(plan['jobs'])} | retry limit per request {plan['retries']}")
             for run,spec in specs.items():
                 print(run,spec['levels'],spec['target'])
+        elif args.test_mismatch is not None:
+            spec = mismatch_plan(out,args.test_mismatch)
+            print('Selection safety check | recorded',spec['original'],'| deliberately expect',spec['target'])
+            print('Keep controls neutral. Expect selection-mismatch before AI control. Close normally after the report.')
         elif args.auto is not None:
             spec = pilot(out,args.auto,expand_holds=args.expand_holds,learn_title=args.learn_title)
             print('Title | '+('choose offline VS Player manually' if args.learn_title else 'replay verified steps'))
@@ -801,6 +846,8 @@ def main(argv=None):
             worker = Worker(pack,target,cfg,os.path.abspath(wine),out)
             if not plan:
                 result = worker.run(secrets.token_hex(8),OBS if args.observe else AUTO,spec)
+                if args.test_mismatch is not None:
+                    return 0 if result=='selection-mismatch' else 1
                 return 0 if result == 'finished' else 2
             if not args.resume:
                 if path.exists():

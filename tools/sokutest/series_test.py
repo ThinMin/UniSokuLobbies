@@ -291,9 +291,62 @@ def check_battle_stops(tmp, pilot):
             process.assert_called_once()
         dest = out/'diagnostics'/run
         assert (dest/'error.txt').read_text().strip()==reason and not (out/run).exists()
+        reject(lambda:s.duel.collect(worker.base/run,out))
         result = s.read(dest/'result.json')
         assert result['run']==run and result['status']=='aborted' and result['winner']=='none'
         assert not result['terminal_score'] and result['paired']==8 and result['blocked']==1
+
+
+def check_mismatch(tmp, pilot):
+    out = tmp/'Mismatch'
+    shutil.copytree(pilot,out/pilot.name)
+    prior = {p.name:p.read_bytes() for p in pilot.iterdir()}
+    spec = s.mismatch_plan(out,pilot.name)
+    run = '3200000000000403'
+    fixture = tmp/'Duels'/run
+    assert spec['route']==(fixture/'route.txt').read_text()
+    assert spec['target']==[14,1,0,0,0] and spec['original']==[14,1,0,0,5]
+    args = ['--test-mismatch',pilot.name,'--out',str(out),'--game',str(tmp/'game-probe'),'--wine','true']
+    assert s.main([*args,'--dry-run'])==0 and list(out.iterdir())==[out/pilot.name]
+    pack = out/'.pack'/'Soku'
+    (tmp/'game-probe').mkdir()
+    raw = pack/'Duels'/run
+    def launch(*args,**kwargs):
+        assert kwargs['env'][s.duel.TOKEN]==run
+        for name in ('request.txt','route.txt','title.txt'):
+            assert (raw/name).read_bytes()==(fixture/name).read_bytes()
+        for name in ('ready.txt','selection.json','progress.json','error.txt'):
+            shutil.copyfile(fixture/name,raw/name)
+        return Mock(poll=lambda:None)
+    with patch.object(s.duel,'running',return_value=False), \
+            patch.object(s.duel,'settings',return_value=({},Path('test.dll'))), \
+            patch.object(s.duel,'stage',return_value=pack),patch.object(s.duel,'client'), \
+            patch.object(s.duel,'write_build',side_effect=lambda *a:shutil.copyfile(pilot/'build.json',raw/'build.json')), \
+            patch.object(s.secrets,'token_hex',return_value=run), \
+            patch.object(s.subprocess,'Popen',side_effect=launch) as process:
+        with contextlib.redirect_stdout(io.StringIO()) as lines:
+            assert s.main(args)==0
+        assert 'PASS | selection-mismatch before battle' in lines.getvalue()
+        assert '--collect' not in lines.getvalue() and (out/'diagnostics'/run/'mismatch.json').is_file()
+        assert s.main(['--collect',run,'--out',str(out)])==1
+        process.assert_called_once()
+    assert not (out/run).exists() and not (out/'queues').exists()
+    assert prior=={p.name:p.read_bytes() for p in (out/pilot.name).iterdir()}
+    menu = s.read(raw/'selection.json')
+    for change in (dict(sent=0),dict(run='f'*16),dict(selected=spec['target']),dict(verified=True),
+                   dict(phase=4),dict(error='lost-select-context'),dict(steps=[])):
+        s.save(raw/'selection.json',dict(menu,**change))
+        reject(lambda:s.verify_mismatch(raw,spec))
+    s.save(raw/'selection.json',menu)
+    for name in ('started.txt','result.json'):
+        (raw/name).touch()
+        reject(lambda:s.verify_mismatch(raw,spec))
+        (raw/name).unlink()
+    (raw/'error.txt').unlink()
+    (raw/'started.txt').touch()
+    reject(lambda:s.duel.wait_for_match(None,raw,spec['levels'],s.AUTO,expect_rejection=True))
+    reject(lambda:s.collect(raw,out,s.AUTO,spec))
+    assert not (out/run).exists()
 
 
 def check_series(tmp):
@@ -319,6 +372,7 @@ def check_series(tmp):
         s.save(assisted/'build.json',dict(sha256=learn['hashes']))
         assert s.collect(assisted,out,s.AUTO,learn)=='finished'
         reject(lambda:s.source(out,assisted.name,s.AUTO))
+        reject(lambda:s.mismatch_plan(out,assisted.name))
         reject(lambda:s.pilot(out,assisted.name,learn_title=True))
         full = s.pilot(out,assisted.name)
         assert full['title']=='R 1 1 1 1 1\n' and full['route']==learn['route']
@@ -406,6 +460,7 @@ def check_series(tmp):
                            dict(events=[rows[0][:3]+[3]+rows[0][4:],*rows[1:]]),
                            dict(events=rows[:-1]+[[ev['polls']-1]+rows[-1][1:]])):
                 assert not s.title_plan(dict(result,title_probe=dict(ev,menu=dict(info,**change))))
+        check_mismatch(tmp,out/'32000000000000e5')
         trial = tmp/'migration'
         trial.mkdir()
         key='modules/UniSokuLobbies/UniSokuLobbies.dll'

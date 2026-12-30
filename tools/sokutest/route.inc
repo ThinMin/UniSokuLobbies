@@ -167,8 +167,9 @@ void routeTests()
 	assert(releaseText().find("\"verified\":true")!=std::string::npos);
 	assert(offlineSession->duel().stats().paired==80);
 
-	const std::string recipe="14 1 0 0 5 1 4\n7 3 0 0 0 0 5 0 1 2\n8 3 0 0 0 0 5 0 1 5\n"
+	const std::string taps="1 4\n7 3 0 0 0 0 5 0 1 2\n8 3 0 0 0 0 5 0 1 5\n"
 		"8 3 3 0 0 0 5 0 2 5\n8 3 3 3 0 0 5 0 1 5\n";
+	const std::string recipe="14 1 0 0 5 "+taps;
 	for (int bad=0;bad<7;++bad) {
 		const char *scripts[]={nullptr,"M","R 1 1 2 1 1","R 1 1 1 1 1 extra","R 1 1 1 1","R 1 1 1 1 0","R 1 1 1 1 7"};
 		start("320000000000008"+std::to_string(bad),"BATCH",recipe,scripts[bad]);
@@ -318,13 +319,17 @@ void routeTests()
 	// Recreate the five edges from the 104-poll title. The old trace
 	// reported a nonzero aggregate flag, but did not identify the field.
 	// Try each flag separately and also an already open menu.
-	for (int i=0;i<8;++i) {
+	// Repeat the paired replay with a deliberately different expected stage.
+	for (int scenario=0;scenario<9;++scenario) {
+		const bool mismatch=scenario==8;
+		const int i=mismatch?5:scenario;
 		const bool wake=i<6,replay=i%2;
 		const int flags=wake ? 1<<(i/2) : 0;
 		const auto *ref=refs[1];
 		m.other.isPlayer=-1;
 		const auto plan="P "+std::to_string(wake)+" 3 "+std::to_string(flags)+" 255";
-		const auto dir=start("32000000000000e"+std::to_string(i),"AUTO",recipe,replay?plan.c_str():"M");
+		const auto dir=start(mismatch?"3200000000000403":"32000000000000e"+std::to_string(i),
+			"AUTO",mismatch?"14 1 0 0 0 "+taps:recipe,replay?plan.c_str():"M");
 		auto &r=offlineSession->route();
 		inputMgrs.pause=flags&1; inputMgrs.select=flags&2; inputMgrs.readInKeys=flags&4;
 		int pos=0,state=wake?0:2;
@@ -365,7 +370,16 @@ void routeTests()
 		if (!replay) assert(r.titlePolls==104);
 		inputMgrs.pause=inputMgrs.select=0; inputMgrs.readInKeys=false;
 		inputMgrs.input=physical={};
-		mode(SCENE_SELECT);navigate();complete(false);
+		mode(SCENE_SELECT);navigate();
+		if (!mismatch) { complete(false); continue; }
+		// The original taps still reach stage 5. No later sample or poll
+		// may arm either seat after the selection check rejects this run.
+		offlineSession->selected();offlineSession->afterSelect(SCENE_LOADING);
+		assert(r.failure && std::string(r.failure)=="selection-mismatch");
+		mode(SCENE_BATTLE);
+		sampleDuel(m.battle,++m.frame);poll();offlineSession->scene(false);
+		assert(offlineSession->duel().state()==OfflineDuel::State::Waiting && !offlineSession->duel().stats().paired);
+		assert(!exists(dir/"started.txt") && !exists(dir/"result.json") && exists(dir/"error.txt"));
 	}
 	m.other.isPlayer=0;
 	const char *invalidPlans[]={"W 1 3 4","P 2 1 1 0","P 1 0 0 0","P 1 4 0 0","P 1 1 -1 0",

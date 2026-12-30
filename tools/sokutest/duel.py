@@ -180,6 +180,8 @@ def collect(folder, out):
     request = (folder/'request.txt').read_text(encoding='ascii').split()
     if len(request) != 2 or request[0] not in (VERSION, MONITOR, EARLY) + ROUTES or not re.fullmatch('[HL]{2}', request[1]):
         raise ValueError('Malformed duel request')
+    if request[0] in ROUTES and ((folder/'mismatch.json').exists() or (folder/'error.txt').exists()):
+        raise ValueError('A selection safety check or interrupted route cannot be collected as a match')
     levels = request[1]
     if (folder/'ready.txt').read_text(encoding='ascii').strip() != f'{request[0]} {run} {levels}':
         raise ValueError('Mismatched module handshake')
@@ -259,7 +261,7 @@ def collect(folder, out):
     return 0 if ok else 2
 
 
-def wait_for_match(proc, folder, levels, version=VERSION):
+def wait_for_match(proc, folder, levels, version=VERSION, *, expect_rejection=False):
     # th123e.exe can return before th123.exe has even created its window.
     deadline = time.monotonic()+90
     ready = started = warned = False
@@ -282,6 +284,8 @@ def wait_for_match(proc, folder, levels, version=VERSION):
                 print(label+' ready. Choose offline VS Player, both fighters, decks and stage. Keep the game focused.', flush=True)
             ready, deadline = True, now+(150 if auto else 600)
         if not started and (folder/'started.txt').is_file():
+            if expect_rejection:
+                raise ValueError('Unexpected battle during selection check. Close the game normally.')
             print('Duel started | '+(folder/'started.txt').read_text().strip(), flush=True)
             started, deadline = True, now+1200
         if not warned and (folder/'warning.txt').is_file():
