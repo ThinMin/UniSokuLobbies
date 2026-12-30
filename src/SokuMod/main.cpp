@@ -856,6 +856,7 @@ int __fastcall TitleOnProcess(SokuLib::Title *This)
 		offlineSession->route().beforeTitle(This->menuInputHandler.pos,This->menuState,
 			This->menuInputHandler.keys,!wasBlocking && selectionAllowed());
 	auto ret = (This->*og_TitleOnProcess)();
+	if (offlineSession) offlineSession->route().releaseTitlePulse();
 	if (offlineSession && offlineSession->preflight()) {
 		offlineSession->route().title(ret,This->menuInputHandler.pos,This->menuState,This->menuInputHandler.keys,
 			!activeMenu && !menu && SokuLib::menuManager.empty(),GetForegroundWindow()==SokuLib::window);

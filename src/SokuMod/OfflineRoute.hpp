@@ -122,7 +122,8 @@ public:
 
 	// Learn the native title sequence. An input reference is an identity
 	// hint only. Never read or write through a pointer supplied by the menu.
-	enum TitleSource { Unknown=0, InputRef, MapRef, VerticalRef, MenuCluster };
+	enum TitleSource { Unknown=0, InputRef, MapRef, VerticalRef, MenuCluster,
+		SeparateMenuRef, SeparateMenuObserved };
 	bool replayTitle=false;
 	int titleStates[4]={-1,-1,-1,-1};
 	unsigned titleSteps=0, titlePolls=0, titleBound=0;
@@ -133,7 +134,7 @@ public:
 		if (action=='M') return mode==Play && !(in>>extra);
 		if (action!='R') return false;
 		for (int &v:titleStates) if (!(in>>v) || v<0 || v>1) return false;
-		if (!(in>>titleSource) || titleSource<InputRef || titleSource>MenuCluster || in>>extra)
+		if (!(in>>titleSource) || titleSource<InputRef || titleSource>SeparateMenuObserved || in>>extra)
 			return false;
 		replayTitle=true;
 		return true;
@@ -165,6 +166,14 @@ public:
 		if (!titleContext()) ++outside;
 		if (unsafe(map)) ++unsafePolls;
 		const bool safe=allowed && focus && titleContext() && !unsafe(map);
+		// Retain only an identity token and a symbolic input for an
+		// unmatched poll. It is never dereferenced or used for delivery.
+		if (intervalPolls==1 && source==Unknown) {
+			witness=&map;
+			witnessSafe=safe;
+			witnessKey=button(map.input);
+			if (witnessKey>0) ++witnessEdges;
+		}
 		if (automatic() && hadFocus && (!allowed || !focus || unsafe(map) ||
 		    (replayTitle && (!neutral(map.input) || (titleSteps<4 && !titleContext()))))) {
 			stop("title-input-changed"); return;
@@ -186,12 +195,37 @@ public:
 		if (source!=MenuCluster && readyTitlePulse()) pulse(map.input);
 		titleKey=button(map.input);
 	}
-	// A separate menu buffer cannot be matched by address. Wait until
-	// *all* polls have finished before using the known SDK cluster. A
-	// second poll, stale reference, manual input or lost focus vetoes it.
+	// The poll hook can run on a different map from the native title
+	// handler. Sample the SDK menu buffer at the point of consumption.
+	// An unknown cursor reference is only compared, never followed.
 	void beforeTitle(int pos, int state, const Keys *keys, bool allowed) {
-		if (failure || phase!=Title || titleSource!=MenuCluster || !readyTitlePulse()) return;
+		if (!enabled() || failure || phase!=Title) return;
 		auto &map=SokuLib::inputMgrs;
+		if (witness && intervalPolls==1 && !candidate && keys && keys==titleInput &&
+		    pos==titlePosition && state==titleState && (!replayTitle || titleSource>MenuCluster)) {
+			const bool direct=titleOwner(map)!=MenuCluster;
+			const int source=direct ? SeparateMenuRef : SeparateMenuObserved;
+			++separateSamples;
+			if (direct) ++menuReferences;
+			const int key=button(map.input);
+			if (key>0) ++menuEdges;
+			if (unsafe(map)) ++menuUnsafe;
+			const bool disagreement=key<0 || (witnessKey && witnessKey!=key);
+			if (disagreement) ++menuConflicts;
+			const bool safe=allowed && witnessSafe && titleContext() && !unsafe(map) && !disagreement;
+			if (replayTitle && (source!=titleSource || !safe || !neutral(map.input) ||
+			    (hadFocus && witness!=previousWitness))) {
+				if (hadFocus || (allowed && !neutral(map.input))) stop("title-menu-changed");
+				return;
+			}
+			candidate=&map;
+			candidateSource=source;
+			titleSafe=safe;
+			titleKey=key;
+			menuNeutral=neutral(map.input);
+			menuKey=key;
+		}
+		if (titleSource<MenuCluster || !readyTitlePulse()) return;
 		if (!allowed || !titleContext() || intervalPolls!=1 || duplicate ||
 		    candidate!=&map || titleInput!=keys || titlePosition!=pos || titleState!=state ||
 		    unsafe(map) || !neutral(map.input)) {
@@ -199,6 +233,20 @@ public:
 		}
 		pulse(map.input);
 		titleKey=button(map.input);
+		if (titleSource>MenuCluster) {
+			injected=titleKey;
+			++menuPulses;
+		}
+	}
+	// A separately aggregated input might not be rewritten by the next
+	// keymap poll. Release just our one pulse as the handler returns.
+	void releaseTitlePulse() {
+		if (!injected) return;
+		auto &input=SokuLib::inputMgrs.input;
+		auto &value=injected==4 ? input.verticalAxis : input.a;
+		if (value==1) value=0;
+		injectedKey=injected;
+		injected=0;
 	}
 	void title(int next, int pos, int state, const Keys *keys, bool clear, bool focus) {
 		using namespace SokuLib;
@@ -211,11 +259,20 @@ public:
 		if (!keys) ++nullRefs;
 		if (intervalPolls>1) ++multi;
 		if (!intervalPolls) ++silentTitle;
+		// Preserve the first few title changes even if the SDK buffer
+		// proves unrelated. No addresses, bindings or raw input data.
+		if (nEvents<16 && witness && ((titles>1 && (pos!=titlePosition || state!=titleState)) ||
+		    witnessKey || (menuKey!=-2 && menuKey) || injectedKey)) {
+			auto &e=events[nEvents++];
+			e={titles,titlePosition,titleState,witnessKey,menuKey,injectedKey,pos,state};
+		}
 		const bool same=pos==titlePosition && state==titleState;
+		const bool separate=candidateSource>MenuCluster;
 		const bool bound=titles>1 && candidate && titleInput==keys && titleSafe && clear && focus &&
-			!duplicate && (candidateSource!=MenuCluster || intervalPolls==1);
+			!duplicate && (candidateSource<MenuCluster || intervalPolls==1);
 		if (bound) ++titleBound;
-		const bool stable=bound && candidate==stableOwner && candidateSource==stableSource;
+		const bool stable=bound && candidate==stableOwner && candidateSource==stableSource &&
+			(!separate || previousWitness==witness);
 		const int key=bound ? titleKey : 0;
 		if (automatic() && hadFocus && (!clear || !focus)) stop("lost-title-context");
 		if (replayTitle && (!clear || (!focus && titles>=600) ||
@@ -225,7 +282,8 @@ public:
 		// A noisy supervised run can still supply a verified selection
 		// and fight. It cannot authorize unattended input.
 		if (!replayTitle && titleSteps && titleSteps<4 && !stable) captureInvalid=true;
-		if (!failure && stable && key>0 && titleSteps<4 && titlePosition==int(titleSteps)
+		if (!failure && stable && key>0 && (!separate || released) &&
+		    titleSteps<4 && titlePosition==int(titleSteps)
 		    && titleState>=0 && titleState<=1 &&
 		    (titleSteps<3 ? (key==4 && pos==titlePosition+1) : (key==5 && pos==3 && state==2))) {
 			if (!replayTitle) {
@@ -233,12 +291,19 @@ public:
 				titleSource=candidateSource;
 			}
 			++titleSteps;
+			if (separate) ++menuSteps;
 			steady=0;
 		} else if (replayTitle && key>0) stop("title-pulse-mismatch");
 		else if (!replayTitle && titleSteps && titleSteps<4 && (key || pos!=titlePosition))
 			captureInvalid=true;
 		stableOwner=bound?candidate:nullptr;
 		stableSource=bound?candidateSource:Unknown;
+		released=bound && separate && menuNeutral && !key;
+		previousWitness=witness;
+		witness=nullptr;
+		menuNeutral=false;
+		menuKey=-2;
+		injectedKey=0;
 		candidate=nullptr;
 		candidateSource=Unknown;
 		intervalPolls=0;
@@ -431,14 +496,23 @@ public:
 		phase=Fight;
 	}
 	template<class Stream> void write(Stream &o) const {
-		o << "\"title_probe\":{\"build\":\"SOKU-3J2E-TITLE\",\"replay\":" << (replayTitle?"true":"false")
+		o << "\"title_probe\":{\"build\":\"SOKU-3J2F-TITLE\",\"replay\":" << (replayTitle?"true":"false")
 		  << ",\"steps\":" << titleSteps << ",\"polls\":" << titlePolls << ",\"bound\":" << titleBound
 		  << ",\"source\":" << titleSource << ",\"invalid\":" << (captureInvalid?"true":"false")
 		  << ",\"source_polls\":[" << sourcePolls[0] << ',' << sourcePolls[1] << ',' << sourcePolls[2] << ',' << sourcePolls[3] << ']'
 		  << ",\"unmatched\":" << unmatched << ",\"null_refs\":" << nullRefs << ",\"multiple\":" << multi
 		  << ",\"missing\":" << silentTitle << ",\"unfocused\":" << unfocused << ",\"blocked\":" << blocked
 		  << ",\"outside\":" << outside << ",\"unsafe\":" << unsafePolls
-		  << ",\"states\":[" << titleStates[0] << ',' << titleStates[1] << ',' << titleStates[2] << ',' << titleStates[3] << "]},";
+		  << ",\"menu\":{\"samples\":" << separateSamples << ",\"direct_refs\":" << menuReferences
+		  << ",\"sdk_edges\":" << menuEdges << ",\"poll_edges\":" << witnessEdges
+		  << ",\"conflicts\":" << menuConflicts << ",\"unsafe\":" << menuUnsafe << ",\"steps\":" << menuSteps
+		  << ",\"pulses\":" << menuPulses << ",\"events\":[";
+		for (unsigned i=0;i<nEvents;++i) {
+			const auto &e=events[i];
+			o << (i?",[":"[") << e.tick << ',' << e.from << ',' << e.state << ',' << e.polled << ','
+			  << e.sdk << ',' << e.emitted << ',' << e.to << ',' << e.after << ']';
+		}
+		o << "]},\"states\":[" << titleStates[0] << ',' << titleStates[1] << ',' << titleStates[2] << ',' << titleStates[3] << "]},";
 		o << "\"input_probe\":{\"build\":\"SOKU-3J2B-INPUTS\",\"max_polls\":" << maxPolls
 		  << ",\"no_polls\":" << silent << ",\"ambiguous\":" << conflicts << ",\"both\":" << paired
 		  << ",\"single_map_ticks\":[" << single[0] << ',' << single[1] << ',' << single[2] << ']'
@@ -498,6 +572,13 @@ private:
 	unsigned intervalPolls=0, sourcePolls[4]{}, unmatched=0, unfocused=0, blocked=0;
 	unsigned outside=0, unsafePolls=0, nullRefs=0, multi=0, silentTitle=0;
 	int titleKey=0, candidateSource=Unknown, stableSource=Unknown;
+	const Map *witness=nullptr,*previousWitness=nullptr;
+	bool witnessSafe=false, menuNeutral=false, released=false;
+	int witnessKey=0, menuKey=-2, injected=0, injectedKey=0;
+	unsigned separateSamples=0, menuReferences=0, menuEdges=0, witnessEdges=0, menuConflicts=0, menuSteps=0, menuUnsafe=0, menuPulses=0;
+	struct TitleEvent { unsigned tick; int from,state,polled,sdk,emitted,to,after; };
+	TitleEvent events[16]{};
+	unsigned nEvents=0;
 	const Map *candidate=nullptr,*stableOwner=nullptr;
 	const Keys *titleInput=nullptr;
 	bool readyTitlePulse() const {

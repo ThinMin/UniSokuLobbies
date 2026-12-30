@@ -273,10 +273,10 @@ def wait_for_match(proc, folder, levels, version=VERSION):
                 raise ValueError('Module handshake did not match the launch request')
             auto = version in ROUTES[1:]
             if auto and (folder/'title.txt').read_text() == 'M\n':
-                print('3J.2e ready. Choose offline VS Player with separate Down taps and one confirm. '
+                print('3J.2f ready. Choose offline VS Player with separate Down taps and one confirm. '
                       'Release immediately. Leave character select and the fight to the mod.',flush=True)
             elif auto:
-                print('3J.2e ready. Leave the game focused and controls neutral.', flush=True)
+                print('3J.2f ready. Leave the game focused and controls neutral.', flush=True)
             else:
                 label = '3J.2 observer' if version == ROUTES[0] else '3J.1a'
                 print(label+' ready. Choose offline VS Player, both fighters, decks and stage. Keep the game focused.', flush=True)

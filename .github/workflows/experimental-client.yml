@@ -42,4 +42,4 @@ jobs:
           $pe = [BitConverter]::ToInt32($bytes, 60)
           if ([BitConverter]::ToUInt16($bytes, $pe + 4) -ne 0x14c) { throw 'Expected x86' }
           $text = [Text.Encoding]::ASCII.GetString($bytes)
-          if (!$text.Contains('SOKU_DUEL_3J1') -or !$text.Contains('SOKU-3J2E-TITLE')) { throw 'Runner markers missing' }
+          if (!$text.Contains('SOKU_DUEL_3J1') -or !$text.Contains('SOKU-3J2F-TITLE')) { throw 'Runner markers missing' }

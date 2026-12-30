@@ -16,7 +16,7 @@ from . import duel, holds
 
 OBS, AUTO, BATCH = duel.ROUTES
 INPUT_BUILD = 'SOKU-3J2B-INPUTS'  # unchanged select input format
-TITLE_BUILD = 'SOKU-3J2E-TITLE'
+TITLE_BUILD = 'SOKU-3J2F-TITLE'
 INCONCLUSIVE = ('repeated-guard-stall', 'live-tick-limit')
 ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError)
 
@@ -136,6 +136,35 @@ def classify(folder, version, *, allow_partial_menu=False, expand_holds=False):
     return dict(outcome=outcome, route=route, levels=levels, target=target, hashes=hashes)
 
 
+def menu_sequence(events, states, replay, ticks):
+    # Check the saved edge and native response together. Animation-only
+    # state changes may occur between taps. A truncated path cannot pass.
+    if not isinstance(events,list) or not 4 <= len(events) <= 16:
+        return False
+    last = step = 0
+    for row in events:
+        if not isinstance(row,list) or len(row)!=8 or any(type(v) is not int for v in row):
+            return False
+        tick, pos, state, poll, sdk, pulse, after, status = row
+        if not last < tick <= ticks:
+            return False
+        last = tick
+        if not pulse and sdk in (-2,0) and not poll and pos==after:
+            continue
+        if step>=4 or pos!=step or state!=states[step]:
+            return False
+        key = 4 if step<3 else 5
+        if replay:
+            if poll or sdk or pulse!=key:
+                return False
+        elif pulse or sdk!=key or poll not in (0,key):
+            return False
+        if (step<3 and after!=step+1) or (step==3 and (after,status)!=(3,2)):
+            return False
+        step += 1
+    return step==4
+
+
 def title_plan(menu):
     # Down from 0, 1 and 2, then confirm on 3. Require all four polls
     # and the native title exit observed on this same finished selection.
@@ -144,15 +173,31 @@ def title_plan(menu):
     states = evidence.get('states')
     counts = evidence.get('source_polls')
     if (evidence.get('build') != TITLE_BUILD or evidence.get('steps') != 4
-            or evidence.get('invalid') is not False or type(source) is not int or source not in range(1,5)
+            or evidence.get('invalid') is not False or type(source) is not int or source not in range(1,7)
             or menu['title'][1:] != [3,2,3] or not isinstance(states,list) or len(states) != 4
             or any(type(n) is not int or n not in (0,1) for n in states)
             or not isinstance(counts,list) or len(counts) != 4
             or any(type(n) is not int or n < 0 for n in counts)
             or any(type(evidence.get(k)) is not int for k in ('bound','polls','unmatched'))
-            or not 4 <= evidence['bound'] <= evidence['polls'] or counts[source-1] < 4
+            or not 4 <= evidence['bound'] <= evidence['polls'] or (source<=4 and counts[source-1] < 4)
             or evidence['unmatched'] < 0 or sum(counts)+evidence['unmatched'] != evidence['polls']):
         return None
+    if source in (5,6):
+        # These steps come from the SDK menu buffer during unmatched
+        # polls. Four position changes alone do not constitute delivery.
+        info = evidence.get('menu',{})
+        if (not isinstance(info,dict) or type(evidence.get('replay')) is not bool
+                or any(type(info.get(k)) is not int or info[k]<0
+                       for k in ('samples','direct_refs','steps','sdk_edges','conflicts','unsafe','pulses'))
+                or not 4 <= info['samples'] <= evidence['unmatched']
+                or info['steps'] != 4 or info['direct_refs'] > info['samples']
+                or (info['direct_refs'] if source==5 else info['samples']-info['direct_refs']) < 4
+                or info['unsafe'] or info['conflicts'] or info['sdk_edges'] > info['samples']
+                or info['pulses'] != (4 if evidence['replay'] else 0)
+                or info['sdk_edges'] != (0 if evidence['replay'] else 4)
+                or type(menu['title'][0]) is not int
+                or not menu_sequence(info.get('events'),states,evidence['replay'],menu['title'][0])):
+            return None
     return 'R '+' '.join(map(str,[*states,source]))+'\n'
 
 
@@ -209,7 +254,7 @@ def check_build(folder, kind, spec, *, prepare=False):
         if record.exists():
             raise ValueError('Unexpected prior client-change record')
         save(record,change)
-        print('Assisted pilot | 3J.2e client changed | other staged hashes match')
+        print('Assisted pilot | 3J.2f client changed | other staged hashes match')
     elif read(record) != change:
         raise ValueError('Client change disagrees with the original observation')
 
@@ -273,7 +318,7 @@ def collect(folder, out, kind, spec=None):
             if title_plan(menu):
                 print(f'Next full pilot | python3 tools/soku-3j2.py --auto {folder.name}')
             else:
-                print('No complete title path. Share selection.json before further runs.')
+                print('No complete title path. Share the selection record from this run |',dest/'selection.json')
                 print('Title diagnostics |',menu.get('title_probe',{}))
         else:
             print(f'Validated automatic selection | {folder.name}')
@@ -584,7 +629,7 @@ def main(argv=None):
         dll = duel.client(args.dll,TITLE_BUILD)
         print(f'Game {game}\nClient {dll}\nTest folder {out}')
         if args.check:
-            print('PASS | pack layout and 32-bit 3J.2e native title DLL marker')
+            print('PASS | pack layout and 32-bit 3J.2f native title DLL marker')
             return 0
         wine = shutil.which(args.wine)
         if not wine:

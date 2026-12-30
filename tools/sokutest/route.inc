@@ -163,7 +163,7 @@ void routeTests()
 	const std::string recipe="14 1 0 0 5 1 4\n7 3 0 0 0 0 5 0 1 2\n8 3 0 0 0 0 5 0 1 5\n"
 		"8 3 3 0 0 0 5 0 2 5\n8 3 3 3 0 0 5 0 1 5\n";
 	for (int bad=0;bad<7;++bad) {
-		const char *scripts[]={nullptr,"M","R 1 1 2 1 1","R 1 1 1 1 1 extra","R 1 1 1 1","R 1 1 1 1 0","R 1 1 1 1 5"};
+		const char *scripts[]={nullptr,"M","R 1 1 2 1 1","R 1 1 1 1 1 extra","R 1 1 1 1","R 1 1 1 1 0","R 1 1 1 1 7"};
 		start("320000000000008"+std::to_string(bad),"BATCH",recipe,scripts[bad]);
 		assert(!offlineSession);
 	}
@@ -265,7 +265,76 @@ void routeTests()
 	physical={};
 	foreground=0; KeymapManagerSetInputs(&m.other); foreground=10;
 	assert(offlineSession->route().failure);
-	std::cout<<"Passed 3J.2e native title, manual handoff, invalid modes and title input ownership.\n";
+	// Model 641 single unmatched polls with an independently populated
+	// SDK menu buffer. Only the native handler consumes the four edges.
+	for (int i=0;i<4;++i) {
+		const bool replay=i%2;
+		const int owner=i<2?5:6;
+		const auto *ref=i<2?refs[1]:&copy;
+		const std::string plan="R 1 1 1 1 "+std::to_string(owner);
+		start("32000000000000c"+std::to_string(i),"AUTO",recipe,replay?plan.c_str():"M");
+		auto &r=offlineSession->route();
+		int pos=0,state=1;
+		for (int t=1;t<=641;++t) {
+			KeymapManagerSetInputs(&m.other);
+			inputMgrs.input={};
+			if (!replay && t>=200 && t<=350 && t%50==0) {
+				if (t==350) inputMgrs.input.a=1;
+				else inputMgrs.input.verticalAxis=1;
+			}
+			r.beforeTitle(pos,state,ref,true);
+			if (inputMgrs.input.verticalAxis) { assert(pos<3); ++pos; }
+			if (inputMgrs.input.a) { assert(pos==3); state=2; }
+			r.releaseTitlePulse();
+			assert(OfflineRoute::neutral(m.other.input) && OfflineRoute::neutral(copy));
+			if (replay) assert(OfflineRoute::neutral(inputMgrs.input));
+			else if (t==200) assert(inputMgrs.input.verticalAxis==1);
+			r.title(t==641?SCENE_SELECT:SCENE_TITLE,pos,state,ref,true,true);
+			assert(!r.failure);
+		}
+		assert(r.titleSource==owner && r.titleSteps==4 && r.phase==OfflineRoute::Enter);
+		mode(SCENE_SELECT);navigate();complete(false);
+	}
+	// Even a perfect cursor path and a stable indirect reference do
+	// not establish the SDK buffer when only the polled map has keys.
+	start("32000000000000c4","AUTO",recipe,"M");
+	for (int t=1;t<=641;++t) {
+		auto &r=offlineSession->route();
+		physical={};
+		if (t==350) physical.a=1;
+		else if (t>=200 && t<=300 && t%50==0) physical.verticalAxis=1;
+		KeymapManagerSetInputs(&m.other);
+		r.beforeTitle(r.titlePosition,r.titleState,&copy,true);
+		r.title(t==641?SCENE_SELECT:SCENE_TITLE,(t>=200)+(t>=250)+(t>=300),1+(t>=350),&copy,true,true);
+		assert(!r.failure && !r.titleSteps && OfflineRoute::neutral(inputMgrs.input));
+	}
+	physical={};
+	mode(SCENE_SELECT);navigate();complete(false);
+	// Veto a pulse on the delivery tick itself.
+	for (int bad=0;bad<11;++bad) {
+		start(bad==10?"32000000000000da":"32000000000000d"+std::to_string(bad),"AUTO",recipe,"R 1 1 1 1 6");
+		auto &r=offlineSession->route();
+		for (int tick=0;tick<122;++tick) {
+			KeymapManagerSetInputs(&m.other);
+			r.beforeTitle(0,1,&copy,true);
+			assert(!r.failure && OfflineRoute::neutral(inputMgrs.input));
+			r.title(SCENE_TITLE,0,1,&copy,true,true);
+		}
+		if (bad!=0) KeymapManagerSetInputs(bad==1?&m.left:&m.other);
+		if (bad==2) KeymapManagerSetInputs(&m.left);
+		if (bad==3) inputMgrs.input.b=1;
+		if (bad==4) inputMgrs.pause=1;
+		if (bad==5) subMode=BATTLE_SUBMODE_REPLAY;
+		const auto *ref=bad==6?refs[1]:bad==7?nullptr:&copy;
+		r.beforeTitle(bad==8?1:0,1,ref,bad!=9);
+		// The final case sends one valid pulse but the menu ignores it.
+		assert(inputMgrs.input.verticalAxis==(bad==10));
+		r.releaseTitlePulse();
+		r.title(SCENE_TITLE,0,1,ref,true,true);
+		assert(r.failure && !r.titleSteps && !r.sent && !inputMgrs.input.verticalAxis);
+		inputMgrs.pause=0;inputMgrs.input={};
+	}
+	std::cout<<"Passed 3J.2f native title, manual handoff, invalid modes and title input ownership.\n";
 	for(bool batch : {false,true}) {
 		auto dir=start(batch?"3200000000000003":"3200000000000002",batch?"BATCH":"AUTO",recipe);
 		enter();navigate();complete(batch);
