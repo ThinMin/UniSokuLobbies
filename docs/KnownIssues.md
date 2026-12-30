@@ -7,6 +7,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 | Missing include or test launcher on a fresh checkout | [BUILD-02](#build-02) |
 | Automatic start crashes at VS Player or records no title input | [RUN-01](#run-01) |
 | Game closes before the victory screen | [Batch exits](#window-closes-before-the-victory-screen) |
+| Request 5 still shows running after a PASS | [Planned interruption](#planned-interruption-after-request-5) |
 | Correct fighters appear but the recorded route cannot be replayed | [RUN-02](#run-02) |
 | Both players stay active but the fight stops progressing | [AI-01](#ai-01) |
 | Switching cabinets or leaving a room crashes the client | [LOB-01](#lob-01) |
@@ -46,6 +47,10 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 ### Window closes before the victory screen
 
 A batch window may close as soon as the client saves a terminal result. Check the score, traces and journal. A verified finish counts even if the victory screen never appears. A stall or tick limit is inconclusive. Missing results, failed checks or a stuck window need investigation. Keep the journal and affected run ID.
+
+### Planned interruption after request 5
+
+When the launcher prints **Planned interruption**, the fifth game has exited and its result is archived. The journal still says `running` so the next invocation can exercise recovery. Use `--resume` with the ten-request queue ID. A second printout of the same score and attempt ID during `recover` is expected. A new game should first open for request 6. If the ID changes, retain the journal and both attempt records.
 
 ## RUN-02
 

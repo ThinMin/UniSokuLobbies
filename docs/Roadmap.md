@@ -12,7 +12,7 @@ The goal is a challenging, fair Lunatic opponent across the roster. The immediat
 | Stage 2 · CPU cabinet | Native CPU play demonstrated |
 | Stages 3E–3G.3 · Difficulty and diagnostics | Custom local opponents and event reporting available on experimental |
 | Stage 3J.1 · Offline duels | Individual fight and stall handling demonstrated in development |
-| Stage 3J.2 · Automatic launch | Three consecutive starts, terminal scores and automatic exits passed on Wine. Ten-request recovery needs live verification. |
+| Stage 3J.2 · Automatic launch | Wine verified three consecutive starts and the deliberate interruption after archive five. Recovery and final totals are pending. |
 
 ## Automatic startup
 
@@ -36,7 +36,8 @@ Use these checks for Stage 3J.2 before expanding the schedule.
 - [x] Capture a valid mirror title under Wine. The assisted retry passed 5/5, delivered all 39 taps and finished 1–2 with 8,477 paired inputs.
 - [x] Replay the mirror hands-off on Wine. The validated automatic run passed 5/5 title steps and 39 selection taps, then finished 1–2 with 7,175 paired inputs.
 - [x] Complete three consecutive Wine starts. The original, swapped and mirror matches finished 2–1, 1–2 and 0–2 on their first attempts with automatic exits and 17,226 paired inputs in total.
-- [ ] Interrupt and resume ten requests under Wine, cycling the three pairings three times and ending with the original. Reconcile every request exactly once and track retries separately.
+- [x] Reach the planned interruption in the ten-request Wine queue. Five first attempts finished with 20,737 paired inputs and zero delivery faults.
+- [ ] Resume the same queue. Recover request 5 without replaying it. Verify requests 6–10 and account for all ten requests exactly once, tracking retries separately.
 - [ ] Stop on focus loss, an unexpected menu or a selection mismatch. Keep stalls and timeouts separate from wins.
 - [ ] Verify ordinary local play, cabinet controls, online play and replays after the runner changes.
 
