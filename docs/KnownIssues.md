@@ -38,7 +38,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **Resolved for the original route.** The validator expanded 23 observed taps to 36. All five assisted pilots and the fully automatic 3J.2h replay delivered those 36 selections. The fighters, decks and stage agreed at loading and first play. Preserve that recording. For new routes use separate taps and accept expansion only when the recorded transitions support it.
 
-**Swapped pairing, pending replay.** A held Right moved the second fighter cursor from 10 to 11, then from 11 to 12 exactly 35 callbacks later. The validator recovered a single repeat on the shared input map. The resulting plan has 33 recorded taps plus one Right, for 34 total. It adds no confirmations and leaves the observation unchanged. Use [the recovery procedure](../tools/sokutest/3J2.md#recover-a-held-direction) and check the assisted run before attempting an unattended start.
+**Swapped selection verified on Wine.** A held Right moved the second fighter cursor from 10 to 11, then from 11 to 12 exactly 35 callbacks later. The validator recovered a single repeat on the shared input map. The resulting plan has 33 recorded taps plus one Right, for 34 total. It adds no confirmations and leaves the observation unchanged. All 34 taps passed on the assisted run and the target matched. [Replay the new capture](../tools/sokutest/3J2.md#replay-one-verified-selection) to check unattended startup separately.
 
 ## AI-01
 

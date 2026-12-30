@@ -2,7 +2,7 @@
 
 Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
-**Next Wine test** — [Recover the swapped observation](../tools/sokutest/3J2.md#recover-a-held-direction) with `--expand-holds --learn-title`. Keep the same 3J.2h DLL. Only the original matchup has a validated automatic ID. Verify the swapped pilot before recording the Tenshi mirror.
+**Next Wine test** — [Replay the approved swapped capture](../tools/sokutest/3J2.md#replay-one-verified-selection) without manual input. Use the same 3J.2h DLL. Save the new automatic run ID before recording the Tenshi mirror.
 
 ## Implemented on experimental
 
@@ -26,7 +26,7 @@ The 3G.3 controller and the stable networking branch remain unchanged. Documenta
 - [3J.2h checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52668227787) passed on Windows and Linux. The x86 Release DLL carries `SOKU-3J2H-TITLE`. The synthetic model propagated each controller press to the menu and exercised four- and five-press starts. Dropping the last A at position 3 stopped the route with four steps and no selection input. The tests also cover a changed device, conflicting keys, a second poll, lost focus, a changed flag and an ignored confirm.
 - The 32-bit SDK field offsets passed. All 800 reference cases matched 3G.3 across 400 ordered pairs, two difficulties and 1,500 samples per case. Synthetic titles, ownership changes, focus loss, incorrect selections, stalls, interrupted queues and conflicting archives are exercised without the game.
 - [Launcher checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52723395728) passed on Linux and Windows. A synthetic test used C++ fixture archives for all three pairings. It rejected assisted IDs, wrong seats, difficulties, decks, stage, conflicting archives and an altered recovery order. The watcher left request five running after its archive was available. Resume reconciled that ID once and completed all ten requests in ten launches. A second resume started no games. These checks model the game and process exit.
-- [Observation checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52725612688) passed on Linux and Windows. The launcher tests cover a held direction on the shared map, a valid title, an invalid title with a complete step counter and rejection of a broken route. The C++ runner delivered the 34-step plan in a model with simulated title responses and selection changes. The model reached `[1,14,0,0,5]`. With different repeat timing, a missing confirm, a changed input handoff or a skipped position, validation failed. The assisted and automatic swapped starts still need Wine verification.
+- [Observation checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52725612688) passed on Linux and Windows. The launcher tests cover a held direction on the shared map, a valid title, an invalid title with a complete step counter and rejection of a broken route. The C++ runner delivered the 34-step plan in a model with simulated title responses and selection changes. The model reached `[1,14,0,0,5]`. With different repeat timing, a missing confirm, a changed input handoff or a skipped position, validation failed.
 
 ## Wine evidence
 
@@ -54,6 +54,8 @@ Both reports show a verified `[14,1,0,0,5]` target, complete traces, and zero pa
 **Swapped observation under Wine.** The player selected Marisa Hard on P1 and Tenshi Lunatic on P2, both first decks and stage 5. The recorded, loaded and live target was `[1,14,0,0,5]`. P2 won 2–0. Both seats received 3,973 inputs with no partial deliveries, blocks, gaps or invalid maps. Both traces passed. The rematch check verified independent horizontal movement with the AI count frozen.
 
 **Saved menu evidence.** The title recorded 5/5 required steps and `invalid=true`. It saw 11 presses on both sources. After the opening A, six Down presses took the cursor from position 0 to 6. Three Up presses returned it to VS Player at 3 before the final A. That detour invalidates automatic title replay. The log also shows 61 polls outside the title context and zero unfocused polls. A held Right moved the second fighter cursor from 10 to 11, then from 11 to 12 exactly 35 callbacks later. The validator recovered a single repeat on the shared input map. The resulting plan has 33 recorded taps plus one Right, for 34 total. It adds no confirmations and leaves the observation unchanged.
+
+**Swapped assisted pilot on Wine.** The launcher accepted the new 5/5 title with 407 of 408 polls bound and printed **Next full pilot**. The title was manual (`replay=false`). Automatic selection delivered all 34 taps, including the recovered Right, and verified `HL [1,14,0,0,5]`. P2 Tenshi Lunatic beat P1 Marisa Hard 2–0. Both seats received 4,088 inputs with zero partial deliveries, blocks, frame gaps or invalid maps. The terminal reported complete traces and a final score. The full swapped start still needs verification.
 
 ## Build the client
 
