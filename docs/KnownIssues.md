@@ -20,11 +20,13 @@ Reviewed 2026-12-29 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **3J.2e Wine finding.** All 641 polls missed the four known input identities. References were present, with one poll per title callback and no focus or safety rejections. The verified selection and terminal score remain usable as match evidence only.
 
-**3J.2f test.** See [title evidence](../tools/sokutest/3J2.md#read-the-title-evidence). Compare symbolic input in the polled map and the SDK buffer immediately before the native title handler. A stable reference alone cannot establish that the game consumes the buffer. Preserve the original observation. Require all four press and response pairs and the native offline exit before replay. Close only after repeated unattended starts succeed. Never infer a score from an early exit.
+**3J.2f Wine finding.** Both inputs agreed on the opening A and the following three Downs and A. All 103 direct menu samples failed the combined flag check, while the live controller had zero unsafe polls. The aggregate counter cannot identify which field was nonzero. The older recorder also rejected state 2 before a press.
+
+**3J.2g test.** A directly referenced menu buffer can have a stable flag pattern distinct from the controller poll. The new path checks the pattern and requires matching presses, releases and menu responses. Controller pause, select, replay, focus and mode checks remain active. See [title evidence](../tools/sokutest/3J2.md#read-the-title-evidence). Close only after repeated unattended starts succeed. Never infer a score from an early exit.
 
 ## RUN-02
 
-**Held-direction recovery verified for one selection.** The validator expanded 23 observed taps to the exact 36 steps delivered in both assisted pilots. Fighters, decks and stage matched at loading and first play. Keep the original recording unchanged. Record separate taps if expansion rejects a route. Full unattended validation remains linked to [RUN-01](#run-01).
+**Held-direction recovery verified for one selection.** The validator expanded 23 observed taps to the exact 36 steps delivered in all three assisted pilots. Fighters, decks and stage matched at loading and first play. Keep the original recording unchanged. Record separate taps if expansion rejects a route. Full unattended validation remains linked to [RUN-01](#run-01).
 
 ## AI-01
 

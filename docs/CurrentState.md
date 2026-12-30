@@ -2,7 +2,7 @@
 
 Updated 2026-12-29 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
-**Next Wine test** — Repeat the supervised title on 3J.2f using the original observation. Both previous assisted runs completed the correct match. Neither captured a title path. Follow the [pilot guide](../tools/sokutest/3J2.md) and wait for **Next full pilot** before trying an unattended start.
+**Next Wine test** — Make one supervised 3J.2g capture from the original observation. The last three assisted starts verified the requested match. None produced a replayable title. Use the [pilot guide](../tools/sokutest/3J2.md) and wait for **Next full pilot** before trying an unattended start.
 
 ## Implemented on experimental
 
@@ -13,13 +13,14 @@ Updated 2026-12-29 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) 
 | [bd2029c](https://github.com/ThinMin/UniSokuLobbies/commit/bd2029c499c1fdac30e19c9c8f7b270a5cbc30fd) | 3J.2e identifies the title input source, checks it on replay and records rejected polls. The native game handler owns the transition. |
 | [89e3137](https://github.com/ThinMin/UniSokuLobbies/commit/89e3137013aa2f6579547c61a737f799bc24eec1) | Queue preflight checks completed archives, source fingerprints and attempt order. Retry counts are separate. |
 | [4e167ba](https://github.com/ThinMin/UniSokuLobbies/commit/4e167ba4f089d6de426889cf421dba9fe6056508) | 3J.2f samples the SDK menu buffer before the native handler. It checks each input against the game’s response and releases each replay pulse on return. |
+| [e299bd7](https://github.com/ThinMin/UniSokuLobbies/commit/e299bd77cebc9f2a40ff63ea70c538afb2735bcb) | 3J.2g records the opening A when needed, validates each state-2 input against both sources and checks that the final A enters offline VS Player. |
 
 The 3G.3 controller and the stable networking branch remain unchanged. Documentation commits may advance the branch beyond the tested code.
 
 ## Build and synthetic verification
 
 - [BUILD-02](KnownIssues.md#build-02) is resolved. The [clean Windows build](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52618618685) compiled and linked the x86 Release DLL with the pinned submodules.
-- [3J.2f checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52660580129) passed on Windows and Linux. The Win32 Release DLL carries `SOKU-3J2F-TITLE`. The Linux fixtures model 641 unmatched polls with and without separate SDK input. They exercise learning and replay, changed owners, missing or extra polls, an ignored pulse and inconsistent archives.
+- [3J.2g checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52663217689) passed on Windows and Linux. The x86 Release DLL carries `SOKU-3J2G-TITLE`. The tests reproduce the 104-poll sequence below and exercise four- and five-press starts. They cover changing menu flags, lost focus, ignored inputs, incorrect transitions and inconsistent archives.
 - The 32-bit SDK field offsets passed. All 800 reference cases matched 3G.3 across 400 ordered pairs, two difficulties and 1,500 samples per case. Synthetic titles, ownership changes, focus loss, incorrect selections, stalls, interrupted queues and conflicting archives are exercised without the game.
 
 ## Wine evidence
@@ -30,7 +31,9 @@ The 3J.2d title probe recorded 520 polls, zero bound inputs, zero steps and `rep
 
 **3J.2e on Wine.** The launcher verified the new client marker and matching non-client hashes. The same 36-step selection and target passed again. P1 won 2–0, with 4,708 paired deliveries, zero partial, blocked, gap or invalid-map counts and 59.89 live ticks/s. All 641 title polls were unmatched, with zero missing, multiple, null-reference, focus, suppression, context or safety counts. The title remained at 0/4 steps and `replay=false`.
 
-**3J.2f has no live result yet.** The separate SDK buffer is a hypothesis. Require a supervised capture, a separate unattended result, three consecutive starts and an interrupted ten-request queue. Keep ordinary play regression and 1× simulation parity separate.
+**3J.2f on Wine.** The 36 selections passed again. Tenshi won 2–0 with 3,661 paired inputs and no partial, blocked, skipped-frame or invalid-map counts. The title had 104 polls. The 103 comparable samples all showed a direct SDK reference. Both sources recorded A, Down, Down, Down, A on callbacks 47, 72, 80, 89 and 104. The first A changed the state from 0 to 2 at position 0. The final A returned the selection scene at position 3. The controller reported no unsafe polls or lost focus. The separate menu check rejected all 103 samples. That build also excluded state 2 as a starting state.
+
+**3J.2g awaits Wine verification.** The flag pattern and direct reference type must be learned afresh. Require a supervised capture, a separate unattended result, three consecutive starts and an interrupted ten-request queue. Keep ordinary play regression and 1× simulation parity separate.
 
 ## Build the client
 
