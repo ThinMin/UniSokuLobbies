@@ -12,7 +12,7 @@ The goal is a challenging, fair Lunatic opponent across the roster. The immediat
 | Stage 2 · CPU cabinet | Native CPU play demonstrated |
 | Stages 3E–3G.3 · Difficulty and diagnostics | Custom local opponents and event reporting available on experimental |
 | Stage 3J.1 · Offline duels | Individual fight and stall handling demonstrated in development |
-| Stage 3J.2 · Automatic launch | Both seat orders passed standalone 3J.2h Wine runs. The Tenshi mirror observation passed. Mirror replay, consecutive launches and queue recovery await live verification. |
+| Stage 3J.2 · Automatic launch | Both seat orders passed standalone 3J.2h Wine runs. Mirror selection passed. A valid mirror title, hands-off replay, consecutive launches and queue recovery await live verification. |
 
 ## Automatic startup
 
@@ -31,7 +31,9 @@ Use these checks for Stage 3J.2 before expanding the schedule.
 - [x] Learn a clean swapped title and verify all 34 selection taps under Wine. The assisted pilot finished 0–2 with 4,088 paired inputs.
 - [x] Replay the swapped capture hands-off under Wine. All five title steps and 34 selection taps passed. P2 won 2–0 with 4,004 paired inputs.
 - [x] Observe the Tenshi mirror under Wine. P2 Hard won 2–1 with 7,822 paired inputs. Both players moved independently on rematch.
-- [ ] Learn a valid mirror title and verify the recovered 39-tap selection under Wine.
+- [x] Verify all 39 recovered mirror selection taps under Wine. The assisted run finished 2–0 with 5,307 paired inputs.
+- [x] Test retry advice with synthetic title detours and mismatched plans.
+- [ ] Capture a direct title path for the mirror. The first assisted attempt went past VS Player and returned.
 - [ ] Replay the mirror hands-off and retain its validated automatic ID.
 - [ ] [Complete three consecutive starts](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests) under Wine for the original pairing, swapped seats and a mirror. Confirm fresh counters and multiple natural finishes. Use Tenshi Lunatic versus Marisa Hard, then swap seats and finally use Tenshi Lunatic versus Tenshi Hard. Keep decks 0/0 and stage 5.
 - [ ] Interrupt and resume ten requests under Wine, cycling the three pairings three times and ending with the original. Reconcile every request exactly once and track retries separately.

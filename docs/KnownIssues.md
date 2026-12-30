@@ -36,13 +36,15 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **Tenshi mirror observation.** The manual title reached 5/5 steps but was marked invalid. The report shows seven SDK input edges, 269/331 bound polls, 61 outside the title context and zero unfocused polls. The summary does not identify the extra inputs. Use `--learn-title` to capture the direct path to offline VS Player. Keep the verified fight and rematch evidence.
 
+**Assisted mirror title.** The fourth Down moved past VS Player at tick 473. Up at 494 returned to VS Player. The 5/5 counter measures required steps and excludes extra inputs. The seven matching controller and SDK inputs include this detour. No focus loss was recorded. [Retry the assisted title](../tools/sokutest/3J2.md#retry-an-assisted-title) from the original observation with `--expand-holds --learn-title`. A fresh **Next full pilot** is required before automatic replay.
+
 ## RUN-02
 
 **Resolved for the original route.** The validator expanded 23 observed taps to 36. All five assisted pilots and the fully automatic 3J.2h replay delivered those 36 selections. The fighters, decks and stage agreed at loading and first play. Preserve that recording. For new routes use separate taps and accept expansion only when the recorded transitions support it.
 
 **Swapped selection verified on Wine.** A held Right moved the second fighter cursor from 10 to 11, then from 11 to 12 exactly 35 callbacks later. The validator recovered a single repeat on the shared input map. The resulting plan has 33 recorded taps plus one Right, for 34 total. It adds no confirmations and leaves the observation unchanged. The assisted pilot and the fully automatic replay each delivered all 34 taps and verified `[1,14,0,0,5]`.
 
-**Mirror selection recovery pending.** The original selection remains `usable=false`. The launcher recovered one repeated direction from the 38 recorded taps and proposed 39 state-checked taps. Delivery of that plan still needs live verification. Use `--expand-holds` together with `--learn-title` for the assisted start. Only the following fully automatic run can supply the third queue ID.
+**Mirror selection recovered under Wine.** The original observation retains `usable=false`. The launcher expanded one repeated direction and the assisted run delivered all 39 taps, verified `[14,14,0,0,5]` and reached a terminal score. Title capture is tracked separately in [RUN-01](#run-01).
 
 ## AI-01
 
