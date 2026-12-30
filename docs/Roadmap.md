@@ -12,7 +12,7 @@ The goal is a challenging, fair Lunatic opponent across the roster. The immediat
 | Stage 2 · CPU cabinet | Native CPU play demonstrated |
 | Stages 3E–3G.3 · Difficulty and diagnostics | Custom local opponents and event reporting available on experimental |
 | Stage 3J.1 · Offline duels | Individual fight and stall handling demonstrated in development |
-| Stage 3J.2 · Automatic launch | Wine verified three consecutive starts and the deliberate interruption after archive five. Recovery and final totals are pending. |
+| Stage 3J.2 · Automatic launch | Three consecutive Wine starts and all ten recovery requests passed. [Safety checks](../tools/sokutest/3J2.md#check-safety-stops) and ordinary play checks remain open. |
 
 ## Automatic startup
 
@@ -37,8 +37,10 @@ Use these checks for Stage 3J.2 before expanding the schedule.
 - [x] Replay the mirror hands-off on Wine. The validated automatic run passed 5/5 title steps and 39 selection taps, then finished 1–2 with 7,175 paired inputs.
 - [x] Complete three consecutive Wine starts. The original, swapped and mirror matches finished 2–1, 1–2 and 0–2 on their first attempts with automatic exits and 17,226 paired inputs in total.
 - [x] Reach the planned interruption in the ten-request Wine queue. Five first attempts finished with 20,737 paired inputs and zero delivery faults.
-- [ ] Resume the same queue. Recover request 5 without replaying it. Verify requests 6–10 and account for all ten requests exactly once, tracking retries separately.
-- [ ] Stop on focus loss, an unexpected menu or a selection mismatch. Keep stalls and timeouts separate from wins.
+- [x] Recover request 5 on Wine. The first new launch was request 6. All ten requests finished exactly once with 43,014 paired inputs and zero retries.
+- [x] Test both battle focus paths, a menu interruption and a deliberate stage mismatch with synthetic data. Confirm the launcher keeps these attempts out of match archives.
+- [ ] Verify `--test-mismatch` under Wine. Require the original selection and a stop before AI control.
+- [ ] Verify focus loss and the local pause menu in separate offline Wine runs. Check that automation stays stopped. Count stalls and tick limits separately from wins.
 - [ ] Verify ordinary local play, cabinet controls, online play and replays after the runner changes.
 
 ## Later milestones

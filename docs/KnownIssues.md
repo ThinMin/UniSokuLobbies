@@ -8,6 +8,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 | Automatic start crashes at VS Player or records no title input | [RUN-01](#run-01) |
 | Game closes before the victory screen | [Batch exits](#window-closes-before-the-victory-screen) |
 | Request 5 still shows running after a PASS | [Planned interruption](#planned-interruption-after-request-5) |
+| Both bots stop during an offline battle | [Interrupted offline battle](#interrupted-offline-battle) |
 | Correct fighters appear but the recorded route cannot be replayed | [RUN-02](#run-02) |
 | Both players stay active but the fight stops progressing | [AI-01](#ai-01) |
 | Switching cabinets or leaving a room crashes the client | [LOB-01](#lob-01) |
@@ -50,7 +51,13 @@ A batch window may close as soon as the client saves a terminal result. Check th
 
 ### Planned interruption after request 5
 
-When the launcher prints **Planned interruption**, the fifth game has exited and its result is archived. The journal still says `running` so the next invocation can exercise recovery. Use `--resume` with the ten-request queue ID. A second printout of the same score and attempt ID during `recover` is expected. A new game should first open for request 6. If the ID changes, retain the journal and both attempt records.
+**Recovery verified on Wine.** The launcher left the fifth entry running after archiving its result. Both the dry run and the live resume showed four finished, one running and five pending. Request 5 reused its original attempt ID. The first new launch was request 6. The journal reconciled ten finishes with zero retries. A second printout of the same score during `recover` counts once. If a future test launches a replacement game for a completed request, retain the journal and both attempt IDs.
+
+### Interrupted offline battle
+
+When `error.txt` and `result.json` both exist, a module error takes precedence. Older launchers could suggest `--collect` for an aborted battle. The updated watcher keeps the attempt in diagnostics. The game may stay open after both bots stop. Close it normally. An already verified `selection.json` describes the start and cannot prove a clean finish.
+
+Both `lost-battle-focus` and `battle-interrupted` can occur when another window or menu takes over. Record what was done in each trial. A workspace switch alone cannot prove that the game observed a foreground change. The separate `--test-mismatch` command expects a selection rejection and checks the recorded taps, targets and absence of battle evidence. A mismatch during ordinary play is still an error. The safety checks have synthetic coverage and await Wine verification.
 
 ## RUN-02
 
