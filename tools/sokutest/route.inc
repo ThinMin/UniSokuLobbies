@@ -334,7 +334,112 @@ void routeTests()
 		assert(r.failure && !r.titleSteps && !r.sent && !inputMgrs.input.verticalAxis);
 		inputMgrs.pause=0;inputMgrs.input={};
 	}
-	std::cout<<"Passed 3J.2f native title, manual handoff, invalid modes and title input ownership.\n";
+	// Recreate the five edges from the 104-poll title. The old trace
+	// reported a nonzero aggregate flag, but did not identify the field.
+	// Try each flag separately and also an already open menu.
+	for (int i=0;i<8;++i) {
+		const bool wake=i<6,replay=i%2;
+		const int flags=wake ? 1<<(i/2) : 0;
+		const auto *ref=refs[1];
+		const auto plan="W "+std::to_string(wake)+" 3 "+std::to_string(flags);
+		start("32000000000000e"+std::to_string(i),"AUTO",recipe,replay?plan.c_str():"M");
+		auto &r=offlineSession->route();
+		inputMgrs.pause=flags&1; inputMgrs.select=flags&2; inputMgrs.readInKeys=flags&4;
+		int pos=0,state=wake?0:2;
+		for (int t=1;t<300 && r.phase==OfflineRoute::Title;++t) {
+			physical={};
+			if (!replay) {
+				physical.a=(wake && t==47) || t==104;
+				physical.verticalAxis=t==72 || t==80 || t==89;
+			}
+			KeymapManagerSetInputs(&m.other);
+			inputMgrs.input=physical;
+			r.beforeTitle(pos,state,ref,true);
+			assert(!r.failure && m.other.input.a==physical.a && m.other.input.verticalAxis==physical.verticalAxis);
+			int next=SCENE_TITLE;
+			if (inputMgrs.input.a) {
+				if (!state) { assert(wake && !pos && t==47); state=2; }
+				else { assert(pos==3); next=SCENE_SELECT; }
+			} else if (inputMgrs.input.verticalAxis) {
+				assert(state==2 && pos<3);
+				++pos;
+			}
+			r.releaseTitlePulse();
+			assert(inputMgrs.input.a==physical.a && inputMgrs.input.verticalAxis==physical.verticalAxis);
+			r.title(next,pos,state,ref,true,true);
+			assert(!r.failure);
+		}
+		assert(r.titleSource==OfflineRoute::PairedTitle && r.phase==OfflineRoute::Enter);
+		assert(r.titleSteps==4u+wake && r.titleGoal==r.titleSteps && r.titleBound+1==r.titlePolls);
+		if (!replay) assert(r.titlePolls==104);
+		inputMgrs.pause=inputMgrs.select=0; inputMgrs.readInKeys=false;
+		inputMgrs.input=physical={};
+		mode(SCENE_SELECT);navigate();complete(false);
+	}
+	const char *invalidPlans[]={"W","W 2 1 1","W 1 0 0","W 1 4 0","W 1 1 -1","W 1 1 8","W 1 1 1 x"};
+	for (int i=0;i<7;++i) {
+		start("32000000000000f"+std::to_string(i),"BATCH",recipe,invalidPlans[i]);
+		assert(!offlineSession);
+	}
+	// An unchanged secondary flag cannot override a live controller
+	// veto, an owner change, a second poll, lost focus or native mismatch.
+	for (int bad=0;bad<16;++bad) {
+		start("32000000000001"+std::to_string(10+bad),"AUTO",recipe,"W 1 3 2");
+		auto &r=offlineSession->route();
+		inputMgrs.select=2;
+		for (int t=1;t<=46;++t) {
+			KeymapManagerSetInputs(&m.other);
+			r.beforeTitle(0,0,refs[1],true);
+			assert(!r.failure && OfflineRoute::neutral(inputMgrs.input));
+			r.title(SCENE_TITLE,0,0,refs[1],true,true);
+		}
+		if (bad==0) m.other.pause=1;
+		if (bad==1) m.other.select=1;
+		if (bad==2) m.other.readInKeys=true;
+		if (bad==3) inputMgrs.select=0;
+		if (bad==4) inputMgrs.select=3;
+		if (bad==5) inputMgrs.readInKeys=true;
+		if (bad==6) foreground=0;
+		if (bad==7) mainMode=BATTLE_MODE_VSCLIENT;
+		if (bad==8) subMode=BATTLE_SUBMODE_REPLAY;
+		if (bad==9) inputMgrs.input.b=1;
+		if (bad==10) physical.a=1;
+		KeymapManagerSetInputs(bad==11?&m.left:&m.other);
+		if (bad==12) KeymapManagerSetInputs(&m.left);
+		const auto *ref=bad==13?&inputMgrs.input:refs[1];
+		r.beforeTitle(0,0,ref,bad!=14);
+		assert(inputMgrs.input.a==(bad==15) && !inputMgrs.input.verticalAxis);
+		r.releaseTitlePulse();
+		r.title(SCENE_TITLE,0,0,ref,true,true);
+		assert(r.failure && !r.titleSteps && !r.sent && !inputMgrs.input.a);
+		m.other.pause=m.other.select=0; m.other.readInKeys=false;
+		inputMgrs.select=0; inputMgrs.readInKeys=false;
+		foreground=10; inputMgrs.input=physical={};
+	}
+	// The recorded secondary flag pattern is a replay precondition.
+	start("3200000000000126","AUTO",recipe,"W 1 3 2");
+	for (int i=0;i<2;++i) {
+		auto &r=offlineSession->route();
+		KeymapManagerSetInputs(&m.other);
+		r.beforeTitle(0,0,refs[1],true);
+		r.title(SCENE_TITLE,0,0,refs[1],true,true);
+	}
+	assert(offlineSession->route().failure && OfflineRoute::neutral(inputMgrs.input));
+	// A confirmation that stays on the title cannot start the duel.
+	start("3200000000000127","AUTO",recipe,"W 1 3 0");
+	for (int t=0;t<200 && !offlineSession->route().failure;++t) {
+		auto &r=offlineSession->route();
+		const int pos=t?r.titlePosition:0,state=t?r.titleState:0;
+		KeymapManagerSetInputs(&m.other);
+		r.beforeTitle(pos,state,refs[1],true);
+		const int after=pos+inputMgrs.input.verticalAxis;
+		const int status=inputMgrs.input.a?2:state;
+		r.releaseTitlePulse();
+		r.title(SCENE_TITLE,after,status,refs[1],true,true);
+	}
+	assert(offlineSession->route().failure && offlineSession->route().titleSteps==4 &&
+	       !offlineSession->route().sent && OfflineRoute::neutral(inputMgrs.input));
+	std::cout<<"Passed 3J.2g native title, manual handoff, invalid modes and title input ownership.\n";
 	for(bool batch : {false,true}) {
 		auto dir=start(batch?"3200000000000003":"3200000000000002",batch?"BATCH":"AUTO",recipe);
 		enter();navigate();complete(batch);

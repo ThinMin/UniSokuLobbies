@@ -133,6 +133,40 @@ def check_series(tmp):
                            dict(events=info['events'][:-1]),dict(events=info['events'][::-1]),
                            dict(events=[info['events'][0][:6]+[2,1],*info['events'][1:]])):
                 assert not s.title_plan(dict(result,title_probe=dict(ev,menu=dict(info,**change))))
+        for i in range(8):
+            test = tmp/'Duels'/('32000000000000e'+str(i))
+            wake, replay = int(i<6), i%2
+            flags = (1 << (i//2)) if wake else 0
+            if not replay:
+                spec = learn
+            (test/'source.txt').write_text(spec['source']+'\n')
+            s.save(test/'build.json',dict(sha256=spec['hashes']))
+            assert s.collect(test,out,s.AUTO,spec)=='finished'
+            result = s.read(out/test.name/'selection.json')
+            ev = result['title_probe']
+            info = ev['menu']
+            assert ev['source']==7 and ev['steps']==ev['goal']==4+wake
+            assert ev['states']==[0]*wake+[2]*4 and ev['bound']==ev['polls']-1
+            spec = s.pilot(out,test.name)
+            assert spec['title']==f'W {wake} 3 {flags}\n'
+            if replay:
+                assert s.source(out,test.name,s.AUTO)==spec
+            else:
+                reject(lambda:s.source(out,test.name,s.AUTO))
+                assert result['title']==[104,3,2,3]
+                assert info['events']==([[47,0,0,5,5,0,0,2]]*wake+[
+                    [72,0,2,4,4,0,1,2], [80,1,2,4,4,0,2,2],
+                    [89,2,2,4,4,0,3,2], [104,3,2,5,5,0,3,2]])
+            for change in (dict(goal=3),dict(states=[1]*(4+wake)),dict(bound=4),
+                           dict(unsafe=1),dict(unfocused=1),dict(build='SOKU-3J2F-TITLE')):
+                assert not s.title_plan(dict(result,title_probe=dict(ev,**change)))
+            rows = info['events']
+            for change in (dict(changes=1),dict(flags=8),dict(reference=4),dict(paired_samples=0),
+                           dict(conflicts=1),dict(poll_edges=1),dict(events=rows[1:]),
+                           dict(events=[rows[0][:-1]+[1],*rows[1:]]),
+                           dict(events=[rows[0][:3]+[3]+rows[0][4:],*rows[1:]]),
+                           dict(events=rows[:-1]+[[ev['polls']-1]+rows[-1][1:]])):
+                assert not s.title_plan(dict(result,title_probe=dict(ev,menu=dict(info,**change))))
         trial = tmp/'migration'
         trial.mkdir()
         key='modules/UniSokuLobbies/UniSokuLobbies.dll'
@@ -309,4 +343,4 @@ def check_series(tmp):
         assert s.audit(s.read(journal))['failed'] == 1 and s.audit(s.read(journal))['pending'] == 1
         reject(lambda:s.new_queue([recipe],0,0))
         reject(lambda:s.new_queue([recipe],1,3))
-    print('Passed 3J.2f staged client checks, assisted and automatic title gates, held-direction expansion, run provenance, release evidence, stalls, ten requests, resume and bounded retries.')
+    print('Passed 3J.2g staged client checks, assisted and automatic title gates, held-direction expansion, run provenance, release evidence, stalls, ten requests, resume and bounded retries.')

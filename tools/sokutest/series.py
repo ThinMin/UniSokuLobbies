@@ -16,7 +16,7 @@ from . import duel, holds
 
 OBS, AUTO, BATCH = duel.ROUTES
 INPUT_BUILD = 'SOKU-3J2B-INPUTS'  # unchanged select input format
-TITLE_BUILD = 'SOKU-3J2F-TITLE'
+TITLE_BUILD = 'SOKU-3J2G-TITLE'
 INCONCLUSIVE = ('repeated-guard-stall', 'live-tick-limit')
 ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError)
 
@@ -165,22 +165,77 @@ def menu_sequence(events, states, replay, ticks):
     return step==4
 
 
+def paired_title_plan(probe, ticks):
+    """Accept only the native state-2 sequence, including any opening A."""
+    info = probe.get('menu')
+    n = probe['goal']
+    replay = probe.get('replay')
+    fields = ('samples','paired_samples','direct_refs','steps','sdk_edges','poll_edges',
+              'conflicts','unsafe','pulses','reference','flags','changes')
+    if (not isinstance(info,dict) or type(replay) is not bool
+            or any(type(info.get(k)) is not int or info[k]<0 for k in fields)
+            or any(type(probe.get(k)) is not int or probe[k] for k in
+                   ('multiple','missing','null_refs','unfocused','blocked','outside','unsafe'))
+            or not ticks==probe['polls']==probe['unmatched']
+            or not ticks-1==probe['bound']==info['samples']==info['direct_refs']==info['paired_samples']
+            or info['reference'] not in (1,2,3) or info['flags']>7 or info['changes']
+            or info['conflicts'] or info['unsafe'] or info['steps']!=n
+            or info['pulses']!=(n if replay else 0)
+            or info['sdk_edges']!=(0 if replay else n) or info['poll_edges']!=info['sdk_edges']):
+        return None
+    wake = n-4
+    if probe['states'] != [0]*wake+[2]*4:
+        return None
+    # Compare both observed edges (or a single emitted pulse) and the
+    # immediate response. Only the final A may return SCENE_SELECT.
+    events = info.get('events')
+    if not isinstance(events,list) or not n<=len(events)<=16:
+        return None
+    expected = [(0,0,5,0)]*wake+[(i,2,4,i+1) for i in range(3)]+[(3,2,5,3)]
+    step = last = 0
+    for row in events:
+        if not isinstance(row,list) or len(row)!=8 or any(type(v) is not int for v in row):
+            return None
+        tick,pos,state,poll,sdk,pulse,after,status = row
+        if not last<tick<=ticks or step>=n:
+            return None
+        if not wake and not step and not last and row[1:]==[0,0,0,0,0,0,2]:
+            last = tick
+            continue
+        key = pulse if replay else sdk
+        if (tick-last<2 or status!=2 or (pos,state,key,after)!=expected[step]
+                or (replay and (poll or sdk)) or (not replay and (pulse or poll!=sdk))):
+            return None
+        step += 1
+        last = tick
+    if step!=n or last!=ticks:
+        return None
+    return f"W {wake} {info['reference']} {info['flags']}\n"
+
+
 def title_plan(menu):
-    # Down from 0, 1 and 2, then confirm on 3. Require all four polls
-    # and the native title exit observed on this same finished selection.
     evidence = menu.get('title_probe',{})
+    if not isinstance(evidence,dict):
+        return None
     source = evidence.get('source')
     states = evidence.get('states')
     counts = evidence.get('source_polls')
-    if (evidence.get('build') != TITLE_BUILD or evidence.get('steps') != 4
-            or evidence.get('invalid') is not False or type(source) is not int or source not in range(1,7)
-            or menu['title'][1:] != [3,2,3] or not isinstance(states,list) or len(states) != 4
-            or any(type(n) is not int or n not in (0,1) for n in states)
+    title = menu.get('title')
+    n = evidence.get('goal')
+    if (evidence.get('build') != TITLE_BUILD or type(n) is not int or n not in (4,5)
+            or type(evidence.get('steps')) is not int or evidence['steps']!=n
+            or evidence.get('invalid') is not False or type(source) is not int or source not in range(1,8)
+            or not isinstance(title,list) or any(type(v) is not int for v in title) or title[1:]!=[3,2,3]
+            or not isinstance(states,list) or len(states)!=n or any(type(v) is not int for v in states)
             or not isinstance(counts,list) or len(counts) != 4
-            or any(type(n) is not int or n < 0 for n in counts)
+            or any(type(v) is not int or v<0 for v in counts)
             or any(type(evidence.get(k)) is not int for k in ('bound','polls','unmatched'))
-            or not 4 <= evidence['bound'] <= evidence['polls'] or (source<=4 and counts[source-1] < 4)
+            or not n <= evidence['bound'] <= evidence['polls'] or (source<=4 and counts[source-1] < n)
             or evidence['unmatched'] < 0 or sum(counts)+evidence['unmatched'] != evidence['polls']):
+        return None
+    if source==7:
+        return paired_title_plan(evidence,title[0])
+    if n!=4 or any(v not in (0,1) for v in states):
         return None
     if source in (5,6):
         # These steps come from the SDK menu buffer during unmatched
@@ -254,7 +309,7 @@ def check_build(folder, kind, spec, *, prepare=False):
         if record.exists():
             raise ValueError('Unexpected prior client-change record')
         save(record,change)
-        print('Assisted pilot | 3J.2f client changed | other staged hashes match')
+        print('Assisted pilot | 3J.2g client changed | other staged hashes match')
     elif read(record) != change:
         raise ValueError('Client change disagrees with the original observation')
 
@@ -629,7 +684,7 @@ def main(argv=None):
         dll = duel.client(args.dll,TITLE_BUILD)
         print(f'Game {game}\nClient {dll}\nTest folder {out}')
         if args.check:
-            print('PASS | pack layout and 32-bit 3J.2f native title DLL marker')
+            print('PASS | pack layout and 32-bit 3J.2g native title DLL marker')
             return 0
         wine = shutil.which(args.wine)
         if not wine:
