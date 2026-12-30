@@ -6,6 +6,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 | --- | --- |
 | Missing include or test launcher on a fresh checkout | [BUILD-02](#build-02) |
 | Automatic start crashes at VS Player or records no title input | [RUN-01](#run-01) |
+| Game closes before the victory screen | [Batch exits](#window-closes-before-the-victory-screen) |
 | Correct fighters appear but the recorded route cannot be replayed | [RUN-02](#run-02) |
 | Both players stay active but the fight stops progressing | [AI-01](#ai-01) |
 | Switching cabinets or leaving a room crashes the client | [LOB-01](#lob-01) |
@@ -16,7 +17,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 ## RUN-01
 
-**3J.2h passed all three standalone starts. Consecutive starts remain open.** A previous forced transition crashed before character selection. The supervised 3J.2d start reached a natural finish via the game handler. Its title probe bound none of 520 polls. The old counter combined a pointer identity check with scene, focus and input checks, so the underlying cause remains uncertain.
+**Resolved for the tested 3J.2h configuration. Three consecutive Wine starts passed.** A previous forced transition crashed before character selection. The supervised 3J.2d start reached a natural finish via the game handler. Its title probe bound none of 520 polls. The old counter combined a pointer identity check with scene, focus and input checks, so the underlying cause remains uncertain.
 
 **3J.2e Wine finding.** All 641 polls missed the four known input identities. References were present, with one poll per title callback and no focus or safety rejections. The verified selection and terminal score remain usable as match evidence only.
 
@@ -30,7 +31,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **Implemented on experimental.** 3J.2h records the controller slot and issues each source 7 press in the current controller poll. The same edge must appear in the SDK menu before the game processes it. A missing edge stops the route with `title-controller-not-delivered`. There is no menu-only retry. Older `W` plans are rejected. Sources 5 and 6 are diagnostic only.
 
-**3J.2h Wine verification.** A new supervised capture and the first fully automatic replay both reached a 2–0 terminal score. The automatic run passed 5/5 title steps, 122/123 bound callbacks and all 36 selections. The swapped automatic replay also passed 5/5 with 122/123 polls bound and reached a natural finish. Neither standalone replay reproduced the 3J.2g crash. These results support the controller change without proving the exact cause. Keep this issue open through the [three-start test](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests).
+**3J.2h Wine verification.** A new supervised capture and the first fully automatic replay both reached a 2–0 terminal score. The automatic run passed 5/5 title steps, 122/123 bound callbacks and all 36 selections. The swapped automatic replay also passed 5/5 with 122/123 polls bound and reached a natural finish. Neither standalone replay reproduced the 3J.2g crash. These results support the controller change without proving the exact cause.
 
 **A complete step counter can accompany an invalid path.** The title recorded 5/5 required steps and `invalid=true`. It saw 11 presses on both sources. After the opening A, six Down presses took the cursor from position 0 to 6. Three Up presses returned it to VS Player at 3 before the final A. That detour invalidates automatic title replay. The log also shows 61 polls outside the title context and zero unfocused polls. Use `--learn-title` for a fresh title capture. Preserve the selection and result.
 
@@ -38,7 +39,13 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **Assisted mirror title.** The fourth Down moved past VS Player at tick 473. Up at 494 returned to VS Player. The 5/5 counter measures required steps and excludes extra inputs. The seven matching controller and SDK inputs include this detour. No focus loss was recorded. This capture remains ineligible for replay.
 
-**Mirror title retry passed.** The launcher accepted the manual title with 5/5 steps, 598/599 bound polls and **Next full pilot**. Automatic replay passed 5/5 with 122/123 bound polls, delivered 39 selection taps and reached a terminal score. The earlier crash did not recur. Keep RUN-01 open through the [three consecutive launches](../tools/sokutest/3J2.md#three-consecutive-starts) and verify automatic closure between games.
+**Mirror title retry passed.** The launcher accepted the manual title with 5/5 steps, 598/599 bound polls and **Next full pilot**. Automatic replay passed 5/5 with 122/123 bound polls, delivered 39 selection taps and reached a terminal score. The earlier crash did not recur.
+
+**Consecutive starts verified.** All three requests in the first Wine queue passed on attempt one. Each replay entered selection, reached a terminal score and exited before the launcher advanced. The original crash did not recur. Its exact cause remains unproven.
+
+### Window closes before the victory screen
+
+A batch window may close as soon as the client saves a terminal result. Check the score, traces and journal. A verified finish counts even if the victory screen never appears. A stall or tick limit is inconclusive. Missing results, failed checks or a stuck window need investigation. Keep the journal and affected run ID.
 
 ## RUN-02
 

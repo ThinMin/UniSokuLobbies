@@ -11,7 +11,7 @@ UniSokuLobbies adds a relay to SokuLobbies so players can connect when their net
 | [master](https://github.com/ThinMin/UniSokuLobbies/tree/master) | Directory, room and relay changes without the custom AI commits |
 | [experimental](https://github.com/ThinMin/UniSokuLobbies/tree/experimental) | The same networking base plus the CPU cabinet, combat controller, offline match hooks and these documents |
 
-Use the [Win32 build instructions](CurrentState.md#build-the-client) for a clean checkout. The client-only option skips the server SFML dependency. The 3J.2h offline runner completed standalone automatic Wine matches for Tenshi Lunatic versus Marisa Hard, the swapped seats and the Tenshi mirror. Keep the same DLL for the [three consecutive launches and recovery tests](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests). The queues have synthetic coverage and await live verification.
+Use the [Win32 build instructions](CurrentState.md#build-the-client) for a clean checkout. The client-only option skips the server SFML dependency. The 3J.2h offline runner completed three consecutive Wine matches for the original, swapped and mirror pairings. All three reached terminal scores. [Batch windows can close before the victory screen](KnownIssues.md#window-closes-before-the-victory-screen). Keep the same DLL for the [ten-request recovery test](../tools/sokutest/3J2.md#ten-requests-and-one-deliberate-interruption), which has synthetic coverage and awaits live verification.
 
 ## How the components fit together
 
