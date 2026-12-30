@@ -32,9 +32,13 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **3J.2h Wine verification.** A new supervised capture and the first fully automatic replay both reached a 2–0 terminal score. The automatic run passed 5/5 title steps, 122/123 bound callbacks and all 36 selections. The 3J.2g crash did not recur on this start. The result supports the controller change without proving the exact cause. Keep this issue open through the [three-start test](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests).
 
+**A complete step counter can accompany an invalid path.** The title recorded 5/5 required steps and `invalid=true`. It saw 11 presses on both sources. After the opening A, six Down presses took the cursor from position 0 to 6. Three Up presses returned it to VS Player at 3 before the final A. That detour invalidates automatic title replay. The log also shows 61 polls outside the title context and zero unfocused polls. Use `--learn-title` for a fresh title capture. Preserve the selection and result.
+
 ## RUN-02
 
 **Resolved for the original route.** The validator expanded 23 observed taps to 36. All five assisted pilots and the fully automatic 3J.2h replay delivered those 36 selections. The fighters, decks and stage agreed at loading and first play. Preserve that recording. For new routes use separate taps and accept expansion only when the recorded transitions support it.
+
+**Swapped pairing, pending replay.** A held Right moved the second fighter cursor from 10 to 11, then from 11 to 12 exactly 35 callbacks later. The validator recovered a single repeat on the shared input map. The resulting plan has 33 recorded taps plus one Right, for 34 total. It adds no confirmations and leaves the observation unchanged. Use [the recovery procedure](../tools/sokutest/3J2.md#recover-a-held-direction) and check the assisted run before attempting an unattended start.
 
 ## AI-01
 

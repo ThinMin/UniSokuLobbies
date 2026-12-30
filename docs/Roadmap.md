@@ -27,6 +27,9 @@ Use these checks for Stage 3J.2 before expanding the schedule.
 - [x] Capture a fresh 3J.2h title under Wine. The assisted pilot learned 5/5 presses and verified all 36 selections.
 - [x] Replay the assisted ID from launch. The first hands-off Wine run entered VS Player, verified the target, delivered 4,270 paired inputs and finished 2–0.
 - [x] Exercise `--three` and `--test-resume` with synthetic archives, including an interruption after the fifth archive and a second resume with no extra launches.
+- [x] Observe the swapped matchup on Wine. The requested target and rematch release passed. The saved selection expands to 34 taps offline.
+- [ ] [Learn a clean swapped title](../tools/sokutest/3J2.md#recover-a-held-direction), validate all 34 taps under Wine, then complete an unattended swapped start.
+- [ ] Record and replay the Tenshi mirror. Keep its automatic run ID.
 - [ ] [Complete three consecutive starts](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests) under Wine for the original pairing, swapped seats and a mirror. Confirm fresh counters and multiple natural finishes. Use Tenshi Lunatic versus Marisa Hard, then swap seats and finally use Tenshi Lunatic versus Tenshi Hard. Keep decks 0/0 and stage 5.
 - [ ] Interrupt and resume ten requests under Wine, cycling the three pairings three times and ending with the original. Reconcile every request exactly once and track retries separately.
 - [ ] Stop on focus loss, an unexpected menu or a selection mismatch. Keep stalls and timeouts separate from wins.
