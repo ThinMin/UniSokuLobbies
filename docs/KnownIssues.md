@@ -34,11 +34,15 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **A complete step counter can accompany an invalid path.** The title recorded 5/5 required steps and `invalid=true`. It saw 11 presses on both sources. After the opening A, six Down presses took the cursor from position 0 to 6. Three Up presses returned it to VS Player at 3 before the final A. That detour invalidates automatic title replay. The log also shows 61 polls outside the title context and zero unfocused polls. Use `--learn-title` for a fresh title capture. Preserve the selection and result.
 
+**Tenshi mirror observation.** The manual title reached 5/5 steps but was marked invalid. The report shows seven SDK input edges, 269/331 bound polls, 61 outside the title context and zero unfocused polls. The summary does not identify the extra inputs. Use `--learn-title` to capture the direct path to offline VS Player. Keep the verified fight and rematch evidence.
+
 ## RUN-02
 
 **Resolved for the original route.** The validator expanded 23 observed taps to 36. All five assisted pilots and the fully automatic 3J.2h replay delivered those 36 selections. The fighters, decks and stage agreed at loading and first play. Preserve that recording. For new routes use separate taps and accept expansion only when the recorded transitions support it.
 
 **Swapped selection verified on Wine.** A held Right moved the second fighter cursor from 10 to 11, then from 11 to 12 exactly 35 callbacks later. The validator recovered a single repeat on the shared input map. The resulting plan has 33 recorded taps plus one Right, for 34 total. It adds no confirmations and leaves the observation unchanged. The assisted pilot and the fully automatic replay each delivered all 34 taps and verified `[1,14,0,0,5]`.
+
+**Mirror selection recovery pending.** The original selection remains `usable=false`. The launcher recovered one repeated direction from the 38 recorded taps and proposed 39 state-checked taps. Delivery of that plan still needs live verification. Use `--expand-holds` together with `--learn-title` for the assisted start. Only the following fully automatic run can supply the third queue ID.
 
 ## AI-01
 

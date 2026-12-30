@@ -2,7 +2,7 @@
 
 Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
-**Next Wine test** — [Record and replay the Tenshi mirror](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests) on the same 3J.2h DLL. Use P1 Lunatic, P2 Hard, first decks and Bhava-Agra. The original and swapped automatic runs are ready for the three-start test.
+**Next Wine test** — [Capture a clean title](../tools/sokutest/3J2.md#recover-a-held-direction) for the observed Tenshi mirror. Keep the same 3J.2h DLL and use `--expand-holds --learn-title`. Verify the 39 selection taps before attempting a fully automatic replay.
 
 ## Implemented on experimental
 
@@ -27,6 +27,7 @@ The 3G.3 controller and the stable networking branch remain unchanged. Documenta
 - The 32-bit SDK field offsets passed. All 800 reference cases matched 3G.3 across 400 ordered pairs, two difficulties and 1,500 samples per case. Synthetic titles, ownership changes, focus loss, incorrect selections, stalls, interrupted queues and conflicting archives are exercised without the game.
 - [Launcher checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52723395728) passed on Linux and Windows. A synthetic test used C++ fixture archives for all three pairings. It rejected assisted IDs, wrong seats, difficulties, decks, stage, conflicting archives and an altered recovery order. The watcher left request five running after its archive was available. Resume reconciled that ID once and completed all ten requests in ten launches. A second resume started no games. These checks model the game and process exit.
 - [Observation checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52725612688) passed on Linux and Windows. The launcher tests cover a held direction on the shared map, a valid title, an invalid title with a complete step counter and rejection of a broken route. The C++ runner delivered the 34-step plan in a model with simulated title responses and selection changes. The model reached `[1,14,0,0,5]`. With different repeat timing, a missing confirm, a changed input handoff or a skipped position, validation failed.
+- The local synthetic suite passed with all 800 reference cases identical to 3G.3. In a separate Python test, a simulated Tenshi mirror with invented cursor states and timing recovered the exact 39-tap reference from 38 recorded taps and one repeat. Moving the repeat by one tick caused rejection. This check used no game or player archive.
 
 ## Wine evidence
 
@@ -57,7 +58,11 @@ Both reports show a verified `[14,1,0,0,5]` target, complete traces, and zero pa
 
 **Swapped assisted pilot on Wine.** The launcher accepted the new 5/5 title with 407 of 408 polls bound and printed **Next full pilot**. The title was manual (`replay=false`). Automatic selection delivered all 34 taps, including the recovered Right, and verified `HL [1,14,0,0,5]`. P2 Tenshi Lunatic beat P1 Marisa Hard 2–0. Both seats received 4,088 inputs with zero partial deliveries, blocks, frame gaps or invalid maps. The terminal reported complete traces and a final score.
 
-**Swapped automatic replay on Wine.** The player’s terminal output shows a fully automatic start with 5/5 title steps, 122/123 bound polls and all 34 selection taps. The runner verified `HL [1,14,0,0,5]`. P2 Tenshi Lunatic beat P1 Marisa Hard 2–0. Both seats received 4,004 inputs. Both traces were complete, with zero partial deliveries, blocks, frame gaps or invalid maps. The two seat orders have each passed one standalone automatic start. The Tenshi mirror, three consecutive launches and interrupted queue recovery still need live Wine verification.
+**Swapped automatic replay on Wine.** The player’s terminal output shows a fully automatic start with 5/5 title steps, 122/123 bound polls and all 34 selection taps. The runner verified `HL [1,14,0,0,5]`. P2 Tenshi Lunatic beat P1 Marisa Hard 2–0. Both seats received 4,004 inputs. Both traces were complete, with zero partial deliveries, blocks, frame gaps or invalid maps. The two seat orders have each passed one standalone automatic start.
+
+**Tenshi mirror observation on Wine.** The player reported a natural 1–2 finish for P1 Tenshi Lunatic against P2 Tenshi Hard. The runner verified `LH [14,14,0,0,5]` and complete traces. Each player received 7,822 inputs with zero partial deliveries, blocks, frame gaps or invalid maps. On rematch, both players moved independently while the AI input count stayed fixed.
+
+**Replay eligibility.** The manual title reached 5/5 steps but was marked invalid. The report shows seven SDK input edges, 269/331 bound polls, 61 outside the title context and zero unfocused polls. The summary does not identify the extra inputs. The original selection remains `usable=false`. The launcher recovered one repeated direction from the 38 recorded taps and proposed 39 state-checked taps. Delivery of that plan still needs live verification. Only the original and swapped runs qualify for the queue so far. Automatic mirror replay, three consecutive launches and queue recovery still need live Wine verification.
 
 ## Build the client
 
