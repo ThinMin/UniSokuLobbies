@@ -492,6 +492,34 @@ void routeTests()
 	foreground=10;poll();offlineSession->scene(false);
 	assert(offlineSession->route().failure && !offlineSession->duel().stats().paired);
 	assert(offlineSession->duel().done() && !offlineSession->closeRequested());
+	// Lose focus after both seats have played. Either the simulation sample
+	// or the next controller poll can observe the loss first. A menu can
+	// also interrupt polling without a change of foreground window.
+	for (int test=0;test<3;++test) {
+		auto dir=start("320000000000040"+std::to_string(test),"AUTO",recipe);
+		enter();navigate();
+		auto &run=*offlineSession;
+		run.selected();run.afterSelect(SCENE_LOADING);
+		mode(SCENE_BATTLE);
+		for (int i=0;i<8;++i) {
+			sampleDuel(m.battle,++m.frame);poll();run.scene(false);
+		}
+		assert(run.duel().stats().paired==8 && !run.route().failure);
+		if (test==2) menuManager={&m.menu};
+		else foreground=0;
+		if (test==0) sampleDuel(m.battle,++m.frame);
+		poll();run.scene(false);
+		foreground=10;menuManager.clear();
+		assert(run.route().failure && std::string(run.route().failure)==
+		       (test==0?"lost-battle-focus":"battle-interrupted"));
+		assert(run.duel().state()==OfflineDuel::State::Aborted && !run.closeRequested());
+		assert(exists(dir/"error.txt") && exists(dir/"result.json"));
+		// Restoring the window must not resume either bot.
+		sampleDuel(m.battle,++m.frame);poll();run.scene(false);
+		assert(run.duel().stats().paired==8 && run.duel().stats().blocked==1);
+		assert(OfflineRoute::neutral(m.left.input) && OfflineRoute::neutral(m.right.input));
+	}
+	std::cout<<"Passed 3J.2 active battle focus loss, menu interruption and no restart after refocus.\n";
 	auto bad=start("3200000000000004","AUTO",recipe);
 	enter();navigate();gameParams.stageId=1;
 	offlineSession->selected();offlineSession->afterSelect(SCENE_LOADING);

@@ -365,6 +365,9 @@ def observation_advice(out, folder, menu):
 
 
 def collect(folder, out, kind, spec=None):
+    # An interrupted battle can publish both an error and an aborted
+    # result. Keep it out of the archive even on an explicit --collect.
+    check_stop(folder,out)
     duel.collect(folder, out)
     dest = duel.private(out,folder.name)
     if kind == OBS:
@@ -447,8 +450,11 @@ def diagnostics(folder, out):
         return
     dest = duel.private(out,Path('diagnostics')/identifier(folder.name))
     dest.mkdir(exist_ok=True, parents=True)
-    for name in ('selection.json','error.txt','request.txt','ready.txt','source.txt','build.json','route.txt',
-                 'progress.json','title.txt','client-change.json'):
+    names = ('selection.json','error.txt','request.txt','ready.txt','source.txt','build.json','route.txt',
+             'progress.json','title.txt','client-change.json')
+    if (folder/'error.txt').is_file():
+        names += ('started.txt','result.json')
+    for name in names:
         path = duel.private(folder,name)
         if path.is_file() and not (dest/name).exists():
             with (dest/name).open('xb') as f:
@@ -458,6 +464,13 @@ def diagnostics(folder, out):
 
 class SafetyStop(ValueError):
     """Terminal attempt. Halt this invocation until explicit user resume."""
+
+
+def check_stop(folder, out):
+    error = folder/'error.txt'
+    if error.is_file():
+        diagnostics(folder,out)
+        raise SafetyStop(error.read_text().strip())
 
 
 class Worker:
@@ -470,9 +483,7 @@ class Worker:
         if duel.running():
             raise ValueError('Another Soku process is still open. Close it normally.')
         if recover:
-            if (folder/'error.txt').is_file():
-                diagnostics(folder,self.out)
-                raise SafetyStop((folder/'error.txt').read_text().strip())
+            check_stop(folder,self.out)
             if (folder/'result.json').is_file():
                 return collect(folder,self.out,kind,spec)
             if (self.out/run/'result.json').is_file():
@@ -504,6 +515,8 @@ class Worker:
             if kind == BATCH:
                 wait_exit(proc)
             return outcome
+        except SafetyStop:
+            raise  # check_stop already preserved the diagnostics
         except ERRORS as exc:
             diagnostics(folder,self.out)
             if (folder/'error.txt').is_file():
@@ -516,8 +529,8 @@ class Worker:
             if kind != BATCH:
                 if proc.poll() is None or duel.running():
                     print('Close the game normally.')
-                if (folder/'result.json').is_file():
-                    print(f'Recover a completed match with --collect {run}.')
+                if (folder/'result.json').is_file() and not (folder/'error.txt').exists():
+                    print(f'Check a saved result with --collect {run}.')
 
 
 def new_queue(specs, repeat, retries):

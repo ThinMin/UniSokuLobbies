@@ -1,6 +1,9 @@
 """Offline protocol and interrupted queue regression tests. No Wine required."""
 import contextlib
 import io
+import shutil
+from pathlib import Path
+from unittest.mock import Mock, patch
 from . import series as s
 
 
@@ -154,8 +157,6 @@ def check_title_retry(out, folder, spec):
 def check_three_starts(tmp, out, original, batch):
     """Use C++ fixture archives for all three physical seat orders."""
     from copy import deepcopy
-    from pathlib import Path
-    from unittest.mock import patch
 
     sources = [original,'3200000000000306','3200000000000307']
     batches = [batch,'3200000000000006','3200000000000007']
@@ -254,6 +255,47 @@ def check_three_starts(tmp, out, original, batch):
     assert parent.read_bytes()==before and s.main(['--resume',trial['queue'],*opts])==0
 
 
+def check_battle_stops(tmp, pilot):
+    # Use the C++ hook's files for both focus paths and a native menu.
+    # Replace only the pack and process, leaving the watcher and CLI intact.
+    out = tmp/'Stops'
+    shutil.copytree(pilot,out/pilot.name)
+    pack = out/'.pack'/'Soku'
+    target = Path('test.dll')
+    worker = s.Worker(pack,target,{},'wine',out)
+    spec = s.pilot(out,pilot.name)
+    def write_build(pack,folder,cfg):
+        s.save(folder/'build.json',dict(sha256=spec['hashes']))
+    def launch(*args,**kwargs):
+        run = kwargs['env'][s.duel.TOKEN]
+        for name in ('ready.txt','started.txt','selection.json','progress.json','result.json','error.txt'):
+            (worker.base/run/name).write_bytes((tmp/'Duels'/run/name).read_bytes())
+        return Mock(poll=lambda:None)
+    for i,reason in enumerate(('lost-battle-focus','battle-interrupted','battle-interrupted')):
+        run = '320000000000040'+str(i)
+        with contextlib.redirect_stdout(io.StringIO()) as lines, \
+                patch.object(s.duel,'running',return_value=False), \
+                patch.object(s.duel,'write_build',write_build), \
+                patch.object(s.subprocess,'Popen',side_effect=launch) as process, \
+                patch.object(s.duel,'settings',return_value=({},target)):
+            try:
+                worker.run(run,s.AUTO,spec)
+            except s.SafetyStop as exc:
+                assert str(exc)==reason
+            else:
+                raise AssertionError('Battle interruption accepted')
+            assert 'Diagnostics |' in lines.getvalue() and '--collect' not in lines.getvalue()
+            assert (out/'diagnostics'/run/'result.json').exists() and not (out/run).exists()
+            assert s.main(['--collect',run,'--out',str(out)])==1
+            assert 'FAIL | '+reason in lines.getvalue() and 'PASS |' not in lines.getvalue()
+            process.assert_called_once()
+        dest = out/'diagnostics'/run
+        assert (dest/'error.txt').read_text().strip()==reason and not (out/run).exists()
+        result = s.read(dest/'result.json')
+        assert result['run']==run and result['status']=='aborted' and result['winner']=='none'
+        assert not result['terminal_score'] and result['paired']==8 and result['blocked']==1
+
+
 def check_series(tmp):
     out = tmp/'Series'
     out.mkdir()
@@ -267,6 +309,7 @@ def check_series(tmp):
                 spec = s.source(out,ids[i-1],s.duel.ROUTES[i-1])
                 (folder/'source.txt').write_text(ids[i-1]+'\n')
             assert s.collect(folder,out,kind,spec) == 'finished'
+        check_battle_stops(tmp,out/ids[1])
         # A supervised pilot can replace the client alone. It must
         # complete a second, unattended start before it can seed a queue.
         assisted = tmp/'Duels'/'3200000000000054'
