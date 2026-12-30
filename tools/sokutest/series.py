@@ -16,7 +16,7 @@ from . import duel, holds
 
 OBS, AUTO, BATCH = duel.ROUTES
 INPUT_BUILD = 'SOKU-3J2B-INPUTS'  # unchanged select input format
-TITLE_BUILD = 'SOKU-3J2G-TITLE'
+TITLE_BUILD = 'SOKU-3J2H-TITLE'
 INCONCLUSIVE = ('repeated-guard-stall', 'live-tick-limit')
 ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError)
 
@@ -136,42 +136,13 @@ def classify(folder, version, *, allow_partial_menu=False, expand_holds=False):
     return dict(outcome=outcome, route=route, levels=levels, target=target, hashes=hashes)
 
 
-def menu_sequence(events, states, replay, ticks):
-    # Check the saved edge and native response together. Animation-only
-    # state changes may occur between taps. A truncated path cannot pass.
-    if not isinstance(events,list) or not 4 <= len(events) <= 16:
-        return False
-    last = step = 0
-    for row in events:
-        if not isinstance(row,list) or len(row)!=8 or any(type(v) is not int for v in row):
-            return False
-        tick, pos, state, poll, sdk, pulse, after, status = row
-        if not last < tick <= ticks:
-            return False
-        last = tick
-        if not pulse and sdk in (-2,0) and not poll and pos==after:
-            continue
-        if step>=4 or pos!=step or state!=states[step]:
-            return False
-        key = 4 if step<3 else 5
-        if replay:
-            if poll or sdk or pulse!=key:
-                return False
-        elif pulse or sdk!=key or poll not in (0,key):
-            return False
-        if (step<3 and after!=step+1) or (step==3 and (after,status)!=(3,2)):
-            return False
-        step += 1
-    return step==4
-
-
 def paired_title_plan(probe, ticks):
     """Accept only the native state-2 sequence, including any opening A."""
     info = probe.get('menu')
     n = probe['goal']
     replay = probe.get('replay')
     fields = ('samples','paired_samples','direct_refs','steps','sdk_edges','poll_edges',
-              'conflicts','unsafe','pulses','reference','flags','changes')
+              'conflicts','unsafe','pulses','reference','flags','changes','device','poll_pulses')
     if (not isinstance(info,dict) or type(replay) is not bool
             or any(type(info.get(k)) is not int or info[k]<0 for k in fields)
             or any(type(probe.get(k)) is not int or probe[k] for k in
@@ -181,12 +152,13 @@ def paired_title_plan(probe, ticks):
             or info['reference'] not in (1,2,3) or info['flags']>7 or info['changes']
             or info['conflicts'] or info['unsafe'] or info['steps']!=n
             or info['pulses']!=(n if replay else 0)
-            or info['sdk_edges']!=(0 if replay else n) or info['poll_edges']!=info['sdk_edges']):
+            or info['device']>255 or info['poll_pulses']!=info['pulses']
+            or info['sdk_edges']!=n or info['poll_edges']!=(0 if replay else n)):
         return None
     wake = n-4
     if probe['states'] != [0]*wake+[2]*4:
         return None
-    # Compare both observed edges (or a single emitted pulse) and the
+    # Compare the controller press and the matching SDK edge with the
     # immediate response. Only the final A may return SCENE_SELECT.
     events = info.get('events')
     if not isinstance(events,list) or not n<=len(events)<=16:
@@ -204,13 +176,13 @@ def paired_title_plan(probe, ticks):
             continue
         key = pulse if replay else sdk
         if (tick-last<2 or status!=2 or (pos,state,key,after)!=expected[step]
-                or (replay and (poll or sdk)) or (not replay and (pulse or poll!=sdk))):
+                or (replay and (poll or sdk!=pulse)) or (not replay and (pulse or poll!=sdk))):
             return None
         step += 1
         last = tick
     if step!=n or last!=ticks:
         return None
-    return f"W {wake} {info['reference']} {info['flags']}\n"
+    return f"P {wake} {info['reference']} {info['flags']} {info['device']}\n"
 
 
 def title_plan(menu):
@@ -237,22 +209,9 @@ def title_plan(menu):
         return paired_title_plan(evidence,title[0])
     if n!=4 or any(v not in (0,1) for v in states):
         return None
+    # Menu-only observations have no proven controller to confirm VS Player.
     if source in (5,6):
-        # These steps come from the SDK menu buffer during unmatched
-        # polls. Four position changes alone do not constitute delivery.
-        info = evidence.get('menu',{})
-        if (not isinstance(info,dict) or type(evidence.get('replay')) is not bool
-                or any(type(info.get(k)) is not int or info[k]<0
-                       for k in ('samples','direct_refs','steps','sdk_edges','conflicts','unsafe','pulses'))
-                or not 4 <= info['samples'] <= evidence['unmatched']
-                or info['steps'] != 4 or info['direct_refs'] > info['samples']
-                or (info['direct_refs'] if source==5 else info['samples']-info['direct_refs']) < 4
-                or info['unsafe'] or info['conflicts'] or info['sdk_edges'] > info['samples']
-                or info['pulses'] != (4 if evidence['replay'] else 0)
-                or info['sdk_edges'] != (0 if evidence['replay'] else 4)
-                or type(menu['title'][0]) is not int
-                or not menu_sequence(info.get('events'),states,evidence['replay'],menu['title'][0])):
-            return None
+        return None
     return 'R '+' '.join(map(str,[*states,source]))+'\n'
 
 
@@ -309,7 +268,7 @@ def check_build(folder, kind, spec, *, prepare=False):
         if record.exists():
             raise ValueError('Unexpected prior client-change record')
         save(record,change)
-        print('Assisted pilot | 3J.2g client changed | other staged hashes match')
+        print('Assisted pilot | 3J.2h client changed | other staged hashes match')
     elif read(record) != change:
         raise ValueError('Client change disagrees with the original observation')
 
@@ -684,7 +643,7 @@ def main(argv=None):
         dll = duel.client(args.dll,TITLE_BUILD)
         print(f'Game {game}\nClient {dll}\nTest folder {out}')
         if args.check:
-            print('PASS | pack layout and 32-bit 3J.2g native title DLL marker')
+            print('PASS | pack layout and 32-bit 3J.2h native title DLL marker')
             return 0
         wine = shutil.which(args.wine)
         if not wine:

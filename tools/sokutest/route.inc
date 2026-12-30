@@ -266,29 +266,27 @@ void routeTests()
 	foreground=0; KeymapManagerSetInputs(&m.other); foreground=10;
 	assert(offlineSession->route().failure);
 	// Model 641 single unmatched polls with an independently populated
-	// SDK menu buffer. Only the native handler consumes the four edges.
+	// SDK menu buffer. These diagnostics cannot authorize replay.
 	for (int i=0;i<4;++i) {
-		const bool replay=i%2;
 		const int owner=i<2?5:6;
 		const auto *ref=i<2?refs[1]:&copy;
 		const std::string plan="R 1 1 1 1 "+std::to_string(owner);
-		start("32000000000000c"+std::to_string(i),"AUTO",recipe,replay?plan.c_str():"M");
+		start("32000000000000c"+std::to_string(i),"AUTO",recipe,i%2?plan.c_str():"M");
+		if (i%2) { assert(!offlineSession); continue; }
 		auto &r=offlineSession->route();
 		int pos=0,state=1;
 		for (int t=1;t<=641;++t) {
 			KeymapManagerSetInputs(&m.other);
 			inputMgrs.input={};
-			if (!replay && t>=200 && t<=350 && t%50==0) {
+			if (t>=200 && t<=350 && t%50==0) {
 				if (t==350) inputMgrs.input.a=1;
 				else inputMgrs.input.verticalAxis=1;
 			}
 			r.beforeTitle(pos,state,ref,true);
 			if (inputMgrs.input.verticalAxis) { assert(pos<3); ++pos; }
 			if (inputMgrs.input.a) { assert(pos==3); state=2; }
-			r.releaseTitlePulse();
 			assert(OfflineRoute::neutral(m.other.input) && OfflineRoute::neutral(copy));
-			if (replay) assert(OfflineRoute::neutral(inputMgrs.input));
-			else if (t==200) assert(inputMgrs.input.verticalAxis==1);
+			if (t==200) assert(inputMgrs.input.verticalAxis==1);
 			r.title(t==641?SCENE_SELECT:SCENE_TITLE,pos,state,ref,true,true);
 			assert(!r.failure);
 		}
@@ -310,30 +308,6 @@ void routeTests()
 	}
 	physical={};
 	mode(SCENE_SELECT);navigate();complete(false);
-	// Veto a pulse on the delivery tick itself.
-	for (int bad=0;bad<11;++bad) {
-		start(bad==10?"32000000000000da":"32000000000000d"+std::to_string(bad),"AUTO",recipe,"R 1 1 1 1 6");
-		auto &r=offlineSession->route();
-		for (int tick=0;tick<122;++tick) {
-			KeymapManagerSetInputs(&m.other);
-			r.beforeTitle(0,1,&copy,true);
-			assert(!r.failure && OfflineRoute::neutral(inputMgrs.input));
-			r.title(SCENE_TITLE,0,1,&copy,true,true);
-		}
-		if (bad!=0) KeymapManagerSetInputs(bad==1?&m.left:&m.other);
-		if (bad==2) KeymapManagerSetInputs(&m.left);
-		if (bad==3) inputMgrs.input.b=1;
-		if (bad==4) inputMgrs.pause=1;
-		if (bad==5) subMode=BATTLE_SUBMODE_REPLAY;
-		const auto *ref=bad==6?refs[1]:bad==7?nullptr:&copy;
-		r.beforeTitle(bad==8?1:0,1,ref,bad!=9);
-		// The final case sends one valid pulse but the menu ignores it.
-		assert(inputMgrs.input.verticalAxis==(bad==10));
-		r.releaseTitlePulse();
-		r.title(SCENE_TITLE,0,1,ref,true,true);
-		assert(r.failure && !r.titleSteps && !r.sent && !inputMgrs.input.verticalAxis);
-		inputMgrs.pause=0;inputMgrs.input={};
-	}
 	// Recreate the five edges from the 104-poll title. The old trace
 	// reported a nonzero aggregate flag, but did not identify the field.
 	// Try each flag separately and also an already open menu.
@@ -341,8 +315,9 @@ void routeTests()
 		const bool wake=i<6,replay=i%2;
 		const int flags=wake ? 1<<(i/2) : 0;
 		const auto *ref=refs[1];
-		const auto plan="W "+std::to_string(wake)+" 3 "+std::to_string(flags);
-		start("32000000000000e"+std::to_string(i),"AUTO",recipe,replay?plan.c_str():"M");
+		m.other.isPlayer=-1;
+		const auto plan="P "+std::to_string(wake)+" 3 "+std::to_string(flags)+" 255";
+		const auto dir=start("32000000000000e"+std::to_string(i),"AUTO",recipe,replay?plan.c_str():"M");
 		auto &r=offlineSession->route();
 		inputMgrs.pause=flags&1; inputMgrs.select=flags&2; inputMgrs.readInKeys=flags&4;
 		int pos=0,state=wake?0:2;
@@ -353,9 +328,19 @@ void routeTests()
 				physical.verticalAxis=t==72 || t==80 || t==89;
 			}
 			KeymapManagerSetInputs(&m.other);
-			inputMgrs.input=physical;
-			r.beforeTitle(pos,state,ref,true);
-			assert(!r.failure && m.other.input.a==physical.a && m.other.input.verticalAxis==physical.verticalAxis);
+			// Model controller aggregation. A menu-only press has no
+			// source controller and must never reach the native confirm.
+			inputMgrs.input=m.other.input;
+			offlineSession->beforeTitle(pos,state,ref,true);
+			assert(!r.failure && m.other.input.a==inputMgrs.input.a &&
+			       m.other.input.verticalAxis==inputMgrs.input.verticalAxis);
+			if (!replay) assert(m.other.input.a==physical.a && m.other.input.verticalAxis==physical.verticalAxis);
+			if (replay && pos==3 && inputMgrs.input.a) {
+				std::ifstream checkpoint(dir/"progress.json");
+				std::string text(std::istreambuf_iterator<char>(checkpoint),{});
+				assert(text.find("\"before_native_key\":5")!=std::string::npos);
+				assert(text.find(wake?"\"title_steps\":4":"\"title_steps\":3")!=std::string::npos);
+			}
 			int next=SCENE_TITLE;
 			if (inputMgrs.input.a) {
 				if (!state) { assert(wake && !pos && t==47); state=2; }
@@ -364,9 +349,8 @@ void routeTests()
 				assert(state==2 && pos<3);
 				++pos;
 			}
-			r.releaseTitlePulse();
-			assert(inputMgrs.input.a==physical.a && inputMgrs.input.verticalAxis==physical.verticalAxis);
 			r.title(next,pos,state,ref,true,true);
+			offlineSession->scene(false);
 			assert(!r.failure);
 		}
 		assert(r.titleSource==OfflineRoute::PairedTitle && r.phase==OfflineRoute::Enter);
@@ -376,15 +360,17 @@ void routeTests()
 		inputMgrs.input=physical={};
 		mode(SCENE_SELECT);navigate();complete(false);
 	}
-	const char *invalidPlans[]={"W","W 2 1 1","W 1 0 0","W 1 4 0","W 1 1 -1","W 1 1 8","W 1 1 1 x"};
-	for (int i=0;i<7;++i) {
+	m.other.isPlayer=0;
+	const char *invalidPlans[]={"W 1 3 4","P 2 1 1 0","P 1 0 0 0","P 1 4 0 0","P 1 1 -1 0",
+		"P 1 1 8 0","P 1 1 1 1 x","P 1 3 4","P 1 3 4 -1","P 1 3 4 256"};
+	for (int i=0;i<10;++i) {
 		start("32000000000000f"+std::to_string(i),"BATCH",recipe,invalidPlans[i]);
 		assert(!offlineSession);
 	}
 	// An unchanged secondary flag cannot override a live controller
 	// veto, an owner change, a second poll, lost focus or native mismatch.
-	for (int bad=0;bad<16;++bad) {
-		start("32000000000001"+std::to_string(10+bad),"AUTO",recipe,"W 1 3 2");
+	for (int bad=0;bad<21;++bad) {
+		start("32000000000002"+std::to_string(10+bad),"AUTO",recipe,"P 1 3 2 0");
 		auto &r=offlineSession->route();
 		inputMgrs.select=2;
 		for (int t=1;t<=46;++t) {
@@ -404,20 +390,28 @@ void routeTests()
 		if (bad==8) subMode=BATTLE_SUBMODE_REPLAY;
 		if (bad==9) inputMgrs.input.b=1;
 		if (bad==10) physical.a=1;
+		if (bad==17) m.other.isPlayer=1;
 		KeymapManagerSetInputs(bad==11?&m.left:&m.other);
 		if (bad==12) KeymapManagerSetInputs(&m.left);
+		if (bad==17) assert(!m.other.input.a);
+		if (bad!=16 && bad!=9 && bad!=10) inputMgrs.input=m.other.input;
+		if (bad==18) inputMgrs.pause=1;
+		if (bad==19) inputMgrs.input.b=1;
 		const auto *ref=bad==13?&inputMgrs.input:refs[1];
-		r.beforeTitle(0,0,ref,bad!=14);
+		offlineSession->beforeTitle(bad==20?1:0,0,ref,bad!=14);
 		assert(inputMgrs.input.a==(bad==15) && !inputMgrs.input.verticalAxis);
-		r.releaseTitlePulse();
+		if (bad==16) assert(m.other.input.a && r.failure && !r.deliveredTitleKey() &&
+		                   std::string(r.failure)=="title-controller-not-delivered");
+		if (bad==19) assert(inputMgrs.input.b==1);
 		r.title(SCENE_TITLE,0,0,ref,true,true);
-		assert(r.failure && !r.titleSteps && !r.sent && !inputMgrs.input.a);
+		assert(r.failure && !r.titleSteps && !r.sent);
+		m.other.isPlayer=0; inputMgrs.pause=0;
 		m.other.pause=m.other.select=0; m.other.readInKeys=false;
 		inputMgrs.select=0; inputMgrs.readInKeys=false;
 		foreground=10; inputMgrs.input=physical={};
 	}
 	// The recorded secondary flag pattern is a replay precondition.
-	start("3200000000000126","AUTO",recipe,"W 1 3 2");
+	start("3200000000000126","AUTO",recipe,"P 1 3 2 0");
 	for (int i=0;i<2;++i) {
 		auto &r=offlineSession->route();
 		KeymapManagerSetInputs(&m.other);
@@ -426,20 +420,43 @@ void routeTests()
 	}
 	assert(offlineSession->route().failure && OfflineRoute::neutral(inputMgrs.input));
 	// A confirmation that stays on the title cannot start the duel.
-	start("3200000000000127","AUTO",recipe,"W 1 3 0");
+	start("3200000000000127","AUTO",recipe,"P 1 3 0 0");
 	for (int t=0;t<200 && !offlineSession->route().failure;++t) {
 		auto &r=offlineSession->route();
 		const int pos=t?r.titlePosition:0,state=t?r.titleState:0;
 		KeymapManagerSetInputs(&m.other);
+		inputMgrs.input=m.other.input;
 		r.beforeTitle(pos,state,refs[1],true);
 		const int after=pos+inputMgrs.input.verticalAxis;
 		const int status=inputMgrs.input.a?2:state;
-		r.releaseTitlePulse();
 		r.title(SCENE_TITLE,after,status,refs[1],true,true);
+		inputMgrs.input={};
 	}
 	assert(offlineSession->route().failure && offlineSession->route().titleSteps==4 &&
 	       !offlineSession->route().sent && OfflineRoute::neutral(inputMgrs.input));
-	std::cout<<"Passed 3J.2g native title, manual handoff, invalid modes and title input ownership.\n";
+	// Reproduce the Wine checkpoint. A dropped fifth edge must stop
+	// on position 3, with no synthetic SDK confirm or selection input.
+	start("3200000000000128","AUTO",recipe,"P 1 3 4 0");
+	inputMgrs.readInKeys=true;
+	for (int t=1;t<=123;++t) {
+		auto &r=offlineSession->route();
+		const int pos=t==1?0:r.titlePosition, state=t==1?0:r.titleState;
+		KeymapManagerSetInputs(&m.other);
+		inputMgrs.input=m.other.input;
+		if (t==123) {
+			assert(m.other.input.a==1 && r.titleSteps==4 && pos==3 && state==2);
+			inputMgrs.input={};
+		}
+		offlineSession->beforeTitle(pos,state,refs[1],true);
+		if (t==123) {
+			assert(r.failure && !inputMgrs.input.a && !r.sent && !r.deliveredTitleKey());
+			break;
+		}
+		r.title(SCENE_TITLE,pos+inputMgrs.input.verticalAxis,inputMgrs.input.a?2:state,refs[1],true,true);
+		assert(!r.failure);
+	}
+	inputMgrs.readInKeys=false;
+	std::cout<<"Passed 3J.2h native title, manual handoff, invalid modes and title input ownership.\n";
 	for(bool batch : {false,true}) {
 		auto dir=start(batch?"3200000000000003":"3200000000000002",batch?"BATCH":"AUTO",recipe);
 		enter();navigate();complete(batch);

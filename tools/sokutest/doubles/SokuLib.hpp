@@ -27,6 +27,7 @@ inline void playBGM(const char *) { ++music; }
 #ifndef WITH_SOKULIB_INPUT
 struct KeyInput { int horizontalAxis, verticalAxis, a, b, c, d, changeCard, spellcard; };
 struct KeymapManager {
+	char isPlayer;
 	int bindingA;
 	KeyInput input;
 	int pause, select;

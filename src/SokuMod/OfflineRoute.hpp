@@ -133,12 +133,13 @@ public:
 		char action, extra;
 		if (!(in>>action)) return false;
 		if (action=='M') return mode==Play && !(in>>extra);
-		// W describes one observed native path. A leading A activates
+		// P requires a recorded controller slot and a paired path. A leading A activates
 		// the menu only when the recording saw state 0 become state 2.
-		if (action=='W') {
+		if (action=='P') {
 			int wake;
-			if (!(in>>wake>>pairedRef>>pairedFlags) || (wake!=0 && wake!=1) ||
-			    pairedRef<InputRef || pairedRef>VerticalRef || pairedFlags<0 || pairedFlags>7 || in>>extra)
+			if (!(in>>wake>>pairedRef>>pairedFlags>>device) || (wake!=0 && wake!=1) ||
+			    pairedRef<InputRef || pairedRef>VerticalRef || pairedFlags<0 || pairedFlags>7 ||
+			    device<0 || device>255 || in>>extra)
 				return false;
 			titleSource=PairedTitle;
 			titleGoal=4+wake;
@@ -149,7 +150,7 @@ public:
 		if (action!='R') return false;
 		for (unsigned i=0;i<4;++i)
 			if (!(in>>titleStates[i]) || titleStates[i]<0 || titleStates[i]>1) return false;
-		if (!(in>>titleSource) || titleSource<InputRef || titleSource>SeparateMenuObserved || in>>extra)
+		if (!(in>>titleSource) || titleSource<InputRef || titleSource>MenuCluster || in>>extra)
 			return false;
 		replayTitle=true;
 		return true;
@@ -181,11 +182,12 @@ public:
 		if (!titleContext()) ++outside;
 		if (unsafe(map)) ++unsafePolls;
 		const bool safe=allowed && focus && titleContext() && !unsafe(map);
-		// Retain only an identity token and a symbolic input for an
-		// unmatched poll. It is never dereferenced or used for delivery.
+		// Retain identities for comparison only. All controller writes
+		// occur here on a current poll, never through a saved pointer.
 		if (intervalPolls==1 && source==Unknown) {
 			witness=&map;
 			witnessSafe=safe;
+			witnessDevice=static_cast<unsigned char>(map.isPlayer);
 			witnessNeutral=neutral(map.input);
 			witnessKey=button(map.input);
 			if (witnessKey>0) ++witnessEdges;
@@ -193,6 +195,26 @@ public:
 		if (automatic() && hadFocus && (!allowed || !focus || unsafe(map) ||
 		    (replayTitle && (!neutral(map.input) || (titleSteps<titleGoal && !titleContext()))))) {
 			stop("title-input-changed"); return;
+		}
+		// A menu-only confirm reached the cursor but crashed in the
+		// native VS Player transition. Use the same single controller
+		// throughout, including activation and all three directions.
+		if (replayTitle && titleSource==PairedTitle) {
+			if (!hadFocus) return;
+			if (!safe || source!=Unknown || intervalPolls!=1 || previousWitness!=&map ||
+			    witnessDevice!=device || !witnessNeutral) {
+				stop("title-controller-changed"); return;
+			}
+			if (!released || stableSource!=PairedTitle || !pulseDue()) return;
+			const auto &sdk=SokuLib::inputMgrs;
+			if (stableOwner!=&sdk || titleOwner(sdk)!=pairedRef || !neutral(sdk.input) ||
+			    !bufferMatches(sdk)) {
+				stop("title-buffer-changed"); return;
+			}
+			pulse(map.input);
+			pollPulse=button(map.input);
+			++controllerPulses;
+			return;
 		}
 		if (!source || (replayTitle && source!=titleSource)) return;
 		// On a multi-map title a direct reference wins over the cluster.
@@ -215,6 +237,28 @@ public:
 	// handler. Sample the SDK menu buffer at the point of consumption.
 	// An unknown cursor reference is only compared, never followed.
 	void beforeTitle(int pos, int state, const Keys *keys, bool allowed) {
+		inspectTitle(pos,state,keys,allowed);
+		if (!pollPulse) return;
+		// The controller edge must have reached the SDK through native
+		// aggregation before the handler runs. Never manufacture its echo.
+		if (!failure && readyTitlePulse() && candidateSource==PairedTitle &&
+		    titleKey==pollPulse && intervalPolls==1 && released) {
+			injectedKey=pollPulse;
+			++menuPulses;
+		} else {
+			stop("title-controller-not-delivered");
+			// Withdraw only our pending edge on a late veto (e.g. focus
+			// or owner change). Never touch a cached controller pointer.
+			auto &input=SokuLib::inputMgrs.input;
+			auto &v=pollPulse==4 ? input.verticalAxis : input.a;
+			if (v==1) v=0;
+		}
+		pollPulse=0;
+	}
+	int deliveredTitleKey() const { return injectedKey; }
+	bool pendingTitleKey() const { return pollPulse!=0; }
+private:
+	void inspectTitle(int pos, int state, const Keys *keys, bool allowed) {
 		if (!enabled() || failure || phase!=Title) return;
 		auto &map=SokuLib::inputMgrs;
 		if (witness && intervalPolls==1 && !candidate && keys && keys==titleInput &&
@@ -233,14 +277,18 @@ public:
 			// state-2 path also bind the menu's distinct, stable flag pattern.
 			const bool safeBuffer=paired ? pairedBuffer(map,ref) : !unsafe(map);
 			if (!safeBuffer) ++menuUnsafe;
-			const bool disagreement=key<0 || (paired ? witnessKey!=key || witnessNeutral!=neutral(map.input)
-			                                         : witnessKey && witnessKey!=key);
+			const bool disagreement=key<0 || (pollPulse ? key!=pollPulse || !witnessNeutral :
+				paired ? witnessKey!=key || witnessNeutral!=neutral(map.input) :
+				witnessKey && witnessKey!=key);
 			if (disagreement) ++menuConflicts;
+			if (pollPulse && key!=pollPulse) {
+				stop("title-controller-not-delivered"); return;
+			}
 			const bool safe=allowed && witnessSafe && titleContext() && safeBuffer && !disagreement;
 			if (replayTitle && paired && !safeBuffer) {
 				stop("title-buffer-changed"); return;
 			}
-			if (replayTitle && (source!=titleSource || !safe || !neutral(map.input) ||
+			if (replayTitle && (source!=titleSource || !safe || (!pollPulse && !neutral(map.input)) ||
 			    (hadFocus && witness!=previousWitness))) {
 				if (hadFocus || (allowed && !neutral(map.input))) stop("title-menu-changed");
 				return;
@@ -252,29 +300,16 @@ public:
 			menuNeutral=neutral(map.input);
 			menuKey=key;
 		}
-		if (titleSource<MenuCluster || !readyTitlePulse()) return;
+		if (titleSource!=MenuCluster || !readyTitlePulse()) return;
 		if (!allowed || !titleContext() || intervalPolls!=1 || duplicate ||
 		    candidate!=&map || titleInput!=keys || titlePosition!=pos || titleState!=state ||
-		    (titleSource!=PairedTitle && unsafe(map)) || !neutral(map.input)) {
+		    unsafe(map) || !neutral(map.input)) {
 			stop("title-cluster-changed"); return;
 		}
 		pulse(map.input);
 		titleKey=button(map.input);
-		if (titleSource>MenuCluster) {
-			injected=titleKey;
-			++menuPulses;
-		}
 	}
-	// A separately aggregated input might not be rewritten by the next
-	// keymap poll. Release just our one pulse as the handler returns.
-	void releaseTitlePulse() {
-		if (!injected) return;
-		auto &input=SokuLib::inputMgrs.input;
-		auto &value=injected==4 ? input.verticalAxis : input.a;
-		if (value==1) value=0;
-		injectedKey=injected;
-		injected=0;
-	}
+public:
 	void title(int next, int pos, int state, const Keys *keys, bool clear, bool focus) {
 		using namespace SokuLib;
 		if (!enabled() || failure) return;
@@ -525,7 +560,7 @@ public:
 		phase=Fight;
 	}
 	template<class Stream> void write(Stream &o) const {
-		o << "\"title_probe\":{\"build\":\"SOKU-3J2G-TITLE\",\"replay\":" << (replayTitle?"true":"false")
+		o << "\"title_probe\":{\"build\":\"SOKU-3J2H-TITLE\",\"replay\":" << (replayTitle?"true":"false")
 		  << ",\"goal\":" << titleGoal << ",\"steps\":" << titleSteps << ",\"polls\":" << titlePolls << ",\"bound\":" << titleBound
 		  << ",\"source\":" << titleSource << ",\"invalid\":" << (captureInvalid?"true":"false")
 		  << ",\"source_polls\":[" << sourcePolls[0] << ',' << sourcePolls[1] << ',' << sourcePolls[2] << ',' << sourcePolls[3] << ']'
@@ -537,6 +572,7 @@ public:
 		  << ",\"conflicts\":" << menuConflicts << ",\"unsafe\":" << menuUnsafe << ",\"steps\":" << menuSteps
 		  << ",\"paired_samples\":" << pairedSamples << ",\"reference\":" << pairedRef
 		  << ",\"flags\":" << pairedFlags << ",\"changes\":" << bufferChanges
+		  << ",\"device\":" << device << ",\"poll_pulses\":" << controllerPulses
 		  << ",\"pulses\":" << menuPulses << ",\"events\":[";
 		for (unsigned i=0;i<nEvents;++i) {
 			const auto &e=events[i];
@@ -610,7 +646,9 @@ private:
 	int pairedRef=Unknown, pairedFlags=-1, initialPause=0, initialSelect=0;
 	unsigned char initialRead=0;
 	unsigned pairedSamples=0, bufferChanges=0;
-	int witnessKey=0, menuKey=-2, injected=0, injectedKey=0;
+	int witnessKey=0, menuKey=-2, pollPulse=0, injectedKey=0;
+	int witnessDevice=-1, device=-1;
+	unsigned controllerPulses=0;
 	unsigned separateSamples=0, menuReferences=0, menuEdges=0, witnessEdges=0, menuConflicts=0, menuSteps=0, menuUnsafe=0, menuPulses=0;
 	struct TitleEvent { unsigned tick; int from,state,polled,sdk,emitted,to,after; };
 	TitleEvent events[16]{};
@@ -619,20 +657,25 @@ private:
 	const Keys *titleInput=nullptr;
 	// Match the SDK buffer's flag presence across launches. Never serialize
 	// its raw fields. A change even between two nonzero values vetoes input.
-	bool pairedBuffer(const Map &map,int ref) {
+	static unsigned char readSlot(const Map &map) {
 		// Inspect the secondary slot as a byte. Its boolean semantics
 		// on an unpolled aggregate are unverified.
-		const auto read=*reinterpret_cast<const unsigned char *>(&map.readInKeys);
+		return *reinterpret_cast<const unsigned char *>(&map.readInKeys);
+	}
+	bool bufferMatches(const Map &map) const {
+		return initialPause==map.pause && initialSelect==map.select && initialRead==readSlot(map);
+	}
+	bool pairedBuffer(const Map &map,int ref) {
+		const auto read=readSlot(map);
 		const int flags=(map.pause?1:0) | (map.select?2:0) | (read?4:0);
 		if (!pairedSamples) {
-			if (!replayTitle) { pairedRef=ref; pairedFlags=flags; }
+			if (!replayTitle) { pairedRef=ref; pairedFlags=flags; device=witnessDevice; }
 			initialPause=map.pause;
 			initialSelect=map.select;
 			initialRead=read;
 		}
 		++pairedSamples;
-		if (ref!=pairedRef || flags!=pairedFlags || initialPause!=map.pause ||
-		    initialSelect!=map.select || initialRead!=read)
+		if (ref!=pairedRef || flags!=pairedFlags || witnessDevice!=device || !bufferMatches(map))
 			++bufferChanges;
 		return !bufferChanges;
 	}
@@ -645,13 +688,15 @@ private:
 		if (titlePosition<3) return key==4 && pos==titlePosition+1 && next==SokuLib::SCENE_TITLE;
 		return key==5 && pos==3 && next==SokuLib::SCENE_SELECT;
 	}
-	bool readyTitlePulse() const {
+	bool pulseDue() const {
 		// Two initial samples precede steady-state counting. For an
 		// uninterrupted cold start the first possible A is callback 47.
 		const unsigned delay=titleSteps ? 18u : waking() ? 44u : 120u;
-		return replayTitle && hadFocus && titleSafe && titleSteps<titleGoal && candidate==stableOwner &&
-			candidateSource==titleSource && titlePosition==expectedPosition() &&
+		return replayTitle && hadFocus && titleSteps<titleGoal && titlePosition==expectedPosition() &&
 			titleState==titleStates[titleSteps] && steady>=delay;
+	}
+	bool readyTitlePulse() const {
+		return titleSafe && candidate==stableOwner && candidateSource==titleSource && pulseDue();
 	}
 	void pulse(Keys &keys) const {
 		if (waking() || expectedPosition()==3) keys.a=1;

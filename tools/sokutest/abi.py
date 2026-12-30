@@ -88,6 +88,7 @@ with tempfile.TemporaryDirectory() as d:
         AT(Select,rightSelectionStage,0x22c1);
         AT(Select,selectedStage,0x2438);
         AT(Select,selectedMusic,0x244c);
+        AT(KeymapManager, isPlayer, 0x04);
         AT(KeymapManager, input, 0x38);
         AT(KeymapManager, pause, 0x58);
         AT(KeyManager, keymapManager, 0);

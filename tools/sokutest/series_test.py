@@ -99,14 +99,11 @@ def check_series(tmp):
                     assert s.source(out,test.name,s.AUTO)==spec
                 else:
                     reject(lambda:s.source(out,test.name,s.AUTO))
-        for i in range(5):
+        for i in (0,2,4):
             test = tmp/'Duels'/('32000000000000c'+str(i))
-            owner = 5 if i<2 else 6
-            if i%2==0:
-                spec = learn
-            (test/'source.txt').write_text(spec['source']+'\n')
-            s.save(test/'build.json',dict(sha256=spec['hashes']))
-            assert s.collect(test,out,s.AUTO,spec)=='finished'
+            (test/'source.txt').write_text(learn['source']+'\n')
+            s.save(test/'build.json',dict(sha256=learn['hashes']))
+            assert s.collect(test,out,s.AUTO,learn)=='finished'
             result = s.read(out/test.name/'selection.json')
             ev = result['title_probe']
             info = ev['menu']
@@ -114,25 +111,10 @@ def check_series(tmp):
             assert info['samples']==640 and len(info['events'])==4
             if i==4:
                 assert not ev['steps'] and info['conflicts']==4 and not info['sdk_edges']
-                reject(lambda:s.pilot(out,test.name))
-                continue
-            assert info['direct_refs']==(640 if owner==5 else 0)
-            assert info['steps']==4 and not info['poll_edges']
-            assert info['pulses']==4*(i%2) and info['sdk_edges']==4*(1-i%2)
-            assert [row[5 if i%2 else 4] for row in info['events']]==[4,4,4,5]
-            spec = s.pilot(out,test.name)
-            assert spec['title']==f'R 1 1 1 1 {owner}\n'
-            if i%2:
-                assert s.source(out,test.name,s.AUTO)==spec
             else:
-                reject(lambda:s.source(out,test.name,s.AUTO))
-            for change in (dict(menu=None),dict(build='SOKU-3J2E-TITLE'),dict(source=11-owner)):
-                assert not s.title_plan(dict(result,title_probe=dict(ev,**change)))
-            for change in (dict(steps=3),dict(conflicts=1),dict(unsafe=1),dict(samples=642),
-                           dict(pulses=1),dict(sdk_edges=642 if i%2 else 0),dict(events=None),
-                           dict(events=info['events'][:-1]),dict(events=info['events'][::-1]),
-                           dict(events=[info['events'][0][:6]+[2,1],*info['events'][1:]])):
-                assert not s.title_plan(dict(result,title_probe=dict(ev,menu=dict(info,**change))))
+                assert info['direct_refs']==(640 if i==0 else 0)
+                assert info['steps']==4 and not info['poll_edges'] and info['sdk_edges']==4
+            reject(lambda:s.pilot(out,test.name))
         for i in range(8):
             test = tmp/'Duels'/('32000000000000e'+str(i))
             wake, replay = int(i<6), i%2
@@ -148,8 +130,10 @@ def check_series(tmp):
             assert ev['source']==7 and ev['steps']==ev['goal']==4+wake
             assert ev['states']==[0]*wake+[2]*4 and ev['bound']==ev['polls']-1
             spec = s.pilot(out,test.name)
-            assert spec['title']==f'W {wake} 3 {flags}\n'
+            assert spec['title']==f'P {wake} 3 {flags} 255\n'
+            assert info['sdk_edges']==4+wake and info['poll_pulses']==info['pulses']==replay*(4+wake)
             if replay:
+                assert all(row[3]==0 and row[4]==row[5] for row in info['events'])
                 assert s.source(out,test.name,s.AUTO)==spec
             else:
                 reject(lambda:s.source(out,test.name,s.AUTO))
@@ -158,11 +142,13 @@ def check_series(tmp):
                     [72,0,2,4,4,0,1,2], [80,1,2,4,4,0,2,2],
                     [89,2,2,4,4,0,3,2], [104,3,2,5,5,0,3,2]])
             for change in (dict(goal=3),dict(states=[1]*(4+wake)),dict(bound=4),
-                           dict(unsafe=1),dict(unfocused=1),dict(build='SOKU-3J2F-TITLE')):
+                           dict(unsafe=1),dict(unfocused=1),dict(build='SOKU-3J2G-TITLE')):
                 assert not s.title_plan(dict(result,title_probe=dict(ev,**change)))
             rows = info['events']
             for change in (dict(changes=1),dict(flags=8),dict(reference=4),dict(paired_samples=0),
                            dict(conflicts=1),dict(poll_edges=1),dict(events=rows[1:]),
+                           dict(device=256),dict(device=-1),dict(poll_pulses=1),dict(sdk_edges=0),
+                           dict(events=[rows[0][:4]+[0]+rows[0][5:],*rows[1:]]),
                            dict(events=[rows[0][:-1]+[1],*rows[1:]]),
                            dict(events=[rows[0][:3]+[3]+rows[0][4:],*rows[1:]]),
                            dict(events=rows[:-1]+[[ev['polls']-1]+rows[-1][1:]])):
@@ -343,4 +329,4 @@ def check_series(tmp):
         assert s.audit(s.read(journal))['failed'] == 1 and s.audit(s.read(journal))['pending'] == 1
         reject(lambda:s.new_queue([recipe],0,0))
         reject(lambda:s.new_queue([recipe],1,3))
-    print('Passed 3J.2g staged client checks, assisted and automatic title gates, held-direction expansion, run provenance, release evidence, stalls, ten requests, resume and bounded retries.')
+    print('Passed 3J.2h staged client checks, assisted and automatic title gates, held-direction expansion, run provenance, release evidence, stalls, ten requests, resume and bounded retries.')

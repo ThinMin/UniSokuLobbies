@@ -101,11 +101,12 @@ class OfflineSession {
 		// Retain a small last-known phase even if the engine exits before
 		// selection.json. Never do file I/O inside SetInputs.
 		const int point=1000*int(_route.phase)+int(_route.phase==OfflineRoute::Title ?
-			2*_route.titleSteps+(_route.titles>0) : _route.sent);
+			3*_route.titleSteps+(_route.titles>0)+(_route.deliveredTitleKey()!=0) : _route.sent);
 		if (_route.automatic() && _checkpoint!=point && !_logged) {
 			_checkpoint=point;
 			publish("progress.json",[&](std::ostream &o){
 				o << "{\"run\":\"" << _id << "\",\"phase\":" << int(_route.phase)
+				  << ",\"before_native_key\":" << _route.deliveredTitleKey()
 				  << ",\"title_steps\":" << _route.titleSteps << ",\"sent\":" << _route.sent
 				  << ",\"title\":[" << _route.titles << ',' << _route.titlePosition << ','
 				  << _route.titleState << ',' << _route.titleNext << "]}\n";
@@ -230,6 +231,13 @@ public:
 	OfflineRoute &route() { return _route; }
 	bool preflight() const {
 		return _route.enabled() && !_route.failure && _duel.state()==OfflineDuel::State::Waiting;
+	}
+	void beforeTitle(int pos, int state, const SokuLib::KeyInput *keys, bool allowed) {
+		if (!preflight() && !_route.pendingTitleKey()) return;
+		_route.beforeTitle(pos,state,keys,allowed);
+		// Keep a durable pre-call checkpoint if the native handler
+		// never returns. This runs in the scene, outside SetInputs.
+		if (_route.deliveredTitleKey() || _route.failure) diagnostics();
 	}
 	void interrupt() {
 		if (_route.enabled() && !_duel.done() && _route.phase>=OfflineRoute::Loading)
