@@ -12,7 +12,7 @@ The goal is a challenging, fair Lunatic opponent across the roster. The immediat
 | Stage 2 · CPU cabinet | Native CPU play demonstrated |
 | Stages 3E–3G.3 · Difficulty and diagnostics | Custom local opponents and event reporting available on experimental |
 | Stage 3J.1 · Offline duels | Individual fight and stall handling demonstrated in development |
-| Stage 3J.2 · Automatic launch | 3J.2h completed one unattended Wine fight. Repeated starts and queue recovery await live verification. |
+| Stage 3J.2 · Automatic launch | Both seat orders passed standalone 3J.2h Wine runs. The mirror, consecutive launches and queue recovery await live verification. |
 
 ## Automatic startup
 
@@ -29,8 +29,8 @@ Use these checks for Stage 3J.2 before expanding the schedule.
 - [x] Exercise `--three` and `--test-resume` with synthetic archives, including an interruption after the fifth archive and a second resume with no extra launches.
 - [x] Observe the swapped matchup on Wine. The requested target and rematch release passed. The saved selection expands to 34 taps offline.
 - [x] Learn a clean swapped title and verify all 34 selection taps under Wine. The assisted pilot finished 0–2 with 4,088 paired inputs.
-- [ ] [Replay the swapped capture](../tools/sokutest/3J2.md#replay-one-verified-selection) hands-off and retain its automatic ID.
-- [ ] Record and replay the Tenshi mirror. Keep its automatic run ID.
+- [x] Replay the swapped capture hands-off under Wine. All five title steps and 34 selection taps passed. P2 won 2–0 with 4,004 paired inputs.
+- [ ] [Record and replay the Tenshi mirror](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests). Keep its automatic run ID.
 - [ ] [Complete three consecutive starts](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests) under Wine for the original pairing, swapped seats and a mirror. Confirm fresh counters and multiple natural finishes. Use Tenshi Lunatic versus Marisa Hard, then swap seats and finally use Tenshi Lunatic versus Tenshi Hard. Keep decks 0/0 and stage 5.
 - [ ] Interrupt and resume ten requests under Wine, cycling the three pairings three times and ending with the original. Reconcile every request exactly once and track retries separately.
 - [ ] Stop on focus loss, an unexpected menu or a selection mismatch. Keep stalls and timeouts separate from wins.

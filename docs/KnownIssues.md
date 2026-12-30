@@ -16,7 +16,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 ## RUN-01
 
-**One unattended start passed. Repeatability remains open.** A previous forced transition crashed before character selection. The supervised 3J.2d start reached a natural finish via the game handler. Its title probe bound none of 520 polls. The old counter combined a pointer identity check with scene, focus and input checks, so the underlying cause remains uncertain.
+**3J.2h passed one unattended start in each seat order. Repeatability remains open.** A previous forced transition crashed before character selection. The supervised 3J.2d start reached a natural finish via the game handler. Its title probe bound none of 520 polls. The old counter combined a pointer identity check with scene, focus and input checks, so the underlying cause remains uncertain.
 
 **3J.2e Wine finding.** All 641 polls missed the four known input identities. References were present, with one poll per title callback and no focus or safety rejections. The verified selection and terminal score remain usable as match evidence only.
 
@@ -30,7 +30,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **Implemented on experimental.** 3J.2h records the controller slot and issues each source 7 press in the current controller poll. The same edge must appear in the SDK menu before the game processes it. A missing edge stops the route with `title-controller-not-delivered`. There is no menu-only retry. Older `W` plans are rejected. Sources 5 and 6 are diagnostic only.
 
-**3J.2h Wine verification.** A new supervised capture and the first fully automatic replay both reached a 2–0 terminal score. The automatic run passed 5/5 title steps, 122/123 bound callbacks and all 36 selections. The 3J.2g crash did not recur on this start. The result supports the controller change without proving the exact cause. Keep this issue open through the [three-start test](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests).
+**3J.2h Wine verification.** A new supervised capture and the first fully automatic replay both reached a 2–0 terminal score. The automatic run passed 5/5 title steps, 122/123 bound callbacks and all 36 selections. The swapped automatic replay also passed 5/5 with 122/123 polls bound and reached a natural finish. Neither standalone replay reproduced the 3J.2g crash. These results support the controller change without proving the exact cause. Keep this issue open through the [three-start test](../tools/sokutest/3J2.md#verify-three-starts-then-ten-requests).
 
 **A complete step counter can accompany an invalid path.** The title recorded 5/5 required steps and `invalid=true`. It saw 11 presses on both sources. After the opening A, six Down presses took the cursor from position 0 to 6. Three Up presses returned it to VS Player at 3 before the final A. That detour invalidates automatic title replay. The log also shows 61 polls outside the title context and zero unfocused polls. Use `--learn-title` for a fresh title capture. Preserve the selection and result.
 
@@ -38,7 +38,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **Resolved for the original route.** The validator expanded 23 observed taps to 36. All five assisted pilots and the fully automatic 3J.2h replay delivered those 36 selections. The fighters, decks and stage agreed at loading and first play. Preserve that recording. For new routes use separate taps and accept expansion only when the recorded transitions support it.
 
-**Swapped selection verified on Wine.** A held Right moved the second fighter cursor from 10 to 11, then from 11 to 12 exactly 35 callbacks later. The validator recovered a single repeat on the shared input map. The resulting plan has 33 recorded taps plus one Right, for 34 total. It adds no confirmations and leaves the observation unchanged. All 34 taps passed on the assisted run and the target matched. [Replay the new capture](../tools/sokutest/3J2.md#replay-one-verified-selection) to check unattended startup separately.
+**Swapped selection verified on Wine.** A held Right moved the second fighter cursor from 10 to 11, then from 11 to 12 exactly 35 callbacks later. The validator recovered a single repeat on the shared input map. The resulting plan has 33 recorded taps plus one Right, for 34 total. It adds no confirmations and leaves the observation unchanged. The assisted pilot and the fully automatic replay each delivered all 34 taps and verified `[1,14,0,0,5]`.
 
 ## AI-01
 
