@@ -508,6 +508,35 @@ def verify_completed(out, plan, specs):
                 raise ValueError('Journal and completed attempt disagree. Inspect '+last['run'])
 
 
+def check_three(items):
+    """The fixed 3J.2 validation order, independent of arbitrary user queues."""
+    expected = (
+        ('original', 'LH', [14,1,0,0,5]),
+        ('swapped', 'HL', [1,14,0,0,5]),
+        ('mirror', 'LH', [14,14,0,0,5]),
+    )
+    if len(items) != len(expected):
+        raise ValueError('Expected the original, swapped and mirror automatic pilots in order')
+    for item,(name,levels,target) in zip(items,expected):
+        if item['levels'] != levels or item['target'] != target:
+            raise ValueError(f"Expected {name} {levels} {target}, got {item['source']} "
+                             f"{item['levels']} {item['target']}")
+
+
+def recovery_trial(out, plan, specs):
+    """Require three independently archived starts before scheduling ten."""
+    counts = audit(plan)
+    ordered = [specs[job['source']] for job in plan['jobs']]
+    check_three(ordered)
+    if (counts['finished'] < 2 or counts['running'] or counts['failed'] or counts['pending']
+            or any(len(job['attempts']) != 1 for job in plan['jobs'])):
+        raise ValueError('Need three consecutive validated starts without retries and at least two natural finishes')
+    verify_completed(out,plan,specs)
+    trial = new_queue(ordered*3+ordered[:1],1,1)
+    trial['test_resume_from'] = plan['queue']
+    return trial
+
+
 def execute(plan, path, specs, worker):
     # Save intent before spawning. A previously started job must be reconciled
     # against its own raw directory before a fresh attempt can be allocated.
@@ -535,6 +564,13 @@ def execute(plan, path, specs, worker):
                     item['state'] = 'stopped'
                 save(path,plan)
                 raise
+            if (plan.get('test_resume_from') and job['id']==5 and not recover
+                    and result in ('finished',*INCONCLUSIVE)):
+                # The archive and process exit are confirmed. Deliberately leave
+                # the original running entry on disk to exercise reconciliation.
+                print(f"Planned interruption | request 5 archived as {item['run']} | journal still running")
+                print(f"Resume this queue | python3 tools/soku-3j2.py --resume {plan['queue']}")
+                return 130
             item['state'] = result
             save(path,plan)
             if state(job,plan['retries']) == 'failed':
@@ -553,6 +589,10 @@ def main(argv=None):
     parser.add_argument('--learn-title',action='store_true',
                         help='with --auto OBS_ID, choose VS Player manually before automatic selection')
     mode.add_argument('--queue',nargs='+',metavar='AUTO_ID',help='ordered list of verified automatic runs')
+    mode.add_argument('--three',nargs=3,metavar=('ORIGINAL','SWAPPED','MIRROR'),
+                      help='verify and run the three 3J.2 automatic pilots in order')
+    mode.add_argument('--test-resume',metavar='THREE_QUEUE_ID',
+                      help='schedule ten from three verified starts and interrupt after the fifth archive')
     mode.add_argument('--resume',metavar='QUEUE_ID',help='recover the last attempt and continue')
     mode.add_argument('--collect',metavar='RUN_ID',help='recover a completed individual run')
     parser.add_argument('--expand-holds',action='store_true',
@@ -575,11 +615,11 @@ def main(argv=None):
         parser.error('Only --observe sets levels. Replays inherit the original levels.')
     if not args.queue and (args.repeat is not None or args.retries is not None):
         parser.error('--repeat and --retries apply only to new queues')
-    if args.dry_run and not (args.auto or args.queue or args.resume):
-        parser.error('Use --dry-run with --auto, --queue or --resume')
+    if args.dry_run and not (args.auto or args.queue or args.three or args.test_resume or args.resume):
+        parser.error('Use --dry-run with --auto, --queue, --three, --test-resume or --resume')
     try:
         out = args.out.expanduser().resolve()
-        if args.collect:
+        if args.collect is not None:
             pack = duel.private(out,'.pack/Soku')
             _,target = duel.settings(pack)
             folder = duel.private(pack,target.parent/'Duels'/identifier(args.collect))
@@ -597,10 +637,12 @@ def main(argv=None):
             return 0 if collect(folder,out,kind,spec) == 'finished' else 2
 
         plan = None
-        if args.resume:
-            path = duel.private(out,'queues/'+identifier(args.resume)+'.json')
-            plan = read(path)
-            if plan['queue'] != args.resume:
+        prior_queue = args.resume if args.resume is not None else args.test_resume
+        if prior_queue is not None:
+            path = duel.private(out,'queues/'+identifier(prior_queue)+'.json')
+            prior_path = path
+            prior_plan = plan = read(path)
+            if plan['queue'] != prior_queue:
                 raise ValueError('Queue identity mismatch')
             counts = audit(plan)
             attempts = sum(len(job['attempts']) for job in plan['jobs'])
@@ -608,9 +650,11 @@ def main(argv=None):
             print(f'Journal | attempts {attempts} | retries used {retried} | requests',counts)
             ids = [job['source'] for job in plan['jobs']]
         else:
-            ids = args.queue or []
+            ids = args.queue or args.three or []
         specs = {run:source(out,run,AUTO) for run in dict.fromkeys(ids)}
-        if args.queue:
+        if args.three:
+            check_three([specs[i] for i in ids])
+        if args.queue or args.three:
             repeat = 1 if args.repeat is None else args.repeat
             plan = new_queue([specs[i] for i in ids], repeat, args.retries or 0)
             path = duel.private(out,'queues/'+plan['queue']+'.json')
@@ -620,13 +664,22 @@ def main(argv=None):
             for job in plan['jobs']:
                 if signature(specs[job['source']]) != job['digest']:
                     raise ValueError('Source changed. Inspect the original archive.')
+            if args.resume and 'test_resume_from' in plan:
+                identifier(plan['test_resume_from'])
+                check_three([specs[i] for i in ids[:3]])
+                if ids != ids[:3]*3+ids[:1] or plan['retries'] != 1:
+                    raise ValueError('Unexpected recovery test schedule')
+            if args.test_resume:
+                plan = recovery_trial(out,plan,specs)
+                path = duel.private(out,'queues/'+plan['queue']+'.json')
+                print('Recovery test | original, swapped, mirror × 3, then original | interrupt after archive 5')
             if args.resume and args.dry_run:
                 verify_completed(out,plan,specs)
                 print('Checked completed archives. Running attempts are reconciled only on resume.')
             print(f"Requests {len(plan['jobs'])} | retry limit per request {plan['retries']}")
             for run,spec in specs.items():
                 print(run,spec['levels'],spec['target'])
-        elif args.auto:
+        elif args.auto is not None:
             spec = pilot(out,args.auto,expand_holds=args.expand_holds,learn_title=args.learn_title)
             print('Title | '+('choose offline VS Player manually' if args.learn_title else 'replay verified steps'))
             print(args.auto,spec['levels'],spec['target'])
@@ -653,22 +706,27 @@ def main(argv=None):
             fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
             if duel.running():
                 raise ValueError('Close Soku, SokuLauncher and th123_ai.exe before starting.')
-            if args.resume and read(path) != plan:
-                raise ValueError('Queue changed while waiting for the lock. Run --resume again.')
-            if args.resume:
-                verify_completed(out,plan,specs)
+            if prior_queue is not None:
+                if read(prior_path) != prior_plan:
+                    raise ValueError('Queue changed while waiting for the lock. Check its journal again.')
+                verify_completed(out,prior_plan,specs)
             pack = duel.stage(game,out,dll,cfg,target)
             duel.client(duel.private(pack,target),TITLE_BUILD)
             worker = Worker(pack,target,cfg,os.path.abspath(wine),out)
             if not plan:
                 result = worker.run(secrets.token_hex(8),OBS if args.observe else AUTO,spec)
                 return 0 if result == 'finished' else 2
-            if args.queue:
+            if not args.resume:
                 if path.exists():
                     raise ValueError('Queue ID collision')
                 save(path,plan)
             print(f"Journal {path}\nAfter closing any remaining game, resume with --resume {plan['queue']}",flush=True)
-            return execute(plan,path,specs,worker)
+            status = execute(plan,path,specs,worker)
+            if args.three:
+                counts = audit(plan)
+                if counts['finished'] >= 2 and not counts['failed']:
+                    print(f"Check recovery plan | python3 tools/soku-3j2.py --test-resume {plan['queue']} --dry-run")
+            return status
     except KeyboardInterrupt:
         print('Watcher interrupted. Let the current game finish or close it normally before resuming.')
         return 130

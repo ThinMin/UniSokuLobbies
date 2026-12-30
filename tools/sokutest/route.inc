@@ -30,10 +30,10 @@ void routeTests()
 		m.battle.matchState=2; m.battle.currentRound=0; m.frame=0;
 		m.left.input=m.right.input=physical={};
 	};
-	auto start=[&](const std::string &id,const char *kind,const std::string &recipe="", const char *title="R 1 1 1 1 1"){
+	auto start=[&](const std::string &id,const char *kind,const std::string &recipe="", const char *title="R 1 1 1 1 1",const char *levels="LH"){
 		mode(SCENE_TITLE);reset();
 		path d=path("Duels")/id;create_directories(d);
-		std::ofstream(d/"request.txt")<<"SOKU-DUEL-3J2-"<<kind<<" LH\n";
+		std::ofstream(d/"request.txt")<<"SOKU-DUEL-3J2-"<<kind<<" "<<levels<<"\n";
 		if (!recipe.empty()) {
 			std::ofstream(d/"route.txt")<<recipe;
 			if (title) std::ofstream(d/"title.txt")<<title<<"\n";
@@ -468,9 +468,13 @@ void routeTests()
 		m.p1.characterIndex=gameParams.leftPlayerInfo.character=i?14:1;
 		m.p2.characterIndex=gameParams.rightPlayerInfo.character=14;
 		const std::string route=std::string(i?"14 14":"1 14")+recipe.substr(4);
-		start(i?"3200000000000007":"3200000000000006","BATCH",route);
-		assert(!offlineSession->duel().stats().paired);
-		enter();navigate();complete(true);
+		for (bool batch : {false,true}) {
+			const auto id=batch ? (i?"3200000000000007":"3200000000000006") :
+			                      (i?"3200000000000307":"3200000000000306");
+			start(id,batch?"BATCH":"AUTO",route,"R 1 1 1 1 1",i?"LH":"HL");
+			assert(!offlineSession->duel().stats().paired);
+			enter();navigate();complete(batch);
+		}
 	}
 	m.p1.characterIndex=gameParams.leftPlayerInfo.character=14;
 	m.p2.characterIndex=gameParams.rightPlayerInfo.character=1;

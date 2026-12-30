@@ -46,6 +46,107 @@ def check_holds(menu):
     fail(lambda m:m['steps'].pop(next(i for i,r in enumerate(m['steps']) if r[-1]==5)))
 
 
+def check_three_starts(tmp, out, original, batch):
+    """Use C++ fixture archives for all three physical seat orders."""
+    from copy import deepcopy
+    from pathlib import Path
+    from unittest.mock import patch
+
+    sources = [original,'3200000000000306','3200000000000307']
+    batches = [batch,'3200000000000006','3200000000000007']
+    for pilot,result in zip(sources[1:],batches[1:]):
+        for run,kind in ((pilot,s.AUTO),(result,s.BATCH)):
+            raw = tmp/'Duels'/run
+            s.save(raw/'build.json',dict(sha256=dict(test='fixture')))
+            (raw/'source.txt').write_text(pilot+'\n' if kind==s.BATCH else '0'*16+'\n')
+            spec = s.source(out,pilot,s.AUTO) if kind==s.BATCH else None
+            assert s.collect(raw,out,kind,spec)=='finished'
+    specs = {run:s.source(out,run,s.AUTO) for run in sources}
+    opts = ['--out',str(out),'--dry-run']
+    assert s.main(['--three',*sources,*opts])==0
+    assert s.main(['--three',*reversed(sources),*opts])==1
+    assert s.main(['--three',original,original,sources[2],*opts])==1
+    assert s.main(['--three','3200000000000054',*sources[1:],*opts])==1
+    entries = list(specs.values())
+    for bad in (dict(entries[1],levels='LH'),dict(entries[1],target=[1,14,1,0,5]),
+                dict(entries[1],target=[1,14,0,0,4])):
+        reject(lambda:s.check_three([entries[0],bad,entries[2]]))
+
+    three = s.new_queue(entries,1,0)
+    for job,run in zip(three['jobs'],batches):
+        job['attempts'].append(dict(run=run,state='finished'))
+    parent = out/'queues'/(three['queue']+'.json')
+    command = ['--test-resume',three['queue'],*opts]
+    s.save(parent,three)
+    before = parent.read_bytes()
+    assert s.main(command)==0
+    assert parent.read_bytes()==before and list(parent.parent.iterdir())==[parent]
+    assert not (out/'.pack').exists()
+    for state in ('running','stopped','incomplete'):
+        bad = deepcopy(three)
+        bad['jobs'][-1]['attempts'][0]['state'] = state
+        reject(lambda:s.recovery_trial(out,bad,specs))
+    bad = deepcopy(three)
+    bad['retries'] = 1
+    bad['jobs'][0]['attempts'].insert(0,dict(run='f'*16,state='incomplete'))
+    reject(lambda:s.recovery_trial(out,bad,specs))
+    path = out/batches[1]/'source.txt'
+    path.write_text(original+'\n')
+    assert s.main(command)==1
+    path.write_text(sources[1]+'\n')
+    # One clean stall is still a valid start. Two are insufficient evidence
+    # of multiple natural finishes, even with three successful selections.
+    for i in (1,2):
+        results = out/batches[i]/'result.json'
+        old = s.read(results)
+        s.save(results,dict(old,reason=s.INCONCLUSIVE[0],status='aborted',winner='none',
+               clean_delivery=False,terminal_score=False,p1=dict(old['p1'],score=0)))
+        three['jobs'][i]['attempts'][0]['state'] = s.INCONCLUSIVE[0]
+        s.save(parent,three)
+        assert s.main(command)==i-1
+
+    # Restore the two original archives before exercising recovery.
+    for run in batches[1:]:
+        s.save(out/run/'result.json',s.read(tmp/'Duels'/run/'result.json'))
+    parent.write_bytes(before)
+    trial = s.recovery_trial(out,s.read(parent),specs)
+    assert [job['source'] for job in trial['jobs']]==sources*3+sources[:1]
+    journal = parent.parent/(trial['queue']+'.json')
+    launched, recovered = [], []
+    class Archives(s.Worker):
+        def run(self,run,kind,spec,recover):
+            if recover:
+                recovered.append(run)
+                with patch.object(s.duel,'running',return_value=False):
+                    return super().run(run,kind,spec,True)
+            assert kind==s.BATCH and run not in launched
+            launched.append(run)
+            # Stand in for Wine only. Exercise actual archival and recovery.
+            template = batches[sources.index(spec['source'])]
+            folder = self.base/run
+            folder.mkdir()
+            for path in (tmp/'Duels'/template).iterdir():
+                (folder/path.name).write_bytes(path.read_bytes().replace(template.encode(),run.encode()))
+            return s.collect(folder,out,kind,spec)
+
+    worker = Archives(tmp,Path('client.dll'),None,None,out)
+    assert s.execute(trial,journal,specs,worker)==130
+    disk = s.read(journal)
+    assert s.audit(disk)['running']==1 and s.audit(disk)['pending']==5 and len(launched)==5
+    assert disk['jobs'][4]['attempts']==[dict(run=launched[4],state='running')]
+    assert s.main(['--resume',trial['queue'],*opts])==0 and disk==s.read(journal)
+    altered = deepcopy(disk)
+    altered['jobs'][6]['source'] = sources[2]
+    altered['jobs'][6]['digest'] = s.signature(entries[2])
+    s.save(journal,altered)
+    assert s.main(['--resume',trial['queue'],*opts])==1
+    s.save(journal,disk)
+    assert s.execute(disk,journal,specs,worker)==0
+    assert s.execute(s.read(journal),journal,specs,worker)==0
+    assert len(launched)==10 and recovered==[launched[4]] and s.audit(disk)['finished']==10
+    assert parent.read_bytes()==before and s.main(['--resume',trial['queue'],*opts])==0
+
+
 def check_series(tmp):
     out = tmp/'Series'
     out.mkdir()
@@ -232,6 +333,7 @@ def check_series(tmp):
         reject(lambda:s.classify(out/ids[2],s.BATCH))
         s.save(wrong,original)
         recipe = s.source(out,ids[1],s.AUTO)
+        check_three_starts(tmp,out,ids[1],ids[2])
         # Resume preflight is read-only and needs neither a game nor Wine.
         # Reject inconsistent evidence before replacing anything in the pack.
         plan = s.new_queue([recipe],2,1)
@@ -329,4 +431,4 @@ def check_series(tmp):
         assert s.audit(s.read(journal))['failed'] == 1 and s.audit(s.read(journal))['pending'] == 1
         reject(lambda:s.new_queue([recipe],0,0))
         reject(lambda:s.new_queue([recipe],1,3))
-    print('Passed 3J.2h staged client checks, assisted and automatic title gates, held-direction expansion, run provenance, release evidence, stalls, ten requests, resume and bounded retries.')
+    print('Passed 3J.2h staged client checks, assisted and automatic title gates, held-direction expansion, run provenance, release evidence, stalls, three ordered starts, fifth-archive recovery, ten requests and bounded retries.')
