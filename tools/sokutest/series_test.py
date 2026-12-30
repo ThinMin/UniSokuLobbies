@@ -91,9 +91,62 @@ def check_observation_advice(out, folder):
         reject(lambda:s.pilot(out,folder.name,expand_holds=True))
         assisted = s.pilot(out,folder.name,expand_holds=True,learn_title=True)
         assert assisted['title']=='M\n' and assisted['route']==expected
+        # Retry a failed manual title from a held observation only if the
+        # archived plan is still identical. Never infer a detour from counts.
+        probe = held['title_probe']
+        assert not s.title_overshoot(probe)
+        probe['menu']['events'] = [[92,3,2,4,4,0,4,2],[97,4,2,3,3,0,3,2]]
+        assert 'extra Down' in advice(held)
+        before = path.read_bytes()
+        with contextlib.redirect_stdout(io.StringIO()) as lines:
+            assert s.title_retry_advice(out,assisted,probe)
+        assert f'Check title retry | {cmd} --dry-run' in lines.getvalue()
+        assert f'Retry assisted title | {cmd}\n' in lines.getvalue()
+        assert before == path.read_bytes()
         rows[15][0] += 1
         text = advice(held)
         assert 'automatic replay unavailable' in text and 'No matching tap' in text and '--auto' not in text
+        with contextlib.redirect_stdout(io.StringIO()) as lines:
+            assert not s.title_retry_advice(out,assisted,probe)
+        assert '--auto' not in lines.getvalue()
+    finally:
+        path.write_bytes(original)
+
+
+def check_title_retry(out, folder, spec):
+    # Add a fourth Down and a corrective Up to a paired manual title.
+    # The last A still reaches selection. Five accepted steps are insufficient.
+    path = folder/'selection.json'
+    original = path.read_bytes()
+    menu = s.read(path)
+    probe = menu['title_probe']
+    detail = probe['menu']
+    down = [93,3,2,4,4,0,4,2]
+    detail['events'][-1:-1] = [down,[99,4,2,3,3,0,3,2]]
+    detail.update(poll_edges=7,sdk_edges=7)
+    probe['invalid'] = True
+    assert probe['steps']==probe['goal']==5 and s.title_plan(menu) is None
+    for row in (down[:-1],None,[93,3,2,0,4,0,4,2],[93,3,2,4,4,4,4,2],[93,3,2,4,4,0,3,2]):
+        assert not s.title_overshoot(dict(probe,menu=dict(detail,events=[row])))
+    for change in (dict(replay=True),dict(invalid=False),dict(source=6)):
+        assert not s.title_overshoot(dict(probe,**change))
+    try:
+        s.save(path,menu)
+        before = path.read_bytes()
+        with contextlib.redirect_stdout(io.StringIO()) as lines:
+            assert s.collect(folder,out,s.AUTO,spec)=='finished'
+        text = lines.getvalue()
+        command = f"python3 tools/soku-3j2.py --auto {spec['source']} --learn-title"
+        assert 'extra Down moved past VS Player at tick 93' in text
+        assert f'Retry assisted title | {command}\n' in text
+        assert f'--auto {folder.name}' not in text and 'Next full pilot' not in text
+        assert 'Validated automatic selection' not in text and '--expand-holds' not in text
+        assert path.read_bytes()==before
+        reject(lambda:s.pilot(out,folder.name))
+        reject(lambda:s.source(out,folder.name,s.AUTO))
+        with contextlib.redirect_stdout(io.StringIO()) as lines:
+            assert not s.title_retry_advice(out,dict(spec,levels='XX'),probe)
+        assert '--auto' not in lines.getvalue()
     finally:
         path.write_bytes(original)
 
@@ -282,6 +335,8 @@ def check_series(tmp):
             info = ev['menu']
             assert ev['source']==7 and ev['steps']==ev['goal']==4+wake
             assert ev['states']==[0]*wake+[2]*4 and ev['bound']==ev['polls']-1
+            if i==4:
+                check_title_retry(out,out/test.name,spec)
             spec = s.pilot(out,test.name)
             assert spec['title']==f'P {wake} 3 {flags} 255\n'
             assert info['sdk_edges']==4+wake and info['poll_pulses']==info['pulses']==replay*(4+wake)

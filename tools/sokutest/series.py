@@ -289,6 +289,54 @@ def released(folder):
             and result['terminal_score'] and result['clean_delivery'])
 
 
+def title_overshoot(probe):
+    """Explain a witnessed extra Down. Never turn a rejected capture into a plan."""
+    if (probe.get('build') != TITLE_BUILD or probe.get('source') != 7
+            or probe.get('replay') is not False or probe.get('invalid') is not True):
+        return None
+    detail = probe.get('menu')
+    events = detail.get('events') if isinstance(detail,dict) else None
+    if not isinstance(events,list):
+        return None
+    for row in events:
+        # State 2, controller and SDK both report Down, no injected pulse.
+        if (isinstance(row,list) and len(row)==8 and all(type(v) is int for v in row)
+                and row[1:]==[3,2,4,4,0,4,2] and row[0]>0):
+            return (f'Title | extra Down moved past VS Player at tick {row[0]} (3 to 4). '
+                    'From Story, stop after three Down taps and confirm with A.')
+    return None
+
+
+def replay_command(run, expand, learn):
+    command = f'python3 tools/soku-3j2.py --auto {run}'
+    if expand:
+        command += ' --expand-holds'
+    if learn:
+        command += ' --learn-title'
+    return command
+
+
+def title_retry_advice(out, spec, probe):
+    hint = title_overshoot(probe)
+    if not hint or spec is None:
+        return False
+    print(hint)
+    # Only suggest re-learning from the verified observation. A finished
+    # assisted fight with an invalid title can never be its own source.
+    try:
+        run = identifier(spec['source'])
+        menu = read(duel.private(out,run)/'selection.json')
+        expand = menu.get('issue') == 'held-menu-key'
+        if pilot(out,run,expand_holds=expand,learn_title=True) != spec:
+            return False
+    except ERRORS:
+        return False
+    command = replay_command(run,expand,True)
+    print(f'Check title retry | {command} --dry-run')
+    print(f'Retry assisted title | {command}')
+    return True
+
+
 def observation_advice(out, folder, menu):
     # A valid fight, a reconstructible selection and a usable title are
     # independent. Check the same saved evidence as --auto without writing
@@ -302,16 +350,15 @@ def observation_advice(out, folder, menu):
             print(f"Title | new capture required | invalid {probe.get('invalid')} | "
                   f"SDK edges {detail.get('sdk_edges')} | outside {probe.get('outside')} | "
                   f"unfocused {probe.get('unfocused')}")
+            hint = title_overshoot(probe)
+            if hint:
+                print(hint)
         pilot(out,folder.name,expand_holds=expand,learn_title=learn)
     except ERRORS as exc:
         print('Observation saved | automatic replay unavailable |',exc)
         print('Inspect',folder/'selection.json')
         return
-    command = f'python3 tools/soku-3j2.py --auto {folder.name}'
-    if expand:
-        command += ' --expand-holds'
-    if learn:
-        command += ' --learn-title'
+    command = replay_command(folder.name,expand,learn)
     if expand:
         print(f'Check recovered route | {command} --dry-run')
     print(f'Next single replay | {command}')
@@ -351,8 +398,10 @@ def collect(folder, out, kind, spec=None):
             if title_plan(menu):
                 print(f'Next full pilot | python3 tools/soku-3j2.py --auto {folder.name}')
             else:
-                print('No complete title path. Share the selection record from this run |',dest/'selection.json')
-                print('Title diagnostics |',menu.get('title_probe',{}))
+                probe = menu.get('title_probe',{})
+                if not title_retry_advice(out,spec,probe):
+                    print('No complete title path. Share the selection record from this run |',dest/'selection.json')
+                print('Title diagnostics |',probe)
         else:
             print(f'Validated automatic selection | {folder.name}')
     return info['outcome']
