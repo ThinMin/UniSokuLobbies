@@ -1,6 +1,14 @@
 # SokuLobbies local tests
 
-Run from the SokuLobbies source directory. The controller tests cover 3G.3 combat and the 3J.1 offline runner. The log commands also read older 3G.2 event files. All processing stays on your computer. The soku-test.py checks run on temporary fixtures. For a real AI vs AI match, see [Stage 3J.1](DUEL.md).
+Run from the root of the `experimental` checkout. See [current results](../../docs/CurrentState.md) for the last verified build and remaining live tests. The log commands also read older 3G.2 event files. Processing stays local.
+
+| Goal | Start here |
+| --- | --- |
+| Check the 3G.3 controller and 3J runner without Wine | [Synthetic suite](#check-the-controller) |
+| Record a human match against the cabinet | [Session capture](#capture-a-real-session) |
+| Choose both fighters by hand and watch one duel | [3J.1a manual start](DUEL.md) |
+| Record a route, replay a selection or recover a queue | [3J.2h offline runner](3J2.md) |
+| Check focus loss and pause on a validated pilot | [Separate safety trials](3J2.md#focus-and-pause) |
 
 ## Check the controller
 

@@ -2,12 +2,15 @@
 
 Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](CurrentState.md) · [Roadmap](Roadmap.md)
 
+**Current priority.** The [deliberate stage mismatch](#selection-match-protection) passed under Wine. [Focus loss and pause](#interrupted-offline-battle) have synthetic coverage. Separate live checks and [ordinary play](CurrentState.md#remaining-live-checks) remain open.
+
 | Symptom | Start here |
 | --- | --- |
 | Missing include or test launcher on a fresh checkout | [BUILD-02](#build-02) |
 | Automatic start crashes at VS Player or records no title input | [RUN-01](#run-01) |
 | Game closes before the victory screen | [Batch exits](#window-closes-before-the-victory-screen) |
 | Request 5 still shows running after a PASS | [Planned interruption](#planned-interruption-after-request-5) |
+| `selection-mismatch` before battle | [Selection Match Protection](#selection-match-protection) |
 | Both bots stop during an offline battle | [Interrupted offline battle](#interrupted-offline-battle) |
 | Correct fighters appear but the recorded route cannot be replayed | [RUN-02](#run-02) |
 | Both players stay active but the fight stops progressing | [AI-01](#ai-01) |
@@ -53,11 +56,24 @@ A batch window may close as soon as the client saves a terminal result. Check th
 
 **Recovery verified on Wine.** The launcher left the fifth entry running after archiving its result. Both the dry run and the live resume showed four finished, one running and five pending. Request 5 reused its original attempt ID. The first new launch was request 6. The journal reconciled ten finishes with zero retries. A second printout of the same score during `recover` counts once. If a future test launches a replacement game for a completed request, retain the journal and both attempt IDs.
 
+### Selection Match Protection
+
+The [Wine check](CurrentState.md#selection-match-protection) passed with 36 taps. Only `--test-mismatch` treats this rejection as a success. The launcher must verify the entire title and selection replay, the original fighters, decks and stage, and the absence of a start or result. The game can continue loading with both bots disabled. Close it normally after the report.
+
+During a normal automatic or batch run, `selection-mismatch` means the selection failed the loading check. An incomplete route can cause the same error. Compare `sent` and `steps` with `route.txt`, then compare `selected` with `target` in `selection.json`. A `battle-mismatch` occurs at the first playable frame. Check `live` and the game mode as well. Preserve the diagnostics and original pilot. Do not collect the rejected run as a match.
+
 ### Interrupted offline battle
+
+| Observation | How to interpret it |
+| --- | --- |
+| `lost-battle-focus` or `battle-interrupted` during the planned intervention | Keep the run in diagnostics. Verify both bots stay stopped and no winner is recorded. Note the action taken, since the error alone cannot distinguish a window change from a menu. |
+| Workspace change or pause with no recorded stop | Leave the test open. Returning to a game that finishes normally does not prove a foreground change reached Wine. |
+| `repeated-guard-stall` or `live-tick-limit` | Record an inconclusive fight. It counts toward the stall or limit totals and cannot verify the interruption. |
+| Runner input outside a requested offline session | Stop testing and record the mode, client build and reproduction steps. Keep [ordinary play checks](CurrentState.md#remaining-live-checks) open. |
 
 When `error.txt` and `result.json` both exist, a module error takes precedence. Older launchers could suggest `--collect` for an aborted battle. The updated watcher keeps the attempt in diagnostics. The game may stay open after both bots stop. Close it normally. An already verified `selection.json` describes the start and cannot prove a clean finish.
 
-Both `lost-battle-focus` and `battle-interrupted` can occur when another window or menu takes over. Record what was done in each trial. A workspace switch alone cannot prove that the game observed a foreground change. The separate `--test-mismatch` command expects a selection rejection and checks the recorded taps, targets and absence of battle evidence. A mismatch during ordinary play is still an error. The safety checks have synthetic coverage and await Wine verification.
+The [focus and pause procedure](../tools/sokutest/3J2.md#focus-and-pause) uses the original finished automatic pilot for each fresh launch. Never reuse the diagnostic ID as a pilot. The [live checklist](CurrentState.md#remaining-live-checks) tracks normal control separately.
 
 ## RUN-02
 
@@ -69,11 +85,11 @@ Both `lost-battle-focus` and `battle-interrupted` can occur when another window 
 
 ## AI-01
 
-**Repeated guarding can stall a match.** Both controllers may continue delivering inputs while neither makes progress. Record the stop as inconclusive and retain it in the stall count. Verify both seat orders and check that ordinary defensive play with continuing damage is unaffected.
+**Repeated guarding can stall a match.** The Lunatic Tenshi versus Lunatic Marisa loop remains open. Later Wine queues used mixed difficulties. Both controllers may continue delivering inputs while neither makes progress. Record the stop as inconclusive and retain it in the stall count. Verify both seat orders and check that ordinary defensive play with continuing damage is unaffected.
 
 ## LOB-01
 
-**Position worker during disconnect.** An earlier race allowed the worker to read the local player after disconnect cleared it. The fix checks the player under the position lock. Retest leaving a cabinet, selecting another and reconnecting. Diagnose any recurrence with symbols from the exact client build.
+**Position worker during disconnect.** An earlier race allowed the worker to read the local player after disconnect cleared it. The [position worker](../src/SokuMod/Connection.cpp) now checks the player under the position lock. Live verification on the deployed DLL remains open. Retest leaving a cabinet, selecting another and reconnecting. Diagnose any recurrence with symbols from the exact client build.
 
 ## Reporting a failure
 

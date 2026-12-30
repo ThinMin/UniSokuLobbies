@@ -1,8 +1,8 @@
 # UniSokuLobbies
 
-[Current state](CurrentState.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
+Updated 2026-12-30 · [Current state](CurrentState.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
-UniSokuLobbies adds a relay to SokuLobbies so players can connect when their networks prevent direct UDP hole punching. The experimental branch also adds local CPU opponents and work toward repeatable offline matches.
+UniSokuLobbies adds a relay to SokuLobbies so players can connect when their networks prevent direct UDP hole punching. The experimental branch lets players practice locally from a lobby cabinet and lets developers measure two AI-controlled seats in a private game copy. A separate roaming lobby bot client is outside this repository.
 
 ## Choose a branch
 
@@ -11,7 +11,15 @@ UniSokuLobbies adds a relay to SokuLobbies so players can connect when their net
 | [master](https://github.com/ThinMin/UniSokuLobbies/tree/master) | Directory, room and relay changes without the custom AI commits |
 | [experimental](https://github.com/ThinMin/UniSokuLobbies/tree/experimental) | The same networking base plus the CPU cabinet, combat controller, offline match hooks and these documents |
 
-Use the [Win32 build instructions](CurrentState.md#build-the-client) for a clean checkout. The client-only option skips the server SFML dependency. The 3J.2h offline runner completed three consecutive Wine matches for the original, swapped and mirror pairings. All three reached terminal scores. [Batch windows can close before the victory screen](KnownIssues.md#window-closes-before-the-victory-screen). The ten-request Wine queue recovered the fifth result without replaying it. All ten requests finished on their first attempt. Run the [selection, focus and pause checks](../tools/sokutest/3J2.md#check-safety-stops) separately with the same 3J.2h DLL.
+For a fresh checkout, use the [Win32 build instructions](CurrentState.md#build-the-client). The client-only option skips the server SFML dependency. For an existing verified route, keep its exact DLL and configuration.
+
+## Current development priority
+
+The goal is a challenging, fair Lunatic opponent across the 20-fighter roster. Keep combat at 3G.3 while validating the offline runner on `experimental`. Run the [remaining checks](CurrentState.md#remaining-live-checks) on the existing 3J.2h setup.
+
+- **Verified on Wine.** Three consecutive starts passed. The [ten-request queue](CurrentState.md#ten-request-wine-queue) recovered the fifth result without replaying it. [Selection Match Protection](CurrentState.md#selection-match-protection) stopped a deliberately wrong stage before AI control.
+- **Next.** Test [focus loss and pause](../tools/sokutest/3J2.md#focus-and-pause) in separate games. Check local controls, cabinet return, online play and replays with the runner inactive.
+- **After 3J.2.** Compare fixed gameplay inputs and simulation state at normal speed before benchmarking or expanding to the whole roster. Use [the roadmap](Roadmap.md) for the sequence and acceptance criteria.
 
 ## How the components fit together
 

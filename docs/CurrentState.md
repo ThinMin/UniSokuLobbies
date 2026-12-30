@@ -2,7 +2,32 @@
 
 Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
-**Wine recovery passed.** Ten requests finished with zero retries. Next, [verify the safety stops](../tools/sokutest/3J2.md#check-safety-stops) with the existing 3J.2h DLL. Start with a separate selection mismatch test.
+**Stage 3J.2 remains open.** Keep the verified 3J.2h client. Run [focus loss and pause](../tools/sokutest/3J2.md#focus-and-pause) separately with the original finished automatic pilot. Then check [ordinary play](../tools/sokutest/3J2.md#ordinary-play) in the normal installation. The completed queues and existing DLL can stay as they are.
+
+| Evidence | Latest result | What it establishes |
+| --- | --- | --- |
+| [Build and fixtures](#build-and-synthetic-verification) | Win32 client built. All 800 cases matched the 3G.3 reference. | The tested inputs stayed stable in the synthetic suite. |
+| [Automatic starts](#three-consecutive-wine-starts) | Three standalone routes and three consecutive queue starts passed on Wine. | Original, swapped and mirror selections reached their requested matchups. |
+| [Recovery](#ten-request-wine-queue) | 10/10 finished once, 43,014 paired inputs, zero retries. | The launcher reused result 5 and launched game 6 next. |
+| [Selection Match Protection](#selection-match-protection) | Wine rejected stage 5 against an expected 0 after all 36 taps. | Neither bot took control. The rejected request added no match or win. |
+| [Remaining live checks](#remaining-live-checks) | Focus and menu stops passed in fixtures. Wine checks are outstanding. | Stage 3J.3 starts after these stops and ordinary controls are verified. |
+
+## Remaining live checks
+
+Record each outcome separately. Use a fresh game for each interruption. A successful safety stop can produce a launcher failure message. Preserve the intervention, diagnostics and absence of a verified winner together.
+
+- [ ] **Loss of focus.** Switch away during active play, return and verify that both bots stay stopped.
+- [ ] **Pause.** Stay focused and open the local pause menu. Confirm that automation stops. If no stop is recorded, leave the check open.
+- [ ] **Local controls.** Without an offline request, move each seat independently, pause and resume.
+- [ ] **Cabinet.** Test A, C and D+C and return to the same lobby. Check the [cabinet transition](KnownIssues.md#lob-01) separately.
+- [ ] **Network match.** Verify ordinary player control without offline input.
+- [ ] **Replay.** Confirm playback uses recorded controls and the runner stays inactive.
+
+## Revision guide
+
+Use [experimental](https://github.com/ThinMin/UniSokuLobbies/tree/experimental) for the AI client, tools and public docs. [master](https://github.com/ThinMin/UniSokuLobbies/tree/master) remains the stable network branch at `fa3ebbe` at this checkpoint. Keep the 3G.3 controller and reference matrix frozen.
+
+The 3J.2h title change is in `654284b` with marker `SOKU-3J2H-TITLE`. The interruption and mismatch launcher revisions are `cc8b0cb` and `b0495fb`. The marker identifies the client generation. Keep the exact DLL and settings that produced the pilot. The player's terminal report does not establish a local checkout SHA.
 
 ## Implemented on experimental
 
@@ -38,7 +63,8 @@ The 3G.3 controller and the stable networking branch remain unchanged. Documenta
 - [Batch result checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52772350300) passed on Linux and the Windows x86 client built and passed the DLL marker checks. Local normal and sanitizer runs passed with all 800 combat cases identical to 3G.3. A C++ fixture verified that a 1–0 lead leaves the game running. At 2–0 in battle phase 5, both traces and the result existed when the batch close request was consumed. The same fixture issued no close request for an individual game. Python tests distinguished a verified finish from a stall and a tick limit. A simulated ten-request queue recovered attempt five once, without a duplicate launch. The new batch message was absent from the supplied Wine logs. Live recovery is documented below.
 - A local simulation verified that the resume dry run left the interrupted journal unchanged. The actual resume in this simulation reused the fifth attempt ID, preserved its archive byte for byte and launched only five more games. All ten requests finished once. A second resume added no launches. The test used synthetic game data. All 800 combat cases matched 3G.3.
 - [Focus checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52839796396) passed the Linux suite and Windows x86 build and marker checks. In the synthetic battle, focus loss at either the simulation sample or input poll stopped both bots after eight paired inputs. A menu also stopped delivery. Restoring focus did not restart the bots. The launcher preserved the aborted result, reported no winner and refused collection.
-- The local normal and ASan/UBSan suites passed with all 800 combat cases identical to 3G.3. Leak detection was disabled. The synthetic 3J.2h title replay and four selection taps reached stage 5 with stage 0 expected. The client reported `selection-mismatch` before a battle sample could arm either seat. The launcher rejected missing taps, altered evidence and an unexpected start or result. It left the source unchanged and created no match archive or queue. A separate offline check paired the 36 taps from earlier Wine selection records with a synthetic title and rejection. The planner preserved every tap and changed only the expected stage from 5 to 0. This used no game process. [Selection checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52840392513) also passed on Linux and Windows. These safety tests still need live Wine verification.
+- The local normal and ASan/UBSan suites passed with all 800 combat cases identical to 3G.3. Leak detection was disabled. The synthetic 3J.2h title replay and four selection taps reached stage 5 with stage 0 expected. The client reported `selection-mismatch` before a battle sample could arm either seat. The launcher rejected missing taps, altered evidence and an unexpected start or result. It left the source unchanged and created no match archive or queue. A separate offline check paired the 36 taps from earlier Wine selection records with a synthetic title and rejection. The planner preserved every tap and changed only the expected stage from 5 to 0. This used no game process. [Selection checks](https://github.com/ThinMin/UniSokuLobbies/actions/runs/52840392513) also passed on Linux and Windows.
+- **Local test extension.** A separate, unpublished C++ test change covered 24 synthetic mismatches across AUTO and BATCH. These additional cases are outside the checked-in suite. Each mode has five cases at loading and five at first play, one per fighter, deck and stage field. Two more cases per mode change the live fighter on either side while the selection data stays correct. The tests required `selection-mismatch` at loading or `battle-mismatch` at first play. Both seats stayed neutral even after restoring the correct value. Each run saved diagnostics without a start or result. The normal and ASan/UBSan suites passed with all 800 cases identical to 3G.3. Leak detection was disabled.
 
 ## Wine evidence
 
@@ -54,6 +80,8 @@ The 3J.2d title probe recorded 520 polls, zero bound inputs, zero steps and `rep
 
 **3J.2g unattended attempt failed.** The runner reached VS Player. The game crashed in the native title handler before any selection taps. The checkpoint shows four accepted presses, position 3 and state 2. No fight or score was recorded. See [RUN-01](KnownIssues.md#run-01).
 
+### Original automatic pilot
+
 **3J.2h Wine results.** The player reported both runs from the same client. The assisted start captured 5/5 title steps. The next start replayed all five, entered offline VS Player and reached a terminal score without manual input. Both used Tenshi Lunatic on P1, Marisa Hard on P2, deck slots 0/0 and Bhava-Agra (stage 5).
 
 | Start | Title replay | Bound / polls | Selection taps | Paired inputs | Time from first play | Live ticks/s | Score |
@@ -63,6 +91,8 @@ The 3J.2d title probe recorded 520 polls, zero bound inputs, zero steps and `rep
 
 Both reports show a verified `[14,1,0,0,5]` target, complete traces, and zero partial, blocked, frame-gap or invalid-map counts. Within each run the selection and first playable seeds matched. The two runs used different seeds. This was the first fully automatic start for the original pairing. The runner did not force the seed or test deterministic replay.
 
+### Swapped seats
+
 **Swapped observation under Wine.** The player selected Marisa Hard on P1 and Tenshi Lunatic on P2, both first decks and stage 5. The recorded, loaded and live target was `[1,14,0,0,5]`. P2 won 2–0. Both seats received 3,973 inputs with no partial deliveries, blocks, gaps or invalid maps. Both traces passed. The rematch check verified independent horizontal movement with the AI count frozen.
 
 **Saved menu evidence.** The title recorded 5/5 required steps and `invalid=true`. It saw 11 presses on both sources. After the opening A, six Down presses took the cursor from position 0 to 6. Three Up presses returned it to VS Player at 3 before the final A. That detour invalidates automatic title replay. The log also shows 61 polls outside the title context and zero unfocused polls. A held Right moved the second fighter cursor from 10 to 11, then from 11 to 12 exactly 35 callbacks later. The validator recovered a single repeat on the shared input map. The resulting plan has 33 recorded taps plus one Right, for 34 total. It adds no confirmations and leaves the observation unchanged.
@@ -70,6 +100,8 @@ Both reports show a verified `[14,1,0,0,5]` target, complete traces, and zero pa
 **Swapped assisted pilot on Wine.** The launcher accepted the new 5/5 title with 407 of 408 polls bound and printed **Next full pilot**. The title was manual (`replay=false`). Automatic selection delivered all 34 taps, including the recovered Right, and verified `HL [1,14,0,0,5]`. P2 Tenshi Lunatic beat P1 Marisa Hard 2–0. Both seats received 4,088 inputs with zero partial deliveries, blocks, frame gaps or invalid maps. The terminal reported complete traces and a final score.
 
 **Swapped automatic replay on Wine.** The player’s terminal output shows a fully automatic start with 5/5 title steps, 122/123 bound polls and all 34 selection taps. The runner verified `HL [1,14,0,0,5]`. P2 Tenshi Lunatic beat P1 Marisa Hard 2–0. Both seats received 4,004 inputs. Both traces were complete, with zero partial deliveries, blocks, frame gaps or invalid maps. The two seat orders have each passed one standalone automatic start.
+
+### Tenshi mirror
 
 **Tenshi mirror observation on Wine.** The player reported a natural 1–2 finish for P1 Tenshi Lunatic against P2 Tenshi Hard. The runner verified `LH [14,14,0,0,5]` and complete traces. Each player received 7,822 inputs with zero partial deliveries, blocks, frame gaps or invalid maps. On rematch, both players moved independently while the AI input count stayed fixed.
 
@@ -83,6 +115,8 @@ Both reports show a verified `[14,1,0,0,5]` target, complete traces, and zero pa
 
 **Automatic mirror replay on Wine.** The player reported `title replay True`, 5/5 steps, 122/123 bound polls and all 39 selection taps. The launcher verified `LH [14,14,0,0,5]` and printed **Validated automatic selection**. P2 Tenshi Hard beat P1 Tenshi Lunatic 2–1. Both seats received 7,175 inputs with complete traces and zero partial deliveries, blocks, frame gaps or invalid maps.
 
+### Three consecutive Wine starts
+
 **Three consecutive starts passed.** The player’s Wine terminal report shows three matches in the requested order, each completed on its first attempt. Each title replay passed 5/5 with 122/123 polls bound. All three targets matched and each selection seed matched the first live seed for that game. Both traces were complete in every match. There were 17,226 paired inputs in total and zero partial deliveries, blocks, frame gaps or invalid maps.
 
 | Request | Physical P1 vs P2 | Score | Selection taps | Paired inputs | Live ticks/s |
@@ -93,7 +127,9 @@ Both reports show a verified `[14,1,0,0,5]` target, complete traces, and zero pa
 
 **Batch exits.** The player reported that the windows appeared to close before the fights ended. All three reports show `terminal-score` and `final score True`. The client reads a winning score of two in battle phase 5, 6 or 7, writes the traces and result, then requests a normal close of its own batch window without waiting for the victory screen. The launcher waits for the process to exit before advancing. The stall detector was enabled and did not trigger. The journal reconciled three finishes, with no stalls, tick limits, failures, pending or running requests. The three-start test passed.
 
-**Ten-request Wine recovery passed.** The resume dry run and live start both showed four finished, one running and five pending. Request 5 printed `recover` under the original attempt ID. Its score, seed and 4,286 paired inputs matched the interrupted run. Request 6 was the first new launch. Requests 6–10 added 22,277 paired inputs to the first five games’ 20,737. The repeated report for request 5 counts once.
+## Ten-request Wine queue
+
+**Recovery passed on Wine.** The resume dry run and live start both showed four finished, one running and five pending. Request 5 printed `recover` under the original attempt ID. Its score, seed and 4,286 paired inputs matched the interrupted run. Request 6 was the first new launch. Requests 6–10 added 22,277 paired inputs to the first five games’ 20,737. The repeated report for request 5 counts once.
 
 All ten requests finished on attempt one with **43,014 paired inputs**. Each title replay passed 5/5 with 122/123 polls bound. The recorded target matched at loading and first play, and each selection seed matched its first live seed. Both traces were complete for every match. The reports showed zero partial deliveries, blocked inputs, frame gaps or invalid maps. The final journal summary showed ten finishes and zero stalls, tick limits, failures, pending or running requests.
 
@@ -104,6 +140,16 @@ All ten requests finished on attempt one with **43,014 paired inputs**. Each tit
 | Tenshi Lunatic vs Tenshi Hard | 3 | 15,380 | 1 | 2 |
 
 The player supplied terminal output for both halves. The raw archives and journal were not independently inspected. These results establish recovery for the tested setup. They do not establish gameplay determinism or relative AI strength.
+
+## Selection Match Protection
+
+**Wine pass · 2026-12-30.** The 3J.2h `--test-mismatch` run used the original pairing. The dry run validated the saved plan. P1 Tenshi Lunatic and P2 Marisa Hard used deck slots 0/0. The route still selected stage 5, `[14, 1, 0, 0, 5]`. Only the expected stage changed, giving `[14, 1, 0, 0, 0]`.
+
+```text
+PASS | selection-mismatch before battle | 36 taps | no match counted
+```
+
+The launcher verified the title replay and all 36 taps. At the transition to loading, the client rejected the selection before either AI took control. The launcher found no live target, start record or result. This standalone check adds no match or win to either completed queue. The evidence comes from the player’s terminal output. The raw diagnostics were not independently inspected.
 
 ## Build the client
 

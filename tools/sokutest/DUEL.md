@@ -4,7 +4,7 @@ This is a real-time test of the local controller in both seats. Use the title sc
 
 ## First run on Linux
 
-Use the SokuLobbies checkout with 3G.3 combat and the working soku-test.py suite. Apply SokuArcade3J1.patch once. Close the game and SokuLauncher, then run the following commands from that checkout.
+The `experimental` checkout already includes the single-match runner. Follow the [client build instructions](../../docs/CurrentState.md#build-the-client) for a new checkout. For automatic title and selection replay, use the [3J.2h guide](3J2.md). For a manual start, close the game and SokuLauncher and run the following from the configured checkout.
 
 ```sh
 python3 tools/soku-test.py &&
@@ -54,7 +54,7 @@ The match clock spans the first playable tick to the end callback. Live tick rat
 
 ## 3J.1a · Detecting stalled matches
 
-Rebuild the client after applying this patch. The launcher looks for the new module marker in the 32-bit DLL. Previous 3J.1 records still work with `--collect`.
+The single-match launcher checks for the 3J.1a marker in the 32-bit DLL. Previous 3J.1 records still work with `--collect`.
 
 - `python3 tools/soku-duel.py` keeps the original Lunatic matchup settings and the 36,000-sample cap. Warnings and summaries are observational.
 - `python3 tools/soku-duel.py --stop-on-stall` also allows an early, inconclusive stop. Select the original fighters, decks and stage to check the loop. A stopped match returns control to you. Close the game normally.

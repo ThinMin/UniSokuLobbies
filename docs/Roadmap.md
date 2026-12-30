@@ -2,58 +2,54 @@
 
 Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](CurrentState.md) · [Known issues](KnownIssues.md)
 
-The goal is a challenging, fair Lunatic opponent across the roster. The immediate priority is repeatable testing. Keep the 3G.3 combat controller fixed during runner validation.
+**Goal.** Let people play together across restricted networks and practice against a challenging, fair Lunatic opponent on all 20 fighters. Players should be able to finish a local cabinet match and return to the same lobby.
 
-## Progress
+**Where we are.** Stage **3J.2** is open. The runner can start matches, recover a queue and reject a wrong stage under Wine. The next two tests interrupt a fight, first by [leaving the game window](../tools/sokutest/3J2.md#focus-and-pause) and then by pausing in a fresh run. Ordinary play also needs a regression check.
 
-| Milestone | Status |
-| --- | --- |
-| Room relay | Present on both branches |
-| Stage 2 · CPU cabinet | Native CPU play demonstrated |
-| Stages 3E–3G.3 · Difficulty and diagnostics | Custom local opponents and event reporting available on experimental |
-| Stage 3J.1 · Offline duels | Individual fight and stall handling demonstrated in development |
-| Stage 3J.2 · Automatic launch | Three consecutive Wine starts and all ten recovery requests passed. [Safety checks](../tools/sokutest/3J2.md#check-safety-stops) and ordinary play checks remain open. |
+## Progress so far
 
-## Automatic startup
+| Area | What works | What remains |
+| --- | --- | --- |
+| Networking · [master](https://github.com/ThinMin/UniSokuLobbies/tree/master) | The directory, room and relay support multiplayer. | Verify reachability and both primary registrations for each deployment. See [relay setup](ProjectBrief.md#how-the-components-fit-together). |
+| Stage 1 · Roaming bots | The separate lobby bot implementation includes floor changes and yielding to human players. | Complete the deployment check at the actual room limit, including refill, character names and the optional tag. |
+| Stage 2 · Local cabinet | The player confirmed native CPU play and later played against custom P2. | Recheck difficulty selection and return to the lobby on the current client. |
+| Stage 3 through 3E · Local opponent | A selects native Easy, C selects Hard and D+C selects Lunatic. The custom controller plays P2. | Preserve manual control and the distinction between difficulties. |
+| 3F–3G.3 · Combat and diagnostics | Event traces and a fixed combat baseline are available. | Keep 3G.3 frozen during 3J. The [repeated guard loop](KnownIssues.md#ai-01) remains open. |
+| 3J.1–3J.1a · Two-seat duels | Live runs demonstrated paired inputs, a stall stop, natural finishes and independent movement on rematch. | Count stalls and tick limits separately from wins. Retain both seat traces as views of one match. |
 
-Use these checks for Stage 3J.2 before expanding the schedule.
+AI development and the [public documentation](https://github.com/ThinMin/UniSokuLobbies/tree/experimental/docs) live on [experimental](https://github.com/ThinMin/UniSokuLobbies/tree/experimental). Keep networking fixes independently reviewable. The lobby bots occupy room slots. The cabinet controls one local fighter. The offline runner controls both fighters only in an explicitly requested test.
 
-- [x] Restore the missing headers and test tools. Run the suite and build the client from a fresh checkout.
-- [x] Confirm the requested fighters, decks and stage at loading and first play after a supervised title. Expanded taps matched the 36 delivered selections.
-- [x] Confirm that 3J.2e rejects every live title poll on input identity. All 641 were unmatched. The other rejection counters stayed at zero.
-- [x] Observe the actual title sequence under Wine. 3J.2f recorded five agreeing presses in the diagnostics but accepted zero steps.
-- [x] Capture the title under Wine with 3J.2g. The assisted pilot learned 5/5 presses including activation and produced a validated assisted ID.
-- [x] Verify in a synthetic model that 3J.2h stops on a missing menu edge.
-- [x] Capture a fresh 3J.2h title under Wine. The assisted pilot learned 5/5 presses and verified all 36 selections.
-- [x] Replay the assisted ID from launch. The first hands-off Wine run entered VS Player, verified the target, delivered 4,270 paired inputs and finished 2–0.
-- [x] Exercise `--three` and `--test-resume` with synthetic archives, including an interruption after the fifth archive and a second resume with no extra launches.
-- [x] Observe the swapped matchup on Wine. The requested target and rematch release passed. The saved selection expands to 34 taps offline.
-- [x] Learn a clean swapped title and verify all 34 selection taps under Wine. The assisted pilot finished 0–2 with 4,088 paired inputs.
-- [x] Replay the swapped capture hands-off under Wine. All five title steps and 34 selection taps passed. P2 won 2–0 with 4,004 paired inputs.
-- [x] Observe the Tenshi mirror under Wine. P2 Hard won 2–1 with 7,822 paired inputs. Both players moved independently on rematch.
-- [x] Verify all 39 recovered mirror selection taps under Wine. The assisted run finished 2–0 with 5,307 paired inputs.
-- [x] Test retry advice with synthetic title detours and mismatched plans.
-- [x] Capture a valid mirror title under Wine. The assisted retry passed 5/5, delivered all 39 taps and finished 1–2 with 8,477 paired inputs.
-- [x] Replay the mirror hands-off on Wine. The validated automatic run passed 5/5 title steps and 39 selection taps, then finished 1–2 with 7,175 paired inputs.
-- [x] Complete three consecutive Wine starts. The original, swapped and mirror matches finished 2–1, 1–2 and 0–2 on their first attempts with automatic exits and 17,226 paired inputs in total.
-- [x] Reach the planned interruption in the ten-request Wine queue. Five first attempts finished with 20,737 paired inputs and zero delivery faults.
-- [x] Recover request 5 on Wine. The first new launch was request 6. All ten requests finished exactly once with 43,014 paired inputs and zero retries.
-- [x] Test both battle focus paths, a menu interruption and a deliberate stage mismatch with synthetic data. Confirm the launcher keeps these attempts out of match archives.
-- [ ] Verify `--test-mismatch` under Wine. Require the original selection and a stop before AI control.
-- [ ] Verify focus loss and the local pause menu in separate offline Wine runs. Check that automation stays stopped. Count stalls and tick limits separately from wins.
-- [ ] Verify ordinary local play, cabinet controls, online play and replays after the runner changes.
+## 3J.2 · Automatic startup and queues
 
-## Later milestones
+Use the **3J.2h** client with the same profiles and configuration that produced the verified automatic pilot. The three routes use deck slots 0/0 and stage 5. Detailed run evidence belongs in [Current state](CurrentState.md).
 
-| Stage | Acceptance criteria |
-| --- | --- |
-| 3J.3 · Reproducibility | Replay fixed inputs in fresh processes at normal speed. Compare starting state and every simulation tick. Detect an intentionally altered input. |
-| 3J.4 · Performance | Change one factor at a time. Measure valid finishes per minute and reject configurations that diverge from normal-speed simulation. |
-| 3J.5 · Roster coverage | Account for all 400 ordered pairs, including 20 mirrors. Report attempted and completed matches separately. Verify worker isolation before adding parallelism. |
-| 3J.6 · Optional analysis | Compare resource use and turnaround against local analysis before adopting additional compute resources. |
+| Check | Evidence | Status |
+| --- | --- | --- |
+| Fresh client and combat baseline | [BUILD-02](KnownIssues.md#build-02) resolved. All [800 synthetic cases](CurrentState.md#build-and-synthetic-verification) matched 3G.3. | Passed in build and fixture tests |
+| Automatic selection | [Three consecutive starts](CurrentState.md#three-consecutive-wine-starts) covered Tenshi–Marisa, Marisa–Tenshi and Tenshi–Tenshi. All three finished, with 17,226 paired inputs. | Passed on Wine |
+| Interruption and recovery | [Ten requests](CurrentState.md#ten-request-wine-queue) finished exactly once, with 43,014 paired inputs and zero retries. The launcher recovered request 5. Request 6 was the first new launch after resume. | Passed on Wine |
+| [Selection Match Protection](CurrentState.md#selection-match-protection) | The 36-tap route selected stage 5 when the test expected stage 0. The client stopped before AI control. This diagnostic added no match. | Passed on Wine for this case |
+| Focus loss | Switch away during active play and return. Both bots must stay stopped with no verified winner. | Synthetic pass · Wine pending |
+| Pause | In a separate focused game, open the local pause menu. Verify a recorded stop and no winner. | Synthetic pass · Wine pending |
+| [Ordinary play](../tools/sokutest/3J2.md#ordinary-play) | With the runner off, verify local seats and pause, all cabinet choices and lobby return, a network match and a replay. | Live checks pending |
 
-## Combat follow-up
+**Decision to advance.** Record the two interventions separately and verify ordinary controls in each mode before starting 3J.3. If Wine never reports a stop, leave that check open. Keep the completed queues intact. A verified selection shows that the requested matchup loaded. Gameplay reproducibility needs a separate test.
 
-Once the runner is reliable, revisit [repeated guard loops](KnownIssues.md#ai-01), anti-air choices and failed cancels. Test both seat orders against a fixed opponent. Measure how frequently an intended move actually starts, whether it connects and how often the opponent punishes recovery.
+## Later 3J milestones
 
-Stage 3H focuses on character-specific decisions, including weather, wake-up options, movement and card use. Stage 3I focuses on opponent-specific responses. Use controlled drills and human playtests alongside self-play when evaluating difficulty.
+| Stage | Work | Decision to advance |
+| --- | --- | --- |
+| 3J.3 · Reproduce one match at 1× | Record the eight delivered input counters for each seat on each tick. Capture build, settings, starting state, seed and draw order where observable. Keep validation data separate from controller decisions. | Replay the same inputs twice in fresh processes. Compare the initial state, every tick and the score. Detect a deliberate input change and report the first differing tick, field and values. Document any state that cannot be reproduced. |
+| 3J.4 · Measure throughput | Establish a visible, focused 1× reference. Vary audio, display, rendering and speed separately. Try 2× only after 1× parity. | Run three repeats per configuration. Compare input and state, median ticks/s, startup time, errors and valid finishes per minute. Reject divergent runs and keep the visible fallback. |
+| 3J.5 · Cover the roster | Pilot a single worker. Verify two isolated workers before scaling. Schedule 20 × 20 ordered pairs, including 20 mirrors. | Reconcile 400 distinct rows without duplicate imports. Report attempted and completed coverage separately, including stalls, invalid runs, crashes and pending work. Use measured throughput to plan repeats. |
+| 3J.6 · Optional compute | If analysis becomes a bottleneck, test whether a separate compute service helps offline analysis. | Compare authorization, supported software, output agreement, cost and turnaround. Document the decision, including a local-only outcome. |
+
+## Combat work parked during 3J
+
+The stage numbers reflect the original plan. Runner validation comes before the next combat changes so we can measure the effect of each change.
+
+1. **3G follow-up.** Reproduce the Lunatic Tenshi–Marisa guard loop in both seat orders. Recheck Marisa’s anti-air choices and failed cancels, Sakuya’s defense and opening vulnerability, and unchanged Meiling as a comparison. Track whether a delivered input starts a move, connects or leaves a punishable recovery.
+2. **3H · Fighter behavior.** Extend the rule-based C++ controller with fighter-specific decisions about guard, grazing, spirit, Border Escape, weather, wake-up, alternate skills and cards. Prototype Alice and Suwako early to expose movement assumptions.
+3. **3I · Opponent behavior.** Test responses to specific threats in both seat orders against a fixed reference. Separate shared, fighter-specific and matchup-specific failures. Rerun the affected rows and columns after each change.
+
+Judge strength and fairness with controlled drills, fixed opponents and human playtests. The 800 synthetic comparisons measure code stability. The planned 400-pair live schedule measures coverage. Neither establishes how difficult the opponent feels to a player.
