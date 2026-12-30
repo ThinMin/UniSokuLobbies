@@ -2,7 +2,7 @@
 
 Updated 2026-12-29 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
-**Next Wine test** — Make one supervised 3J.2g capture from the original observation. The last three assisted starts verified the requested match. None produced a replayable title. Use the [pilot guide](../tools/sokutest/3J2.md) and wait for **Next full pilot** before trying an unattended start.
+**Next Wine test** — Run [one fully automatic start](../tools/sokutest/3J2.md#replay-one-verified-selection) with the new assisted ID. Keep the 3J.2g DLL, staged configuration and profiles unchanged. Leave the controls neutral from launch. Supervised title capture has passed.
 
 ## Implemented on experimental
 
@@ -33,7 +33,9 @@ The 3J.2d title probe recorded 520 polls, zero bound inputs, zero steps and `rep
 
 **3J.2f on Wine.** The 36 selections passed again. Tenshi won 2–0 with 3,661 paired inputs and no partial, blocked, skipped-frame or invalid-map counts. The title had 104 polls. The 103 comparable samples all showed a direct SDK reference. Both sources recorded A, Down, Down, Down, A on callbacks 47, 72, 80, 89 and 104. The first A changed the state from 0 to 2 at position 0. The final A returned the selection scene at position 3. The controller reported no unsafe polls or lost focus. The separate menu check rejected all 103 samples. That build also excluded state 2 as a starting state.
 
-**3J.2g awaits Wine verification.** The flag pattern and direct reference type must be learned afresh. Require a supervised capture, a separate unattended result, three consecutive starts and an interrupted ten-request queue. Keep ordinary play regression and 1× simulation parity separate.
+**3J.2g on Wine.** The assisted pilot learned all five presses and reached offline VS Player. Source 7 bound 1,096 of 1,097 callbacks. The first callback establishes the reference. The vertical-axis reference and flag mask 4 stayed stable. Both input sources agreed with zero conflicts, unsafe samples or lost focus. The runner emitted no title pulses during capture. It then delivered all 36 selection taps. P1 won 2–0 with 4,092 paired inputs and zero partial deliveries, blocked inputs, frame gaps or invalid maps.
+
+**Unattended replay is pending.** The accepted assisted archive has `replay=false`. The next checks are a separate unattended result, three consecutive starts and an interrupted ten-request queue. Keep ordinary play regression and 1× simulation parity separate.
 
 ## Build the client
 

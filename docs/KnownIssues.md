@@ -16,17 +16,19 @@ Reviewed 2026-12-29 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 ## RUN-01
 
-**Open. Native title capture and replay under Wine.** A previous forced transition crashed before character selection. The supervised 3J.2d start reached a natural finish via the game handler. Its title probe bound none of 520 polls. The old counter combined a pointer identity check with scene, focus and input checks, so the underlying cause remains uncertain.
+**Assisted capture passed. Unattended replay remains open.** A previous forced transition crashed before character selection. The supervised 3J.2d start reached a natural finish via the game handler. Its title probe bound none of 520 polls. The old counter combined a pointer identity check with scene, focus and input checks, so the underlying cause remains uncertain.
 
 **3J.2e Wine finding.** All 641 polls missed the four known input identities. References were present, with one poll per title callback and no focus or safety rejections. The verified selection and terminal score remain usable as match evidence only.
 
 **3J.2f Wine finding.** Both inputs agreed on the opening A and the following three Downs and A. All 103 direct menu samples failed the combined flag check, while the live controller had zero unsafe polls. The aggregate counter cannot identify which field was nonzero. The older recorder also rejected state 2 before a press.
 
-**3J.2g test.** A directly referenced menu buffer can have a stable flag pattern distinct from the controller poll. The new path checks the pattern and requires matching presses, releases and menu responses. Controller pause, select, replay, focus and mode checks remain active. See [title evidence](../tools/sokutest/3J2.md#read-the-title-evidence). Close only after repeated unattended starts succeed. Never infer a score from an early exit.
+**3J.2g Wine finding.** All five physical presses were accepted. Source 7 paired the direct SDK vertical-axis reference with a safe controller poll. The separate SDK flag mask stayed at 4 and the controller reported no unsafe inputs. The first callback establishes the reference, so 1,096 bound out of 1,097 is complete. The unmatched count describes pointer comparisons on the polled map. See [title evidence](../tools/sokutest/3J2.md#read-the-title-evidence).
+
+Use the assisted ID for the next automatic start. Check for five emitted pulses, the native selection exit and a fresh result. Close only after repeated unattended starts succeed. Never infer a score from an early exit.
 
 ## RUN-02
 
-**Held-direction recovery verified for one selection.** The validator expanded 23 observed taps to the exact 36 steps delivered in all three assisted pilots. Fighters, decks and stage matched at loading and first play. Keep the original recording unchanged. Record separate taps if expansion rejects a route. Full unattended validation remains linked to [RUN-01](#run-01).
+**Held-direction recovery verified for one selection.** The validator expanded 23 observed taps to the exact 36 steps delivered in all four assisted pilots. Fighters, decks and stage matched at loading and first play. Keep the original recording unchanged. Record separate taps if expansion rejects a route. Full unattended validation remains linked to [RUN-01](#run-01).
 
 ## AI-01
 

@@ -12,7 +12,7 @@ The goal is a challenging, fair Lunatic opponent across the roster. The immediat
 | Stage 2 · CPU cabinet | Native CPU play demonstrated |
 | Stages 3E–3G.3 · Difficulty and diagnostics | Custom local opponents and event reporting available on experimental |
 | Stage 3J.1 · Offline duels | Individual fight and stall handling demonstrated in development |
-| Stage 3J.2 · Automatic launch | Source restored. Assisted selection passed. Title capture and full replay still need Wine verification. |
+| Stage 3J.2 · Automatic launch | Assisted title capture and selection passed under Wine. Full replay remains open. |
 
 ## Automatic startup
 
@@ -22,8 +22,8 @@ Use these checks for Stage 3J.2 before expanding the schedule.
 - [x] Confirm the requested fighters, decks and stage at loading and first play after a supervised title. Expanded taps matched the 36 delivered selections.
 - [x] Confirm that 3J.2e rejects every live title poll on input identity. All 641 were unmatched. The other rejection counters stayed at zero.
 - [x] Observe the actual title sequence under Wine. 3J.2f recorded five agreeing presses in the diagnostics but accepted zero steps.
-- [ ] Learn the title with [3J.2g](../tools/sokutest/3J2.md) under Wine. Require 5/5 with activation or 4/4 from an open menu and a validated assisted ID.
-- [ ] Reproduce the selection without human input. Require a fresh result record.
+- [x] Capture the title under Wine with 3J.2g. The assisted pilot learned 5/5 presses including activation and produced a validated assisted ID.
+- [ ] [Replay the assisted ID](../tools/sokutest/3J2.md#replay-one-verified-selection) with the same DLL. Require `replay=true`, 5/5 title steps, the verified target and a fresh result record.
 - [ ] Complete consecutive starts for an original pairing, swapped seats and a mirror. Confirm fresh counters and multiple natural finishes. Use Tenshi Lunatic versus Marisa Hard, then swap seats and finally use Tenshi Lunatic versus Tenshi Hard. Keep decks 0/0 and stage 5.
 - [ ] Interrupt and resume ten requests in order, cycling the three pairings three times and ending with the original. Reconcile every request exactly once and track retries separately.
 - [ ] Stop on focus loss, an unexpected menu or a selection mismatch. Keep stalls and timeouts separate from wins.
