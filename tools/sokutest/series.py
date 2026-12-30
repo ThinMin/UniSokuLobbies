@@ -289,6 +289,34 @@ def released(folder):
             and result['terminal_score'] and result['clean_delivery'])
 
 
+def observation_advice(out, folder, menu):
+    # A valid fight, a reconstructible selection and a usable title are
+    # independent. Check the same saved evidence as --auto without writing
+    # a new route, launching a game or changing the observation.
+    expand = menu.get('issue') == 'held-menu-key'
+    try:
+        learn = title_plan(menu) is None
+        if learn:
+            probe = menu.get('title_probe') or {}
+            detail = probe.get('menu') or {}
+            print(f"Title | new capture required | invalid {probe.get('invalid')} | "
+                  f"SDK edges {detail.get('sdk_edges')} | outside {probe.get('outside')} | "
+                  f"unfocused {probe.get('unfocused')}")
+        pilot(out,folder.name,expand_holds=expand,learn_title=learn)
+    except ERRORS as exc:
+        print('Observation saved | automatic replay unavailable |',exc)
+        print('Inspect',folder/'selection.json')
+        return
+    command = f'python3 tools/soku-3j2.py --auto {folder.name}'
+    if expand:
+        command += ' --expand-holds'
+    if learn:
+        command += ' --learn-title'
+    if expand:
+        print(f'Check recovered route | {command} --dry-run')
+    print(f'Next single replay | {command}')
+
+
 def collect(folder, out, kind, spec=None):
     duel.collect(folder, out)
     dest = duel.private(out,folder.name)
@@ -315,16 +343,7 @@ def collect(folder, out, kind, spec=None):
                 print(f"Menu | left/shared/right ticks {probe['single_map_ticks']} | total taps {len(menu['steps'])}")
             else:
                 print(f"Menu | both maps {probe['both']}/{menu['ticks']} | P1/P2 taps {probe['taps']}")
-        if info['route'] is None:
-            print('Observation saved | automatic replay unavailable | ' +
-                  (menu['issue'] or 'incomplete capture'))
-            if menu['issue'] == 'held-menu-key':
-                print(f'Check for recoverable directions | python3 tools/soku-3j2.py --auto {folder.name} --expand-holds --learn-title --dry-run')
-            else:
-                print('Share selection.json and result.json from', dest)
-        else:
-            extra = '' if title_plan(menu) else ' --learn-title'
-            print(f'Next single replay | python3 tools/soku-3j2.py --auto {folder.name}{extra}')
+        observation_advice(out,dest,menu)
     if kind == AUTO:
         if (dest/'title.txt').read_text() == 'M\n':
             menu = read(dest/'selection.json')

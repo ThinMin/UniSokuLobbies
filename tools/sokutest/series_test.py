@@ -46,6 +46,58 @@ def check_holds(menu):
     fail(lambda m:m['steps'].pop(next(i for i,r in enumerate(m['steps']) if r[-1]==5)))
 
 
+def check_observation_advice(out, folder):
+    # Model a single repeat while both sides reference the same map.
+    # The first press is present and the next change is 35 ticks later.
+    from copy import deepcopy
+    path = folder/'selection.json'
+    original = path.read_bytes()
+    clean = s.read(path)
+    expected = s.recipe(clean)
+    held = deepcopy(clean)
+    held.update(usable=False,issue='held-menu-key')
+    assert held['steps'][13][8:]==held['steps'][14][8:]==[4,1]
+    del held['steps'][14]
+    held['input_probe']['taps'][1] -= 1
+    rows = held['changes']
+    # One extra row records the first ownership handoff.
+    assert rows[15][1]==rows[16][1]==11
+    rows[14][0],rows[15][0] = rows[16][0]-55,rows[16][0]-35
+    assert rows[13][0] < rows[14][0]
+    def advice(menu):
+        s.save(path,menu)
+        before = path.read_bytes()
+        with contextlib.redirect_stdout(io.StringIO()) as lines:
+            s.observation_advice(out,folder,menu)
+        assert path.read_bytes()==before
+        return lines.getvalue()
+
+    try:
+        base = f'python3 tools/soku-3j2.py --auto {folder.name}'
+        assert f'Next single replay | {base}\n' in advice(clean)
+        text = advice(held)
+        assert '37 recorded + 1 repeated = 38' in text
+        assert f'Next single replay | {base} --expand-holds\n' in text
+        assert s.pilot(out,folder.name,expand_holds=True)['route']==expected
+        # A complete step counter cannot override extra navigation, outside
+        # polls or an invalid capture. Only the selection can be reused.
+        held['title_probe'].update(invalid=True,steps=5,goal=5,source=7,
+                                   outside=61,unfocused=0,menu={'sdk_edges':11})
+        text = advice(held)
+        assert 'new capture required' in text and 'SDK edges 11 | outside 61 | unfocused 0' in text
+        cmd = base+' --expand-holds --learn-title'
+        assert f'Check recovered route | {cmd} --dry-run' in text
+        assert f'Next single replay | {cmd}\n' in text
+        reject(lambda:s.pilot(out,folder.name,expand_holds=True))
+        assisted = s.pilot(out,folder.name,expand_holds=True,learn_title=True)
+        assert assisted['title']=='M\n' and assisted['route']==expected
+        rows[15][0] += 1
+        text = advice(held)
+        assert 'automatic replay unavailable' in text and 'No matching tap' in text and '--auto' not in text
+    finally:
+        path.write_bytes(original)
+
+
 def check_three_starts(tmp, out, original, batch):
     """Use C++ fixture archives for all three physical seat orders."""
     from copy import deepcopy
@@ -286,7 +338,11 @@ def check_series(tmp):
             if suffix == '32':
                 assert probe['sources'] == [1,6] and probe['taps'] == [3,1]
                 assert s.source(out,folder.name,s.OBS)['route']
-                assert '--auto ' in lines.getvalue()
+                # This fixture starts inside selection with no VS Player
+                # transition. The launcher must not suggest an invalid pilot.
+                assert menu['title'][0]==0
+                assert 'Expected a verified VS Player recording' in lines.getvalue()
+                assert '--auto ' not in lines.getvalue()
             else:
                 assert not menu['usable'] and not menu['error']
                 assert 'replay unavailable' in lines.getvalue() and '--auto ' not in lines.getvalue()
@@ -313,6 +369,7 @@ def check_series(tmp):
             if kind == s.OBS:
                 assert new['input_probe']['single_map_ticks']==[216,185,417]
                 check_holds(new)
+                check_observation_advice(out,out/folder.name)
                 assert [r[8] for r in new['steps']]==[3]*12+[4]*9+[5]*17
                 spec = s.source(out,folder.name,s.OBS)
                 reject(lambda:s.recipe(dict(new,steps=new['steps'][:12]+new['steps'][21:])))
