@@ -20,7 +20,8 @@ Use these checks for Stage 3J.2 before expanding the schedule.
 
 - [x] Restore the missing headers and test tools. Run the suite and build the client from a fresh checkout.
 - [x] Confirm the requested fighters, decks and stage at loading and first play after a supervised title. Expanded taps matched the 36 delivered selections.
-- [ ] Capture all four title steps on [3J.2e](../tools/sokutest/3J2.md) under Wine. Keep the assisted ID.
+- [x] Confirm that 3J.2e rejects every live title poll on input identity. All 641 were unmatched. The other rejection counters stayed at zero.
+- [ ] Capture all four title steps on [3J.2f](../tools/sokutest/3J2.md) under Wine. Keep the assisted ID.
 - [ ] Reproduce the selection without human input. Require a fresh result record.
 - [ ] Complete consecutive starts for an original pairing, swapped seats and a mirror. Confirm fresh counters and multiple natural finishes. Use Tenshi Lunatic versus Marisa Hard, then swap seats and finally use Tenshi Lunatic versus Tenshi Hard. Keep decks 0/0 and stage 5.
 - [ ] Interrupt and resume ten requests in order, cycling the three pairings three times and ending with the original. Reconcile every request exactly once and track retries separately.

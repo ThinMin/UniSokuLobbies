@@ -18,11 +18,13 @@ Reviewed 2026-12-29 · [Project brief](ProjectBrief.md) · [Current state](Curre
 
 **Open. Native title capture and replay under Wine.** A previous forced transition crashed before character selection. The supervised 3J.2d start reached a natural finish via the game handler. Its title probe bound none of 520 polls. The old counter combined a pointer identity check with scene, focus and input checks, so the underlying cause remains uncertain.
 
-Use [3J.2e](../tools/sokutest/3J2.md#read-the-title-evidence) for the next supervised start. Review the source counts and exclusion counters if four steps are missing. Retain the observation. For replay, require the same source, each menu state and the native offline transition. Close only after repeated unattended starts succeed. Never infer a score from an early exit.
+**3J.2e Wine finding.** All 641 polls missed the four known input identities. References were present, with one poll per title callback and no focus or safety rejections. The verified selection and terminal score remain usable as match evidence only.
+
+**3J.2f test.** See [title evidence](../tools/sokutest/3J2.md#read-the-title-evidence). Compare symbolic input in the polled map and the SDK buffer immediately before the native title handler. A stable reference alone cannot establish that the game consumes the buffer. Preserve the original observation. Require all four press and response pairs and the native offline exit before replay. Close only after repeated unattended starts succeed. Never infer a score from an early exit.
 
 ## RUN-02
 
-**Held-direction recovery verified for one selection.** The validator expanded 23 observed taps to the exact 36 steps delivered in the assisted pilot. Fighters, decks and stage matched at loading and first play. Keep the original recording unchanged. Record separate taps if expansion rejects a route. Full unattended validation remains linked to [RUN-01](#run-01).
+**Held-direction recovery verified for one selection.** The validator expanded 23 observed taps to the exact 36 steps delivered in both assisted pilots. Fighters, decks and stage matched at loading and first play. Keep the original recording unchanged. Record separate taps if expansion rejects a route. Full unattended validation remains linked to [RUN-01](#run-01).
 
 ## AI-01
 
