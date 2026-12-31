@@ -2,7 +2,7 @@
 
 Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](CurrentState.md) · [Roadmap](Roadmap.md)
 
-**Current priority.** The [deliberate stage mismatch](#selection-match-protection) passed under Wine. [Focus loss and pause](#interrupted-offline-battle) have synthetic coverage. Separate live checks and [ordinary play](CurrentState.md#remaining-live-checks) remain open.
+**Current priority.** The [CPU cabinet passed](CurrentState.md#cpu-cabinet-on-wine) on Wine. Next, check [multiplayer and replay playback](CurrentState.md#remaining-live-checks). The [foreground stop](#interrupted-offline-battle) and [different-cabinet test](#lob-01) remain open.
 
 | Symptom | Start here |
 | --- | --- |
@@ -14,6 +14,7 @@ Reviewed 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curre
 | Both bots stop during an offline battle | [Interrupted offline battle](#interrupted-offline-battle) |
 | Correct fighters appear but the recorded route cannot be replayed | [RUN-02](#run-02) |
 | Both players stay active but the fight stops progressing | [AI-01](#ai-01) |
+| Lobby menu times out or lists an unreachable room | [Room access](#room-access) |
 | Switching cabinets or leaving a room crashes the client | [LOB-01](#lob-01) |
 
 ## BUILD-02
@@ -64,10 +65,13 @@ During a normal automatic or batch run, `selection-mismatch` means the selection
 
 ### Interrupted offline battle
 
+In the [Wine trials](CurrentState.md#background-play-and-pause), one fight continued during a workspace switch and a separate pause trial produced `battle-interrupted`. The launcher reports the first check that detected a problem. Record the action taken as well as the message.
+
 | Observation | How to interpret it |
 | --- | --- |
 | `lost-battle-focus` or `battle-interrupted` during the planned intervention | Keep the run in diagnostics. Verify both bots stay stopped and no winner is recorded. Note the action taken, since the error alone cannot distinguish a window change from a menu. |
-| Workspace change or pause with no recorded stop | Leave the test open. Returning to a game that finishes normally does not prove a foreground change reached Wine. |
+| Workspace switch followed by a verified finish | Count the match once. Record background play and leave the foreground stop open. |
+| Pause with no recorded stop | Keep the pause check open. Preserve the diagnostics and note whether either bot resumed. |
 | `repeated-guard-stall` or `live-tick-limit` | Record an inconclusive fight. It counts toward the stall or limit totals and cannot verify the interruption. |
 | Runner input outside a requested offline session | Stop testing and record the mode, client build and reproduction steps. Keep [ordinary play checks](CurrentState.md#remaining-live-checks) open. |
 
@@ -87,9 +91,17 @@ The [focus and pause procedure](../tools/sokutest/3J2.md#focus-and-pause) uses t
 
 **Repeated guarding can stall a match.** The Lunatic Tenshi versus Lunatic Marisa loop remains open. Later Wine queues used mixed difficulties. Both controllers may continue delivering inputs while neither makes progress. Record the stop as inconclusive and retain it in the stall count. Verify both seat orders and check that ordinary defensive play with continuing damage is unaffected.
 
+## Room access
+
+Check the directory and the room separately. If both TCP connections time out despite active listeners, compare the destination of incoming traffic with the host running each service. A forwarding rule can send traffic to another machine before the local service sees it.
+
+The directory can advertise a private registration address. If the lobby menu opens but the listed room is unreachable, press Spell Card in the main lobby menu, enter the reachable room host and port, then choose Join Lobby. Keep the client directory port unchanged. Lobby access and a local CPU fight do not establish that a multiplayer match used the UDP relay.
+
 ## LOB-01
 
-**Position worker during disconnect.** An earlier race allowed the worker to read the local player after disconnect cleared it. The [position worker](../src/SokuMod/Connection.cpp) now checks the player under the position lock. Live verification on the deployed DLL remains open. Retest leaving a cabinet, selecting another and reconnecting. Diagnose any recurrence with symbols from the exact client build.
+**Position worker during disconnect.** An earlier race allowed the worker to read the local player after disconnect cleared it. The [position worker](../src/SokuMod/Connection.cpp) now checks the player under the position lock.
+
+**Live coverage.** The player exited CPU fights early and after completion without a crash or unexpected disconnect. To verify the original sequence, select a cabinet, leave it, select a different cabinet, then disconnect and rejoin. Record the loaded build. Diagnose any recurrence with symbols from that build.
 
 ## Reporting a failure
 

@@ -18,7 +18,9 @@ For a fresh checkout, use the [Win32 build instructions](CurrentState.md#build-t
 The goal is a challenging, fair Lunatic opponent across the 20-fighter roster. Keep combat at 3G.3 while validating the offline runner on `experimental`. Run the [remaining checks](CurrentState.md#remaining-live-checks) on the existing 3J.2h setup.
 
 - **Verified on Wine.** Three consecutive starts passed. The [ten-request queue](CurrentState.md#ten-request-wine-queue) recovered the fifth result without replaying it. [Selection Match Protection](CurrentState.md#selection-match-protection) stopped a deliberately wrong stage before AI control.
-- **Next.** Test [focus loss and pause](../tools/sokutest/3J2.md#focus-and-pause) in separate games. Check local controls, cabinet return, online play and replays with the runner inactive.
+- **[Background play and pause](CurrentState.md#background-play-and-pause).** One active duel finished during a workspace switch. A separate pause trial stopped with no verified winner. The foreground stop remains open on Wine.
+- **[CPU cabinet](CurrentState.md#cpu-cabinet-on-wine).** All three settings passed. The player could exit mid-fight or after completion and return to the same lobby without reconnecting.
+- **Next.** Verify [a human network match and replay playback](../tools/sokutest/3J2.md#ordinary-play). Repeat the local two-seat check with the verified DLL loaded.
 - **After 3J.2.** Compare fixed gameplay inputs and simulation state at normal speed before benchmarking or expanding to the whole roster. Use [the roadmap](Roadmap.md) for the sequence and acceptance criteria.
 
 ## How the components fit together

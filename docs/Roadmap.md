@@ -4,7 +4,7 @@ Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curren
 
 **Goal.** Let people play together across restricted networks and practice against a challenging, fair Lunatic opponent on all 20 fighters. Players should be able to finish a local cabinet match and return to the same lobby.
 
-**Where we are.** Stage **3J.2** is open. The runner can start matches, recover a queue and reject a wrong stage under Wine. The next two tests interrupt a fight, first by [leaving the game window](../tools/sokutest/3J2.md#focus-and-pause) and then by pausing in a fresh run. Ordinary play also needs a regression check.
+**Where we are.** Stage **3J.2** is open. The [CPU cabinet](CurrentState.md#cpu-cabinet-on-wine) passed on all three difficulties. Next, check a human network match and replay playback with the offline runner inactive.
 
 ## Progress so far
 
@@ -12,7 +12,7 @@ Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](Curren
 | --- | --- | --- |
 | Networking · [master](https://github.com/ThinMin/UniSokuLobbies/tree/master) | The directory, room and relay support multiplayer. | Verify reachability and both primary registrations for each deployment. See [relay setup](ProjectBrief.md#how-the-components-fit-together). |
 | Stage 1 · Roaming bots | The separate lobby bot implementation includes floor changes and yielding to human players. | Complete the deployment check at the actual room limit, including refill, character names and the optional tag. |
-| Stage 2 · Local cabinet | The player confirmed native CPU play and later played against custom P2. | Recheck difficulty selection and return to the lobby on the current client. |
+| Stage 2 · Local cabinet | All three difficulties returned the player to the same lobby. Early and post-match exits worked. | Preserve those exits and check [switching cabinets](KnownIssues.md#lob-01) separately. |
 | Stage 3 through 3E · Local opponent | A selects native Easy, C selects Hard and D+C selects Lunatic. The custom controller plays P2. | Preserve manual control and the distinction between difficulties. |
 | 3F–3G.3 · Combat and diagnostics | Event traces and a fixed combat baseline are available. | Keep 3G.3 frozen during 3J. The [repeated guard loop](KnownIssues.md#ai-01) remains open. |
 | 3J.1–3J.1a · Two-seat duels | Live runs demonstrated paired inputs, a stall stop, natural finishes and independent movement on rematch. | Count stalls and tick limits separately from wins. Retain both seat traces as views of one match. |
@@ -29,11 +29,15 @@ Use the **3J.2h** client with the same profiles and configuration that produced 
 | Automatic selection | [Three consecutive starts](CurrentState.md#three-consecutive-wine-starts) covered Tenshi–Marisa, Marisa–Tenshi and Tenshi–Tenshi. All three finished, with 17,226 paired inputs. | Passed on Wine |
 | Interruption and recovery | [Ten requests](CurrentState.md#ten-request-wine-queue) finished exactly once, with 43,014 paired inputs and zero retries. The launcher recovered request 5. Request 6 was the first new launch after resume. | Passed on Wine |
 | [Selection Match Protection](CurrentState.md#selection-match-protection) | The 36-tap route selected stage 5 when the test expected stage 0. The client stopped before AI control. This diagnostic added no match. | Passed on Wine for this case |
-| Focus loss | Switch away during active play and return. Both bots must stay stopped with no verified winner. | Synthetic pass · Wine pending |
-| Pause | In a separate focused game, open the local pause menu. Verify a recorded stop and no winner. | Synthetic pass · Wine pending |
-| [Ordinary play](../tools/sokutest/3J2.md#ordinary-play) | With the runner off, verify local seats and pause, all cabinet choices and lobby return, a network match and a replay. | Live checks pending |
+| [Background play](CurrentState.md#background-play-and-pause) | The fight continued after a workspace switch and finished with 4,006 paired inputs. | One Wine pass on Hyprland |
+| [Foreground stop](KnownIssues.md#interrupted-offline-battle) | All 48 simulated changes stopped both bots. The workspace trial did not establish a change in the foreground window reported by Wine. | Live stop pending |
+| [Pause](CurrentState.md#background-play-and-pause) | The launcher reported `battle-interrupted` and no verified winner. | Expected stop reported · exact trigger unconfirmed |
+| [Local VS Player](CurrentState.md#local-controls-on-wine) | Both fighters responded to manual controls before the installed DLL was verified. | Original session passed · retest on matching build pending |
+| [CPU cabinet](CurrentState.md#cpu-cabinet-on-wine) | A, C and D+C passed with manual P1, independent P2 and a return to the same lobby without reconnecting. | Passed on Wine |
+| [Network match](../tools/sokutest/3J2.md#ordinary-play) | Verify independent human control and return to the lobby. | Live check pending |
+| [Replay playback](../tools/sokutest/3J2.md#ordinary-play) | Verify that a saved recording plays to its expected ending without runner input. | Live check pending |
 
-**Decision to advance.** Record the two interventions separately and verify ordinary controls in each mode before starting 3J.3. If Wine never reports a stop, leave that check open. Keep the completed queues intact. A verified selection shows that the requested matchup loaded. Gameplay reproducibility needs a separate test.
+**Decision to advance.** Finish the [remaining live checks](CurrentState.md#remaining-live-checks) before 3J.3. Preserve the completed queues and the verified background result. A workspace switch can leave the fight running. Record a foreground stop only when the game detects the interruption.
 
 ## Later 3J milestones
 

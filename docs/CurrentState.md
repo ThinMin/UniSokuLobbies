@@ -2,7 +2,7 @@
 
 Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
-**Stage 3J.2 remains open.** Keep the verified 3J.2h client. Run [focus loss and pause](../tools/sokutest/3J2.md#focus-and-pause) separately with the original finished automatic pilot. Then check [ordinary play](../tools/sokutest/3J2.md#ordinary-play) in the normal installation. The completed queues and existing DLL can stay as they are.
+**Stage 3J.2 remains open.** The [CPU cabinet](#cpu-cabinet-on-wine) passed on all three difficulties. Next, use the normal installation for a [human network match and replay playback](../tools/sokutest/3J2.md#ordinary-play). Keep the verified 3J.2h build and completed queues intact.
 
 | Evidence | Latest result | What it establishes |
 | --- | --- | --- |
@@ -10,18 +10,19 @@ Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Roadmap](Roadmap.md) 
 | [Automatic starts](#three-consecutive-wine-starts) | Three standalone routes and three consecutive queue starts passed on Wine. | Original, swapped and mirror selections reached their requested matchups. |
 | [Recovery](#ten-request-wine-queue) | 10/10 finished once, 43,014 paired inputs, zero retries. | The launcher reused result 5 and launched game 6 next. |
 | [Selection Match Protection](#selection-match-protection) | Wine rejected stage 5 against an expected 0 after all 36 taps. | Neither bot took control. The rejected request added no match or win. |
-| [Remaining live checks](#remaining-live-checks) | Focus and menu stops passed in fixtures. Wine checks are outstanding. | Stage 3J.3 starts after these stops and ordinary controls are verified. |
+| [Background play](#background-play-and-pause) | One automatic fight finished 2–0 during desktop use, with 4,006 paired inputs. | Switching workspaces allowed this fight to continue. The foreground stop still needs a live check. |
+| [Pause trial](#background-play-and-pause) | The launcher reported an interruption and no verified winner. | The exact trigger and behavior after resuming remain unconfirmed. |
+| [Local controls](#local-controls-on-wine) | Both seats responded independently in local VS Player. | The installed DLL was verified against the pilot after this trial. |
+| [CPU cabinet](#cpu-cabinet-on-wine) | Easy, Hard and Lunatic passed with manual P1 and independent P2. | The player could leave early or after the fight and return to the same lobby. |
 
 ## Remaining live checks
 
-Record each outcome separately. Use a fresh game for each interruption. A successful safety stop can produce a launcher failure message. Preserve the intervention, diagnostics and absence of a verified winner together.
+Use the [ordinary play procedure](../tools/sokutest/3J2.md#ordinary-play) for the first three checks. Record each outcome separately.
 
-- [ ] **Loss of focus.** Switch away during active play, return and verify that both bots stay stopped.
-- [ ] **Pause.** Stay focused and open the local pause menu. Confirm that automation stops. If no stop is recorded, leave the check open.
-- [ ] **Local controls.** Without an offline request, move each seat independently, pause and resume.
-- [ ] **Cabinet.** Test A, C and D+C and return to the same lobby. Check the [cabinet transition](KnownIssues.md#lob-01) separately.
-- [ ] **Network match.** Verify ordinary player control without offline input.
-- [ ] **Replay.** Confirm playback uses recorded controls and the runner stays inactive.
+- [ ] **Network match.** Play another human at a regular cabinet. Check independent controls and return to the lobby.
+- [ ] **Replay.** Confirm both fighters follow a saved recording through its expected ending.
+- [ ] **Local controls on the verified build.** Repeat independent movement, pause and resume with the matching DLL loaded.
+- [ ] **Foreground stop.** In an automatic battle, check a foreground change the game can observe. Verify that both bots stop, stay stopped on return and produce no verified winner. See [focus and pause](../tools/sokutest/3J2.md#focus-and-pause).
 
 ## Revision guide
 
@@ -150,6 +151,30 @@ PASS | selection-mismatch before battle | 36 taps | no match counted
 ```
 
 The launcher verified the title replay and all 36 taps. At the transition to loading, the client rejected the selection before either AI took control. The launcher found no live target, start record or result. This standalone check adds no match or win to either completed queue. The evidence comes from the player’s terminal output. The raw diagnostics were not independently inspected.
+
+## Background play and pause
+
+**Workspace switch · Wine on Hyprland.** During an active automatic battle, the player switched workspaces and typed while both bots kept playing. Tenshi Lunatic beat Marisa Hard 2–0. The launcher reported 4,006 paired inputs, complete traces, 59.96 live ticks/s and zero partial deliveries, blocked inputs, frame gaps or invalid maps. Startup, selection and queue transitions while away remain untested.
+
+The 3J.2h client still checks the foreground window. The report does not show which window Wine returned during the switch. In a separate local fixture, all 48 simulated foreground changes stopped both bots. Both stayed stopped for 300 ticks after focus returned.
+
+**Separate pause trial.** After play began, the launcher printed `battle-interrupted`, a diagnostics path and no verified winner. This is the expected launcher response for an interruption. The terminal output alone cannot identify the exact trigger or show whether either bot resumed. Keep this attempt separate from the completed background fight.
+
+## Local controls on Wine
+
+The player controlled both seats manually in ordinary VS Player. A subsequent check showed that the installed DLL differed from the pilot build. The normal installation now matches the pilot on disk and passes the 32-bit 3J.2h marker check. The earlier trial did not identify the loaded module. A separate local fixture passed eight cases covering input ownership, polling order and pause handling.
+
+## CPU cabinet on Wine
+
+**Passed · 2026-12-30.** The player tested all three [cabinet controls](ProjectBrief.md#local-cpu-arcade). P1 stayed under manual control and P2 fought independently. The player could leave mid-fight and after completion without a crash or unexpected disconnect.
+
+| Input | Opponent | Reported result |
+| --- | --- | --- |
+| A | Easy, native CPU | Returned to the same lobby without reconnecting |
+| C | Hard, custom P2 | Returned to the same lobby without reconnecting |
+| Hold D and press C | Lunatic, custom P2 | Returned to the same lobby without reconnecting |
+
+A separate simulation exercised Easy, Hard, Lunatic and Easy again. It confirmed that the custom P2 controller stayed inactive on Easy and delivered 180 inputs on each custom difficulty. The live report establishes lobby continuity. [Switching cabinets](KnownIssues.md#lob-01) and multiplayer relay use require separate checks.
 
 ## Build the client
 
