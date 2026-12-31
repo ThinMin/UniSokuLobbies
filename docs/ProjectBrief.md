@@ -1,6 +1,6 @@
 # UniSokuLobbies
 
-Updated 2026-12-30 · [Current state](CurrentState.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
+Updated 2026-12-31 · [Current state](CurrentState.md) · [Roadmap](Roadmap.md) · [Known issues](KnownIssues.md)
 
 UniSokuLobbies adds a relay to SokuLobbies so players can connect when their networks prevent direct UDP hole punching. The experimental branch lets players practice locally from a lobby cabinet and lets developers measure two AI-controlled seats in a private game copy. A separate roaming lobby bot client is outside this repository.
 
@@ -36,7 +36,7 @@ When a match uses the relay, the server announces an endpoint. Both primary play
 
 ## Local CPU arcade
 
-The cabinet keeps the lobby connection open while the player fights locally. The choice applies to the current visit.
+The cabinet keeps the lobby connection open while the player fights locally. The choice applies to the current visit. Hard and Lunatic use hand-written rules. See [bot training and evaluation](BotTraining.md) for how the controller uses match state and how developers improve it.
 
 | Input | Opponent | Match mode |
 | --- | --- | --- |

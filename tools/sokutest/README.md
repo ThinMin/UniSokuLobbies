@@ -4,6 +4,7 @@ Run from the root of the `experimental` checkout. See [current results](../../do
 
 | Goal | Start here |
 | --- | --- |
+| Understand how the bot improves and try a specific drill | [Bot training and the Marisa example](../../docs/BotTraining.md#try-the-marisa-drill) |
 | Check the 3G.3 controller and 3J runner without Wine | [Synthetic suite](#check-the-controller) |
 | Record a human match against the cabinet | [Session capture](#capture-a-real-session) |
 | Choose both fighters by hand and watch one duel | [3J.1a manual start](DUEL.md) |

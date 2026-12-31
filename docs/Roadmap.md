@@ -1,6 +1,6 @@
 # Development roadmap
 
-Updated 2026-12-30 · [Project brief](ProjectBrief.md) · [Current state](CurrentState.md) · [Known issues](KnownIssues.md)
+Updated 2026-12-31 · [Project brief](ProjectBrief.md) · [Current state](CurrentState.md) · [Known issues](KnownIssues.md)
 
 **Goal.** Let people play together across restricted networks and practice against a challenging, fair Lunatic opponent on all 20 fighters. Players should be able to finish a local cabinet match and return to the same lobby.
 
@@ -50,7 +50,7 @@ Use the **3J.2h** client with the same profiles and configuration that produced 
 
 ## Combat work parked during 3J
 
-The stage numbers reflect the original plan. Runner validation comes before the next combat changes so we can measure the effect of each change.
+The stage numbers reflect the original plan. Runner validation comes before the next combat changes so we can measure the effect of each change. The [bot training guide](BotTraining.md#how-to-evaluate-a-rule-change) explains how to compare a rule change with the frozen baseline.
 
 1. **3G follow-up.** Reproduce the Lunatic Tenshi–Marisa guard loop in both seat orders. Recheck Marisa’s anti-air choices and failed cancels, Sakuya’s defense and opening vulnerability, and unchanged Meiling as a comparison. Track whether a delivered input starts a move, connects or leaves a punishable recovery.
 2. **3H · Fighter behavior.** Extend the rule-based C++ controller with fighter-specific decisions about guard, grazing, spirit, Border Escape, weather, wake-up, alternate skills and cards. Prototype Alice and Suwako early to expose movement assumptions.
